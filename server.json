@@ -1,0 +1,37 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.cookdown/scom-mcp",
+  "title": "Cookdown SCOM MCP",
+  "description": "Query live SCOM alerts and performance history from an Operations Manager management group.",
+  "version": "0.1.0",
+  "repository": {
+    "url": "https://github.com/cookdown/SCOM-MCP",
+    "source": "github"
+  },
+  "websiteUrl": "https://www.cookdown.com",
+  "packages": [
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/cookdown/SCOM-MCP/releases/download/v0.1.0/cookdown-scom-mcp.mcpb",
+      "fileSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "SCOM_SERVER",
+          "description": "Hostname of the SCOM management server to connect to. Defaults to the local machine.",
+          "isRequired": false,
+          "isSecret": false,
+          "default": "localhost"
+        },
+        {
+          "name": "SCOM_DW_CONNECTION_STRING",
+          "description": "Overrides data warehouse discovery. Leave unset to discover it through the management group.",
+          "isRequired": false,
+          "isSecret": false
+        }
+      ]
+    }
+  ]
+}

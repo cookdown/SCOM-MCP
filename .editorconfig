@@ -1,0 +1,38 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+indent_style = space
+indent_size = 4
+trim_trailing_whitespace = true
+
+[*.{json,yml,yaml,md}]
+indent_size = 2
+
+[*.cs]
+csharp_style_namespace_declarations = file_scoped:suggestion
+dotnet_diagnostic.CA2007.severity = none
+
+# Logging performance rules. This is a stdio child process that logs diagnostics occasionally,
+# never in a hot path, so source-generated LoggerMessage delegates would cost readability to
+# save nothing measurable.
+dotnet_diagnostic.CA1848.severity = none
+dotnet_diagnostic.CA1873.severity = none
+
+# Returning a concrete type over an interface for speed. Not worth constraining the API shape
+# of code that runs once per request against a remote management group.
+dotnet_diagnostic.CA1859.severity = none
+
+# ArgumentNullException.ThrowIfNull is .NET 6+, and Core targets netstandard2.0 so the server
+# on net48 can consume it. Remove this once netstandard2.0 is dropped.
+dotnet_diagnostic.CA1510.severity = none
+
+# Test projects. Naming and allocation rules that are right for a shipped API are wrong for
+# tests, where the name is documentation and nothing runs in a hot path.
+[tests/**/*.cs]
+# Underscores are the convention: Given_When_Then, per CONTRIBUTING.md.
+dotnet_diagnostic.CA1707.severity = none
+# Inline arrays in theory data read better than hoisted static fields.
+dotnet_diagnostic.CA1861.severity = none

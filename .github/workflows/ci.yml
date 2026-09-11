@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  # No SCOM dependency by design, so it runs anywhere. Most of the coverage lives here.
+  core:
+    name: Core (build + test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet build src/CookdownCommunity.Scom.Mcp.Core/CookdownCommunity.Scom.Mcp.Core.csproj -c Release
+      - run: dotnet test tests/CookdownCommunity.Scom.Mcp.Core.Tests/CookdownCommunity.Scom.Mcp.Core.Tests.csproj -c Release
+      # Formatting and code style, from .editorconfig. Scoped to the projects that load without
+      # the SCOM SDK; the server project is checked in the `server` job below.
+      - name: Format check
+        run: |
+          dotnet format src/CookdownCommunity.Scom.Mcp.Core/CookdownCommunity.Scom.Mcp.Core.csproj --verify-no-changes
+          dotnet format tests/CookdownCommunity.Scom.Mcp.Core.Tests/CookdownCommunity.Scom.Mcp.Core.Tests.csproj --verify-no-changes
+
+  # Compiling the server needs the SCOM SDK, which cannot be committed here or fetched by a
+  # hosted runner. Skipped rather than absent until such a runner exists, so the gap shows up
+  # on every run. See README "SCOM SDK assemblies".
+  server:
+    name: Server (build)
+    runs-on: windows-latest
+    if: ${{ vars.SCOM_SDK_AVAILABLE == 'true' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet build src/CookdownCommunity.Scom.Mcp/CookdownCommunity.Scom.Mcp.csproj -c Release
+        env:
+          SCOM_SDK_PATH: ${{ vars.SCOM_SDK_PATH }}
+      - name: Format check
+        run: dotnet format src/CookdownCommunity.Scom.Mcp/CookdownCommunity.Scom.Mcp.csproj --verify-no-changes
+        env:
+          SCOM_SDK_PATH: ${{ vars.SCOM_SDK_PATH }}
+
+  # Workflows and the release scripts are load-bearing but compile nothing, so nothing else
+  # would catch a mistake in them. No SDK or SCOM dependency, so this always runs.
+  lint:
+    name: Lint (workflows + scripts)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: actionlint
+        uses: docker://rhysd/actionlint:1.7.12
+        with:
+          args: -color
+      - name: PSScriptAnalyzer
+        shell: pwsh
+        run: |
+          Set-PSRepository PSGallery -InstallationPolicy Trusted
+          Install-Module PSScriptAnalyzer -RequiredVersion 1.25.0 -Scope CurrentUser -Force
+          $found = Invoke-ScriptAnalyzer -Path ./packaging -Recurse -Settings ./PSScriptAnalyzerSettings.psd1
+          if ($found) {
+            $found | Format-Table -AutoSize | Out-String | Write-Host
+            throw "PSScriptAnalyzer reported $($found.Count) issue(s)."
+          }
+          Write-Host 'PSScriptAnalyzer: clean'

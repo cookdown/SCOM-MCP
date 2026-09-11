@@ -1,0 +1,86 @@
+{
+  "manifest_version": "0.2",
+  "name": "cookdown-scom-mcp",
+  "display_name": "Cookdown SCOM MCP",
+  "version": "0.1.0",
+  "description": "Read a SCOM management group: live alerts and performance history.",
+  "long_description": "Cookdown's open source MCP server for Microsoft System Center Operations Manager. Queries live alerts through the SCOM SDK and performance counter history through the SCOM data warehouse. Connects as the Windows user running it, so SCOM's own role-based scoping applies and no credentials are stored. Requires Microsoft's SCOM SDK assemblies on the machine — already true where the operations console is installed — because they are Microsoft's and are not redistributable, so this bundle does not include them. Published and code signed by Squared Up Ltd.",
+  "author": {
+    "name": "Cookdown",
+    "url": "https://www.cookdown.com"
+  },
+  "homepage": "https://github.com/cookdown/SCOM-MCP",
+  "documentation": "https://github.com/cookdown/SCOM-MCP#readme",
+  "support": "https://github.com/cookdown/SCOM-MCP/issues",
+  "license": "MIT",
+  "keywords": [
+    "scom",
+    "operations-manager",
+    "monitoring",
+    "system-center",
+    "cookdown"
+  ],
+  "server": {
+    "type": "binary",
+    "entry_point": "server/cookdown-scom-mcp.exe",
+    "mcp_config": {
+      "command": "${__dirname}/server/cookdown-scom-mcp.exe",
+      "env": {
+        "SCOM_SERVER": "${user_config.management_server}",
+        "SCOM_SDK_PATH": "${user_config.sdk_path}",
+        "SCOM_RAW_RETENTION": "${user_config.raw_retention}",
+        "SCOM_HOURLY_RETENTION": "${user_config.hourly_retention}"
+      }
+    }
+  },
+  "user_config": {
+    "management_server": {
+      "type": "string",
+      "title": "Management server",
+      "description": "Hostname of the SCOM management server. Leave as localhost if this machine is a management server.",
+      "default": "localhost",
+      "required": false,
+      "sensitive": false
+    },
+    "sdk_path": {
+      "type": "string",
+      "title": "SCOM SDK path (optional)",
+      "description": "Folder containing Microsoft's SCOM SDK assemblies (Microsoft.EnterpriseManagement.*.dll). Only needed if this machine does not have the SCOM operations console installed — copy the 'SDK Binaries' folder from a management server or console install and point this at it.",
+      "default": "",
+      "required": false,
+      "sensitive": false
+    },
+    "raw_retention": {
+      "type": "string",
+      "title": "Raw data retention (optional)",
+      "description": "How long this deployment keeps raw performance samples, as a .NET TimeSpan (e.g. 10.00:00:00 for 10 days). Match your warehouse's actual grooming, or performance queries will silently look shorter than requested.",
+      "default": "10.00:00:00",
+      "required": false,
+      "sensitive": false
+    },
+    "hourly_retention": {
+      "type": "string",
+      "title": "Hourly data retention (optional)",
+      "description": "How long this deployment keeps hourly performance aggregates, as a .NET TimeSpan (e.g. 400.00:00:00 for 400 days). Match your warehouse's actual grooming.",
+      "default": "400.00:00:00",
+      "required": false,
+      "sensitive": false
+    }
+  },
+  "tools": [
+    {
+      "name": "scom_query_alerts",
+      "description": "Query live SCOM alerts by severity, resolution state, name, entity and time raised."
+    },
+    {
+      "name": "scom_get_performance_series",
+      "description": "Read performance counter history from the SCOM data warehouse."
+    }
+  ],
+  "compatibility": {
+    "claude_desktop": ">=0.10.0",
+    "platforms": [
+      "win32"
+    ]
+  }
+}

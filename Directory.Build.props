@@ -1,0 +1,52 @@
+<Project>
+
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- Generated for the compiler's XML validation, not shipped: this is an application, so
+         the .xml would be two files in the download that nobody reads. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <PublishDocumentationFiles>false</PublishDocumentationFiles>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <!--
+      .NET analyzers are off by default below net5.0, which would leave the server project —
+      the one doing SQL, assembly loading and SCOM calls — entirely unanalysed. Enable them
+      explicitly for every target. Rules that do not suit this workload are turned off in
+      .editorconfig with a reason, rather than by lowering the mode.
+    -->
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <AnalysisMode>Recommended</AnalysisMode>
+    <!-- Three roles, deliberately not the same name. Cookdown authors and maintains this;
+         Squared Up Ltd owns the copyright and publishes it. Company must match the code
+         signing certificate subject, or the assembly metadata and the Authenticode publisher
+         contradict each other — see THIRD-PARTY-NOTICES.md. -->
+    <Product>Cookdown SCOM MCP</Product>
+    <Authors>Cookdown</Authors>
+    <Company>Squared Up Ltd</Company>
+    <Copyright>Copyright (c) Squared Up Ltd</Copyright>
+    <RepositoryUrl>https://github.com/cookdown/SCOM-MCP</RepositoryUrl>
+  </PropertyGroup>
+
+  <!--
+    Where to compile against Microsoft's SCOM SDK. Never shipped — see the Reference items in
+    src/CookdownCommunity.Scom.Mcp/CookdownCommunity.Scom.Mcp.csproj. Order: -p:ScomSdkPath, $(SCOM_SDK_PATH),
+    then the management server and console installs.
+
+    Both layouts are listed because SCOM 2019+ install under "Microsoft System Center" and
+    2016 under "Microsoft System Center 2016". Explicitly rather than by glob, because MSBuild
+    cannot turn a glob into a property outside a target and a HintPath needs a property.
+    ScomSdkResolver enumerates instead, which is where an odd layout really matters: a build
+    machine can be pointed with SCOM_SDK_PATH, a user's machine cannot.
+  -->
+  <PropertyGroup>
+    <ScomSdkPath Condition="'$(ScomSdkPath)' == '' and '$(SCOM_SDK_PATH)' != ''">$(SCOM_SDK_PATH)</ScomSdkPath>
+    <ScomSdkPath Condition="'$(ScomSdkPath)' == '' and Exists('$(ProgramFiles)\Microsoft System Center\Operations Manager\Server\SDK Binaries')">$(ProgramFiles)\Microsoft System Center\Operations Manager\Server\SDK Binaries</ScomSdkPath>
+    <ScomSdkPath Condition="'$(ScomSdkPath)' == '' and Exists('$(ProgramFiles)\Microsoft System Center\Operations Manager\Console\SDK Binaries')">$(ProgramFiles)\Microsoft System Center\Operations Manager\Console\SDK Binaries</ScomSdkPath>
+    <ScomSdkPath Condition="'$(ScomSdkPath)' == '' and Exists('$(ProgramFiles)\Microsoft System Center 2016\Operations Manager\Server\SDK Binaries')">$(ProgramFiles)\Microsoft System Center 2016\Operations Manager\Server\SDK Binaries</ScomSdkPath>
+    <ScomSdkPath Condition="'$(ScomSdkPath)' == '' and Exists('$(ProgramFiles)\Microsoft System Center 2016\Operations Manager\Console\SDK Binaries')">$(ProgramFiles)\Microsoft System Center 2016\Operations Manager\Console\SDK Binaries</ScomSdkPath>
+  </PropertyGroup>
+
+</Project>

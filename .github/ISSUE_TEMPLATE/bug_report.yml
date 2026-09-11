@@ -1,0 +1,70 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please do not include alert text, server names, or anything else from your estate that
+        you would not want public. Redact freely — we can work with placeholders.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what you got instead.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Server version
+      placeholder: "0.1.0, or a commit SHA"
+    validations:
+      required: true
+  - type: input
+    id: scom-version
+    attributes:
+      label: SCOM version
+      placeholder: "SCOM 2022 UR3"
+    validations:
+      required: true
+  - type: input
+    id: client
+    attributes:
+      label: MCP client
+      placeholder: "Claude Code 2.x / Claude Desktop"
+    validations:
+      required: true
+  - type: dropdown
+    id: sdk-source
+    attributes:
+      label: Where the SCOM SDK assemblies come from
+      description: >
+        The release ships none of Microsoft's SCOM assemblies, so the server loads them from
+        the machine. On startup it logs which copy it used, or warns that it found none.
+      options:
+        - SCOM operations console installed on this machine
+        - SCOM management server role on this machine
+        - A copy pointed at by SCOM_SDK_PATH
+        - A copy next to cookdown-scom-mcp.exe
+        - Not sure
+    validations:
+      required: true
+  - type: dropdown
+    id: role
+    attributes:
+      label: SCOM role of the account running the server
+      options:
+        - Read-Only Operator
+        - Operator
+        - Advanced Operator
+        - Administrator
+        - Other or unsure
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Server output (stderr)
+      description: The server logs to stderr. Include anything relevant, with identifiers redacted.
+      render: text

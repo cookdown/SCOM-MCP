@@ -1,0 +1,212 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to build, without a leading v'
+        required: true
+
+# Compiling needs Microsoft's SCOM SDK, which is not in this repository — the build downloads
+# our licensed copy into SCOM_SDK_PATH. Configure the `release` environment accordingly.
+jobs:
+  build:
+    name: Build artifacts
+    runs-on: windows-latest
+    environment: release
+    permissions:
+      id-token: write   # OIDC federation to Azure
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      mcpb_sha256: ${{ steps.hashes.outputs.mcpb_sha256 }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 'lts/*'
+
+      # The SDK is not in this public repository, so a private container holds our licensed
+      # copy (see packaging/upload-scom-sdk.ps1). Auth is OIDC federation scoped to the
+      # `release` environment: no secret to leak, and no other branch can assume it.
+      - name: Authenticate to Azure
+        uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Download SCOM SDK assemblies
+        shell: pwsh
+        run: |
+          $sdk = "${{ github.workspace }}/.scom-sdk"
+          New-Item $sdk -ItemType Directory -Force | Out-Null
+
+          # 2016 by default: an older SDK reaches more management servers, and the generation
+          # we compile against sets the minimum SCOM version we support.
+          $version = "${{ vars.SCOM_SDK_VERSION || '2016' }}"
+
+          az storage blob download-batch `
+            --account-name "${{ vars.SCOM_SDK_STORAGE_ACCOUNT }}" `
+            --source "${{ vars.SCOM_SDK_CONTAINER || 'scom-sdk' }}" `
+            --pattern "$version/*.dll" `
+            --destination $sdk `
+            --auth-mode login `
+            --output none
+          if ($LASTEXITCODE -ne 0) { throw "Failed to download the SCOM SDK assemblies." }
+
+          $required = @(
+            'Microsoft.EnterpriseManagement.Core.dll',
+            'Microsoft.EnterpriseManagement.OperationsManager.dll'
+          )
+          foreach ($file in $required) {
+            if (-not (Test-Path (Join-Path "$sdk/$version" $file))) {
+              throw "Expected $file under $version/ in the SCOM SDK container."
+            }
+          }
+
+          Write-Host "SCOM SDK assemblies ($version):"
+          Get-ChildItem "$sdk/$version" -Filter '*.dll' | ForEach-Object {
+            "  $($_.Name)  $([System.Diagnostics.FileVersionInfo]::GetVersionInfo($_.FullName).FileVersion)"
+          }
+
+          "SCOM_SDK_PATH=$sdk/$version" | Out-File $env:GITHUB_ENV -Append
+
+      - name: Resolve version
+        id: version
+        shell: bash
+        run: |
+          if [ -n "${{ inputs.version }}" ]; then
+            echo "version=${{ inputs.version }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=${GITHUB_REF#refs/tags/v}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build bundle
+        shell: pwsh
+        run: ./packaging/build-bundle.ps1 -Version ${{ steps.version.outputs.version }}
+
+      # This runs on or beside a management server, so an unsigned binary is an adoption
+      # barrier and may be blocked outright on a hardened build. AzureSignTool signs against a
+      # certificate held in Key Vault; the private key is never exported.
+      - name: Install AzureSignTool
+        if: ${{ vars.SIGNING_ENABLED == 'true' }}
+        run: dotnet tool install --global AzureSignTool
+
+      # -kvm resolves credentials through DefaultAzureCredential, so it reuses the azure/login
+      # session: no client secret, and the private key never leaves Key Vault.
+      - name: Sign
+        if: ${{ vars.SIGNING_ENABLED == 'true' }}
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem artifacts/publish -Filter 'cookdown-scom-mcp.exe'
+          if (-not $files) { throw 'Nothing to sign.' }
+          azuresigntool sign `
+            -d "Cookdown SCOM MCP" `
+            -du "https://github.com/cookdown/SCOM-MCP" `
+            -tr "http://timestamp.sectigo.com" `
+            -td sha256 -fd sha256 `
+            -kvu "${{ vars.SIGNING_KEYVAULT_URL }}" `
+            -kvc "${{ vars.SIGNING_KEYVAULT_CERT }}" `
+            -kvm `
+            -v $files.FullName
+
+      # Signing has to happen before packing, or the bundle would contain an unsigned exe.
+      - name: Repack bundle with signed binary
+        if: ${{ vars.SIGNING_ENABLED == 'true' }}
+        shell: pwsh
+        run: ./packaging/build-bundle.ps1 -Version ${{ steps.version.outputs.version }} -SkipBuild
+
+      - name: Capture hashes
+        id: hashes
+        shell: bash
+        run: |
+          sha256sum artifacts/cookdown-scom-mcp.mcpb | cut -d' ' -f1 > mcpb.sha256
+          echo "mcpb_sha256=$(cat mcpb.sha256)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-artifacts
+          path: |
+            artifacts/cookdown-scom-mcp.mcpb
+            artifacts/cookdown-scom-mcp.zip
+            artifacts/SHA256SUMS.txt
+
+  release:
+    name: Publish GitHub release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-artifacts
+          path: artifacts
+      # Explicit, because a workflow_dispatch ref carries no tag: it would release against
+      # main and leave the registry pointing at a tag that never existed.
+      - uses: softprops/action-gh-release@v3
+        with:
+          tag_name: v${{ needs.build.outputs.version }}
+          files: artifacts/*
+          generate_release_notes: true
+          draft: false
+          # A hyphen means a semver prerelease (v0.1.0-rc1), which must not become "latest
+          # release" — the README sends people there to download.
+          prerelease: ${{ contains(needs.build.outputs.version, '-') }}
+
+  registry:
+    name: Publish to MCP Registry
+    needs: [build, release]
+    runs-on: ubuntu-latest
+    # Opt-in, like SIGNING_ENABLED. Publishing to the registry is the one step that cannot be
+    # undone — the entry is public and immutable per version — so it stays off until a release
+    # is meant for the outside world. Everything before it can be rehearsed freely.
+    if: ${{ vars.REGISTRY_PUBLISH_ENABLED == 'true' }}
+    # Same environment as the build, because MCP_REGISTRY_DNS_KEY lives there: it proves
+    # ownership of cookdown.com to the registry, so it is the one credential here that could
+    # be used to publish as Cookdown. Every job that touches a release credential sits behind
+    # this one boundary — nothing privileged is reachable from an ungated workflow.
+    environment: release
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+
+      # server.json is metadata only — the registry does not host the artifact, it points at
+      # the GitHub release we just published, pinned by digest.
+      - name: Stamp version and artifact digest into server.json
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+          SHA256: ${{ needs.build.outputs.mcpb_sha256 }}
+        run: |
+          jq --arg v "$VERSION" --arg sha "$SHA256" '
+            .version = $v
+            | .packages[0].identifier =
+                "https://github.com/cookdown/SCOM-MCP/releases/download/v\($v)/cookdown-scom-mcp.mcpb"
+            | .packages[0].fileSha256 = $sha
+          ' server.json > server.tmp && mv server.tmp server.json
+          cat server.json
+
+      - name: Install mcp-publisher
+        run: |
+          curl -L "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/').tar.gz" | tar xz mcp-publisher
+
+      # Domain-based auth, because the server is published under the com.cookdown namespace
+      # rather than io.github.cookdown. Proof of domain ownership is a TXT record on the
+      # cookdown.com apex; the matching private key is held in the MCP_REGISTRY_DNS_KEY
+      # secret. Setup is documented internally; see docs/releasing.md.
+      - name: Authenticate
+        run: ./mcp-publisher login dns --domain cookdown.com --private-key "$MCP_REGISTRY_DNS_KEY"
+        env:
+          MCP_REGISTRY_DNS_KEY: ${{ secrets.MCP_REGISTRY_DNS_KEY }}
+
+      - name: Publish
+        run: ./mcp-publisher publish
