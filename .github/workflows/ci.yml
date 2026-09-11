@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.x'
       - run: dotnet build src/CookdownCommunity.Scom.Mcp.Core/CookdownCommunity.Scom.Mcp.Core.csproj -c Release
@@ -28,7 +28,7 @@ jobs:
     if: ${{ vars.SCOM_SDK_AVAILABLE == 'true' }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.x'
       - run: dotnet build src/CookdownCommunity.Scom.Mcp/CookdownCommunity.Scom.Mcp.csproj -c Release
