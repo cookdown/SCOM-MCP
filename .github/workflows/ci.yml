@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  # No SCOM dependency by design, so it runs anywhere. Most of the coverage lives here.
+  core:
+    name: Core (build + test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet build src/CookdownCommunity.Scom.Mcp.Core/CookdownCommunity.Scom.Mcp.Core.csproj -c Release
+      - run: dotnet test tests/CookdownCommunity.Scom.Mcp.Core.Tests/CookdownCommunity.Scom.Mcp.Core.Tests.csproj -c Release
+
+  # Compiling the server needs the SCOM SDK, which cannot be committed here or fetched by a
+  # hosted runner. Skipped rather than absent until such a runner exists, so the gap shows up
+  # on every run. See README "SCOM SDK assemblies".
+  server:
+    name: Server (build)
+    runs-on: windows-latest
+    if: ${{ vars.SCOM_SDK_AVAILABLE == 'true' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet build src/CookdownCommunity.Scom.Mcp/CookdownCommunity.Scom.Mcp.csproj -c Release
+        env:
+          SCOM_SDK_PATH: ${{ vars.SCOM_SDK_PATH }}

@@ -1,0 +1,22 @@
+# Build output
+bin/
+obj/
+artifacts/
+*.user
+
+# Never commit Microsoft's SCOM SDK assemblies — see README "SCOM SDK assemblies"
+lib/scom-sdk/
+*.dll
+
+# Tooling
+.vs/
+.idea/
+.vscode/
+*.DotSettings.user
+TestResults/
+
+# OS
+.DS_Store
+
+# SCOM SDK assemblies fetched at build time (never committed)
+.scom-sdk/

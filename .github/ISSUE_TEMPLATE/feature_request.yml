@@ -1,0 +1,29 @@
+name: Feature or tool request
+description: Suggest a new tool or capability
+labels: [enhancement]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: What question should the model be able to answer?
+      description: >
+        Describe it as a question an operator would ask, e.g. "which SQL servers were
+        unavailable last night?". That tells us more than a proposed API surface does.
+    validations:
+      required: true
+  - type: dropdown
+    id: source
+    attributes:
+      label: Where would the data come from, if you know?
+      options:
+        - SCOM SDK (live state)
+        - Data warehouse (history)
+        - Not sure
+    validations:
+      required: true
+  - type: checkboxes
+    id: writes
+    attributes:
+      label: Does this change anything in SCOM?
+      options:
+        - label: Yes, this would write to SCOM or execute something

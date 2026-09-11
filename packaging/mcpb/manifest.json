@@ -1,0 +1,59 @@
+{
+  "manifest_version": "0.2",
+  "name": "cookdown-scom-mcp",
+  "display_name": "Cookdown SCOM MCP",
+  "version": "0.1.0",
+  "description": "Read a SCOM management group: live alerts and performance history.",
+  "long_description": "Cookdown's open source MCP server for Microsoft System Center Operations Manager. Queries live alerts through the SCOM SDK and performance counter history through the SCOM data warehouse. Connects as the Windows user running it, so SCOM's own role-based scoping applies and no credentials are stored. Requires Microsoft's SCOM SDK assemblies on the machine — already true where the operations console is installed — because they are Microsoft's and are not redistributable, so this bundle does not include them. Published and code signed by Squared Up Ltd.",
+  "author": {
+    "name": "Cookdown",
+    "url": "https://www.cookdown.com"
+  },
+  "homepage": "https://github.com/cookdown/SCOM-MCP",
+  "documentation": "https://github.com/cookdown/SCOM-MCP#readme",
+  "support": "https://github.com/cookdown/SCOM-MCP/issues",
+  "license": "MIT",
+  "keywords": [
+    "scom",
+    "operations-manager",
+    "monitoring",
+    "system-center",
+    "cookdown"
+  ],
+  "server": {
+    "type": "binary",
+    "entry_point": "server/cookdown-scom-mcp.exe",
+    "mcp_config": {
+      "command": "${__dirname}/server/cookdown-scom-mcp.exe",
+      "env": {
+        "SCOM_Scom__ManagementServer": "${user_config.management_server}"
+      }
+    }
+  },
+  "user_config": {
+    "management_server": {
+      "type": "string",
+      "title": "Management server",
+      "description": "Hostname of the SCOM management server. Leave as localhost if this machine is a management server.",
+      "default": "localhost",
+      "required": false,
+      "sensitive": false
+    }
+  },
+  "tools": [
+    {
+      "name": "scom_query_alerts",
+      "description": "Query live SCOM alerts by severity, resolution state, name, entity and time raised."
+    },
+    {
+      "name": "scom_get_performance_series",
+      "description": "Read performance counter history from the SCOM data warehouse."
+    }
+  ],
+  "compatibility": {
+    "claude_desktop": ">=0.10.0",
+    "platforms": [
+      "win32"
+    ]
+  }
+}
