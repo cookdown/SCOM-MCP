@@ -131,7 +131,7 @@ jobs:
           sha256sum artifacts/cookdown-scom-mcp.mcpb | cut -d' ' -f1 > mcpb.sha256
           echo "mcpb_sha256=$(cat mcpb.sha256)" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: release-artifacts
           path: |
