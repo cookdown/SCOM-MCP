@@ -16,23 +16,31 @@ like Claude Desktop or Claude Code can read your management group and answer que
 The assistant works out which queries to run and summarises what it finds. You do not write
 criteria expressions, and you do not need to know any of the below to use it.
 
-> **Status: early days.** Two read-only tools are implemented, to prove the design end to end.
-> More are coming — see the [roadmap](docs/design.md#roadmap).
+> **Status: early days.** Seven read-only tools are implemented. More are coming — see the
+> [roadmap](docs/design.md#roadmap).
 
 **It only ever reads.** There is no way for the assistant to acknowledge an alert, set
 maintenance mode, or change anything at all. Writes are planned, but they will be opt-in.
 
 ## What it can do today
 
-A "tool" is one thing the assistant is allowed to do. This server provides two:
+A "tool" is one thing the assistant is allowed to do. This server provides seven:
 
-| Tool                          | What the assistant can do with it                                                  |
-| ----------------------------- | ---------------------------------------------------------------------------------- |
-| `scom_query_alerts`           | Query live alerts by severity, resolution state, name, entity and time raised.     |
-| `scom_get_performance_series` | Read performance counter history, picking raw, hourly or daily data automatically. |
+| Tool                          | What the assistant can do with it                                                                |
+| ----------------------------- | ------------------------------------------------------------------------------------------------- |
+| `scom_query_alerts`           | Query live alerts by severity, resolution state, name, entity and time raised.                   |
+| `scom_get_alert`              | Read one alert in full: description, context, custom fields, history, and the product knowledge. |
+| `scom_find_objects`           | Find monitored objects by name, health state, maintenance mode or class.                         |
+| `scom_get_health`             | Read the tree of monitors beneath an object — the console's Health Explorer.                     |
+| `scom_get_state_changes`      | Read an object's health transitions over time, which is how flapping shows up.                   |
+| `scom_get_maintenance_mode`   | See what is in maintenance mode, who set it, why, and when it ends.                              |
+| `scom_get_performance_series` | Read performance counter history, picking raw, hourly or daily data automatically.               |
 
-Alerts come from the SCOM SDK, performance history from the data warehouse. That split is
-familiar to anyone who has written a SCOM report, and the
+Between them they cover the loop an operator runs by hand: find the alert, read what it means,
+identify the machine, and find the monitor that is actually failing.
+
+Everything except performance history comes from the SCOM SDK; performance history comes from
+the data warehouse. That split is familiar to anyone who has written a SCOM report, and the
 [design notes](docs/design.md#sdk-or-data-warehouse) explain why it matters here.
 
 ## Before you start
@@ -110,9 +118,12 @@ Squared Up is the name Windows shows you.
 
 Good ones to start with, because you can check the answers against the console:
 
-- _"Which management group are you connected to?"_
 - _"List critical alerts raised in the last 24 hours."_
 - _"What are the top unresolved alerts by age?"_
+- _"Take the oldest critical alert and tell me what the management pack says to do about it."_
+- _"Why is <a server you know> unhealthy?"_
+- _"Has anything been flapping on <a server you know> this week?"_
+- _"What is in maintenance mode, and what comes out of it in the next two hours?"_
 - _"Chart available memory on <a server you know> for the past week."_
 
 Two things worth knowing when you read the answers:
@@ -133,6 +144,8 @@ Two things worth knowing when you read the answers:
 | A performance series starts later than you asked for | Your grooming is shorter than the server assumes. Set the retention variables to match — see [retention settings](docs/configuration.md#retention-settings).                       |
 | `MissingMethodException`                             | The management group is older than SCOM 2016, the practical minimum. See [SCOM versions](docs/scom-sdk.md#scom-versions).                                                          |
 | Results look thin, or objects you expect are missing | Most likely role scoping. Check the same query in the console as the same user.                                                                                                    |
+| _"matched N monitored objects, so it is ambiguous"_  | Expected, not a fault. A computer, its operating system and its health service all answer to the computer's name, so the assistant is asked to pick one of the ids it was handed.  |
+| A health question comes back with no monitors at all  | Healthy monitors are left out unless asked for, so an object with nothing wrong has nothing to report. Ask for the healthy ones to see the whole tree.                              |
 
 Still stuck? [Open an issue](https://github.com/cookdown/SCOM-MCP/issues) — the startup log,
 which names the SDK version it loaded and the management group it reached, is the most useful

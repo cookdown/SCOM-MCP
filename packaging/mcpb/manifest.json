@@ -3,8 +3,8 @@
   "name": "cookdown-scom-mcp",
   "display_name": "Cookdown SCOM MCP",
   "version": "0.1.0",
-  "description": "Read a SCOM management group: live alerts and performance history.",
-  "long_description": "Cookdown's open source MCP server for Microsoft System Center Operations Manager. Queries live alerts through the SCOM SDK and performance counter history through the SCOM data warehouse. Connects as the Windows user running it, so SCOM's own role-based scoping applies and no credentials are stored. Requires Microsoft's SCOM SDK assemblies on the machine — already true where the operations console is installed — because they are Microsoft's and are not redistributable, so this bundle does not include them. Published and code signed by Squared Up Ltd.",
+  "description": "Read a SCOM management group: alerts, health, maintenance mode and performance history.",
+  "long_description": "Cookdown's open source MCP server for Microsoft System Center Operations Manager. Reads live alerts, object health, health history and maintenance mode through the SCOM SDK, and performance counter history through the SCOM data warehouse. Connects as the Windows user running it, so SCOM's own role-based scoping applies and no credentials are stored. Requires Microsoft's SCOM SDK assemblies on the machine — already true where the operations console is installed — because they are Microsoft's and are not redistributable, so this bundle does not include them. Published and code signed by Squared Up Ltd.",
   "author": {
     "name": "Cookdown",
     "url": "https://www.cookdown.com"
@@ -71,6 +71,26 @@
     {
       "name": "scom_query_alerts",
       "description": "Query live SCOM alerts by severity, resolution state, name, entity and time raised."
+    },
+    {
+      "name": "scom_get_alert",
+      "description": "Read one alert in full, including its context and the management pack's product knowledge."
+    },
+    {
+      "name": "scom_find_objects",
+      "description": "Find monitored objects by name, health state, maintenance mode or class."
+    },
+    {
+      "name": "scom_get_health",
+      "description": "Read the tree of monitors beneath an object to see which one is actually failing."
+    },
+    {
+      "name": "scom_get_state_changes",
+      "description": "Read an object's health transitions over a window, which is how flapping shows up."
+    },
+    {
+      "name": "scom_get_maintenance_mode",
+      "description": "See what is in maintenance mode, who set it, why, and when it ends."
     },
     {
       "name": "scom_get_performance_series",

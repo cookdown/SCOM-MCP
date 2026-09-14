@@ -66,6 +66,8 @@ internal static class Program
         builder.Services.AddSingleton<IScomConnection>(sp => sp.GetRequiredService<ScomConnection>());
         builder.Services.AddSingleton<IDataWarehouseLocator, DataWarehouseLocator>();
         builder.Services.AddSingleton<IPerformanceRepository, PerformanceRepository>();
+        builder.Services.AddSingleton<EntityResolver>();
+        builder.Services.AddSingleton<KnowledgeLookup>();
 
         builder.Services
             .AddMcpServer(options =>
@@ -80,12 +82,24 @@ internal static class Program
                 options.ServerInstructions =
                     "Tools for reading a System Center Operations Manager (SCOM) management group.\n\n" +
                     "Pick a source by the question being asked. Live state — what is broken now, which " +
-                    "alerts are open — comes from the management group via scom_query_alerts. History and " +
-                    "trends come from the data warehouse via scom_get_performance_series, which lags live " +
-                    "state by an aggregation cycle but reaches back months.\n\n" +
+                    "alerts are open, what a monitor currently says — comes from the management group. " +
+                    "History and trends come from the data warehouse via scom_get_performance_series, " +
+                    "which lags live state by an aggregation cycle but reaches back months.\n\n" +
+                    "Triage normally runs in this order: scom_query_alerts to find the alert, " +
+                    "scom_get_alert for its detail and the management pack's own guidance on what to do, " +
+                    "scom_find_objects to identify the affected object, then scom_get_health for which " +
+                    "monitor is actually failing and scom_get_state_changes for how long it has been " +
+                    "failing. Check scom_get_maintenance_mode before reading silence as health.\n\n" +
+                    "Objects are identified by id. One name usually belongs to several objects — a " +
+                    "computer, its operating system and its health service all answer to the computer's " +
+                    "name — so a tool given an ambiguous name reports the candidates rather than guessing. " +
+                    "Call it again with one of the ids it lists.\n\n" +
                     "All results are scoped to the SCOM permissions of the user running this server, so an " +
                     "empty result may mean 'not visible to you' rather than 'does not exist'. Results are " +
-                    "capped; when a result reports truncated, narrow the filter instead of assuming it is complete.";
+                    "capped; when a result reports truncated, narrow the filter instead of assuming it is " +
+                    "complete.\n\n" +
+                    "Nothing here writes. No tool can acknowledge an alert, change a resolution state, or " +
+                    "put anything into or out of maintenance mode.";
             })
             .WithStdioServerTransport()
             .WithToolsFromAssembly()

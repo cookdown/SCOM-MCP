@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
-using System.Linq;
+using CookdownCommunity.Scom.Mcp.Core.Criteria;
 
 namespace CookdownCommunity.Scom.Mcp.Core.Alerts;
 
@@ -11,8 +10,8 @@ namespace CookdownCommunity.Scom.Mcp.Core.Alerts;
 /// <remarks>
 /// The SDK offers no parameterised form, so the only defence is to build the string here:
 /// property names come from <see cref="AllowedProperties"/> and never from the caller, and
-/// values always go through <see cref="Quote"/>. The values arriving here were written by a
-/// model working from prose, not chosen from a fixed UI control.
+/// values always go through <see cref="CriteriaExpression.Quote"/>. The values arriving here
+/// were written by a model working from prose, not chosen from a fixed UI control.
 /// </remarks>
 public static class AlertCriteria
 {
@@ -37,84 +36,30 @@ public static class AlertCriteria
     private static readonly HashSet<string> AllowedLookup =
         new HashSet<string>(AllowedProperties, StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>Escapes and quotes a value for inclusion in a criteria expression.</summary>
-    public static string Quote(string value)
-    {
-        if (value is null)
-        {
-            throw new ArgumentNullException(nameof(value));
-        }
-
-        return "'" + value.Replace("'", "''") + "'";
-    }
+    /// <inheritdoc cref="CriteriaExpression.Quote" />
+    public static string Quote(string value) => CriteriaExpression.Quote(value);
 
     /// <summary>Builds <c>(Property = 'value')</c> for an allow-listed property.</summary>
     public static string Equal(string property, string value) =>
-        "(" + Validate(property) + " = " + Quote(value) + ")";
+        CriteriaExpression.Equal(Validate(property), value);
 
-    /// <summary>
-    /// Builds <c>(Property LIKE '%value%')</c>. The wildcards are ours, not the caller's.
-    /// </summary>
+    /// <inheritdoc cref="CriteriaExpression.Contains" />
     public static string Contains(string property, string value) =>
-        "(" + Validate(property) + " LIKE " + Quote("%" + EscapeLikePattern(value) + "%") + ")";
+        CriteriaExpression.Contains(Validate(property), value);
 
-    /// <summary>
-    /// Quoting is not enough: criteria become a SQL <c>LIKE</c>, so "90%" would match every
-    /// alert containing "90". Brackets rather than an <c>ESCAPE</c> clause, which the criteria
-    /// language does not accept; the left bracket goes first or it escapes its own additions.
-    /// </summary>
-    public static string EscapeLikePattern(string value)
-    {
-        if (value is null)
-        {
-            throw new ArgumentNullException(nameof(value));
-        }
+    /// <inheritdoc cref="CriteriaExpression.EscapeLikePattern" />
+    public static string EscapeLikePattern(string value) => CriteriaExpression.EscapeLikePattern(value);
 
-        return value
-            .Replace("[", "[[]")
-            .Replace("%", "[%]")
-            .Replace("_", "[_]");
-    }
+    /// <inheritdoc cref="CriteriaExpression.AnyOfNumbers" />
+    public static string AnyOfNumbers(string property, IEnumerable<int> values) =>
+        CriteriaExpression.AnyOfNumbers(Validate(property), values, nameof(values));
 
-    /// <summary>Builds <c>(Property = 0 OR Property = 1)</c> for a set of numeric values.</summary>
-    public static string AnyOfNumbers(string property, IEnumerable<int> values)
-    {
-        var name = Validate(property);
-        var terms = values
-            .Select(v => name + " = " + v.ToString(CultureInfo.InvariantCulture))
-            .ToList();
+    /// <inheritdoc cref="CriteriaExpression.Between" />
+    public static string Between(string property, DateTime fromUtc, DateTime toUtc) =>
+        CriteriaExpression.Between(Validate(property), fromUtc, toUtc, nameof(toUtc));
 
-        if (terms.Count == 0)
-        {
-            throw new ArgumentException("At least one value is required.", nameof(values));
-        }
-
-        return "(" + string.Join(" OR ", terms) + ")";
-    }
-
-    /// <summary>Half-open. SCOM stores alert timestamps in UTC, so both bounds are converted.</summary>
-    public static string Between(string property, DateTime fromUtc, DateTime toUtc)
-    {
-        var name = Validate(property);
-
-        if (toUtc <= fromUtc)
-        {
-            throw new ArgumentException("The end of the window must be after the start.", nameof(toUtc));
-        }
-
-        return "(" + name + " >= " + Literal(fromUtc) + " AND " + name + " < " + Literal(toUtc) + ")";
-    }
-
-    /// <summary>Combines terms with <c>AND</c>, ignoring any that are null or blank.</summary>
-    public static string All(params string?[] terms)
-    {
-        var present = terms
-            .Where(t => !string.IsNullOrWhiteSpace(t))
-            .Select(t => t!)
-            .ToList();
-
-        return present.Count == 0 ? string.Empty : string.Join(" AND ", present);
-    }
+    /// <inheritdoc cref="CriteriaExpression.All" />
+    public static string All(params string?[] terms) => CriteriaExpression.All(terms);
 
     private static string Validate(string property)
     {
@@ -133,7 +78,4 @@ public static class AlertCriteria
 
         return property;
     }
-
-    private static string Literal(DateTime value) =>
-        Quote(value.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ss.fffZ", CultureInfo.InvariantCulture));
 }
