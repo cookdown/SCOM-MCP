@@ -1,0 +1,3 @@
+# Normalize line endings to LF for everyone, regardless of the author's platform or local
+# core.autocrlf setting. This repo has no binary assets tracked, so one blanket rule covers it.
+* text=auto eol=lf

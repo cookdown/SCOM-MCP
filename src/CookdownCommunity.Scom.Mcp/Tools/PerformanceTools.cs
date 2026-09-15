@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
+using ModelContextProtocol;
 using ModelContextProtocol.Server;
 using CookdownCommunity.Scom.Mcp.Core.Paging;
 using CookdownCommunity.Scom.Mcp.Core.Performance;
@@ -65,7 +66,7 @@ public sealed class PerformanceTools
     {
         if (string.IsNullOrWhiteSpace(counterName))
         {
-            throw new ArgumentException("A counter name is required.", nameof(counterName));
+            throw new McpException("A counter name is required.");
         }
 
         var hours = LookbackWindow.ClampOrDefault(lookbackHours, defaultHours: 24);

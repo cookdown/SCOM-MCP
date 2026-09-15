@@ -8,6 +8,7 @@ using Microsoft.EnterpriseManagement.Common;
 using Microsoft.EnterpriseManagement.Configuration;
 using Microsoft.EnterpriseManagement.Monitoring;
 using Microsoft.Extensions.Logging;
+using ModelContextProtocol;
 using CookdownCommunity.Scom.Mcp.Core.Entities;
 
 namespace CookdownCommunity.Scom.Mcp.Scom;
@@ -60,15 +61,15 @@ public sealed class EntityResolver
     /// <summary>
     /// Resolves one entity from an id or a name.
     /// </summary>
-    /// <exception cref="ArgumentException">
+    /// <exception cref="McpException">
     /// Nothing matched, or more than one thing did. The message names the candidates, so it is
-    /// the answer rather than a failure.
+    /// the answer rather than a failure — it is propagated verbatim to the calling model.
     /// </exception>
     public MonitoringObject Resolve(string entity, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(entity))
         {
-            throw new ArgumentException("An entity id, display name or path is required.", nameof(entity));
+            throw new McpException("An entity id, display name or path is required.");
         }
 
         var trimmed = entity.Trim();
@@ -82,10 +83,9 @@ public sealed class EntityResolver
             }
             catch (ObjectNotFoundException ex)
             {
-                throw new ArgumentException(
+                throw new McpException(
                     "No monitored object has id " + id.ToString("D", CultureInfo.InvariantCulture) +
                     ". It may have been removed, or it may not be visible to this user.",
-                    nameof(entity),
                     ex);
             }
         }
@@ -101,16 +101,15 @@ public sealed class EntityResolver
 
         if (matches.Count == 0)
         {
-            throw new ArgumentException(
+            throw new McpException(
                 "Nothing in this management group matched '" + trimmed +
                 "'. Note that results are scoped to this user's SCOM permissions, so it may exist but not be visible. " +
-                "Try scom_find_objects to search more loosely.",
-                nameof(entity));
+                "Try scom_find_objects to search more loosely.");
         }
 
         if (matches.Count > 1)
         {
-            throw new ArgumentException(DescribeCandidates(trimmed, matches), nameof(entity));
+            throw new McpException(DescribeCandidates(trimmed, matches));
         }
 
         return matches[0];
@@ -272,10 +271,9 @@ public sealed class EntityResolver
 
         if (classes.Count == 0)
         {
-            throw new ArgumentException(
+            throw new McpException(
                 "No SCOM class matched '" + className + "'. Class names look like 'Windows Server' " +
-                "or 'Microsoft.Windows.Computer'. Omit the class to search every class.",
-                nameof(className));
+                "or 'Microsoft.Windows.Computer'. Omit the class to search every class.");
         }
 
         return classes;

@@ -8,6 +8,7 @@ using Microsoft.EnterpriseManagement;
 using Microsoft.EnterpriseManagement.Common;
 using Microsoft.EnterpriseManagement.Monitoring;
 using Microsoft.Extensions.Logging;
+using ModelContextProtocol;
 using ModelContextProtocol.Server;
 using CookdownCommunity.Scom.Mcp.Core.Alerts;
 using CookdownCommunity.Scom.Mcp.Core.Paging;
@@ -117,7 +118,7 @@ public sealed class AlertTools
     {
         if (alertId == Guid.Empty)
         {
-            throw new ArgumentException("An alert id is required.", nameof(alertId));
+            throw new McpException("An alert id is required.");
         }
 
         _logger.LogDebug("Reading alert {AlertId}.", alertId);
@@ -186,11 +187,10 @@ public sealed class AlertTools
         }
         catch (ObjectNotFoundException ex)
         {
-            throw new ArgumentException(
+            throw new McpException(
                 "No alert has id " + alertId + ". Alerts are groomed from the operational database " +
                 "after a few months, and results are scoped to this user's SCOM permissions, so it " +
                 "may have existed but be gone or invisible now.",
-                nameof(alertId),
                 ex);
         }
 
