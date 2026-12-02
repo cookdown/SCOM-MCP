@@ -164,8 +164,8 @@ Found a vulnerability? Please report it privately, as described in [SECURITY.md]
 | Verify a download, or build artifacts yourself     | [Releases](docs/releasing.md)                    |
 | Contribute code                                    | [CONTRIBUTING.md](CONTRIBUTING.md)               |
 
-Contributions are very welcome, and you do not need a SCOM estate to make one: most of the
-logic lives in a `Core` project with no SCOM dependency, which builds and tests on any OS.
+Contributions are very welcome, and you do not need a SCOM estate to make one. Most of the
+logic lives in `CookdownCommunity.Scom.Mcp.Core`, which builds and tests on any OS.
 
 ```bash
 git clone https://github.com/cookdown/SCOM-MCP.git

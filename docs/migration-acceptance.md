@@ -1,5 +1,23 @@
 # First-release candidate verification
 
+## Candidate 3 project consolidation
+
+`v0.2.0-candidate.3` is the namespace revision at `d5049778f0e455a685e777abe153d3aaa4385147`. The projects are `CookdownCommunity.Scom.Mcp.Core`, `CookdownCommunity.Scom.Mcp.Adapter` and `CookdownCommunity.Scom.Mcp.Host`. Core targets both .NET Standard 2.0 and .NET 10. The .NET Framework host still launches as `cookdown-scom-mcp.exe`. [Candidate build](https://github.com/cookdown/SCOM-MCP/actions/runs/46930173368) · [Core CI and lint](https://github.com/cookdown/SCOM-MCP/actions/runs/46930173355)
+
+The Release solution built with zero warnings, and all 80 Core tests passed. The merged .NET Standard Core preserves all 36 exported types and all 461 public or protected member signatures of the original Community Core, including its alert DTOs. The live alert-detail contracts with the same class names are in `CookdownCommunity.Scom.Mcp.Core.Alerts.Details`. Their MCP field names and schemas are unchanged.
+
+The protected SCOM 2016 build signed and verified the ZIP and MCPB. Each contains only the two first-party DLLs `CookdownCommunity.Scom.Mcp.Core.dll` and `CookdownCommunity.Scom.Mcp.Adapter.dll` alongside the host and its dependencies. Both copies of the executable have a valid timestamped Squared Up Ltd signature. Comparing the two signed candidates across all four modes found identical server instructions, tool names, descriptions, annotations, input and output schemas, and help after accounting for the version and ordering of sets. The modes exposed 24, 23, 26 and 25 tools respectively.
+
+| Candidate 3 artifact | SHA-256 |
+| --- | --- |
+| ZIP | `E1954A219BA8BC970E6C1275C9D42D251D594C0D0D97A7FAB62E40470D46ECA3` |
+| MCPB | `8886B76B370BC6118B87EEC765243566164EFD8792DB40BD5DBD99994D664174` |
+| Executable in both archives | `B4FDB1B511F85CE141B9A1EC9E66B194E0C3C260C8DAEAE95F65497A0A691624` |
+
+The workstation verified the signed executable's hash before attempting a fresh read-only SCOMLab comparison. Native SDK preflight returned a socket exception before the first MCP read. The live SQL, writes and restart observations below belong to candidate 2.
+
+## Candidate 2 full lab acceptance
+
 SCOMLab verified `v0.2.0-candidate.2`, commit `ae4e88075df05a4cb3e775d8079e936700b44cae`, on 2 December 2026. The protected Windows build compiled against the SCOM 2016 SDK, signed the executable, repacked both distributions and exercised both signed payloads. This evidence covers the packages built before the projects and namespaces were unified under `CookdownCommunity.Scom.Mcp`. The GitHub release and MCP Registry jobs were skipped. The feature branch stages the wiki under `docs/wiki/`. [Private candidate build](https://github.com/cookdown/SCOM-MCP/actions/runs/46919977309) · [Migration PR](https://github.com/cookdown/SCOM-MCP/pull/20) · [Migration plan and test matrix](migration-plan.md)
 
 ## Package identity
