@@ -8,7 +8,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Preparing 1.0.0
 
-- The signed build produces a ZIP, a Claude Desktop bundle and matching checksums. Maintainers retrieve them from Actions while the repository is private and from private Azure Blob Storage once the source is public. [Download a signed build](docs/releasing.md#download-a-signed-build)
+- The signed build produces a ZIP, a Claude Desktop bundle and matching checksums. Maintainers can download them from Actions while the repository is private. [Download a signed build](docs/releasing.md#download-a-signed-build)
 - Operators can report bugs, request features and share community feedback through the [Raising an issue guide](docs/wiki/Raising-an-issue.md).
 
 ## 0.1.x

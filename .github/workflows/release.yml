@@ -166,16 +166,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Store public-source builds in private Azure Blob Storage
+      - name: Report verification for a public repository
         if: steps.destination.outputs.visibility == 'public'
-        shell: pwsh
-        env:
-          BUILD_ACCOUNT: ${{ vars.SCOM_BUILD_STORAGE_ACCOUNT }}
-          BUILD_CONTAINER: ${{ vars.SCOM_BUILD_CONTAINER }}
-          BUILD_VERSION: ${{ steps.version.outputs.version }}
-          CANDIDATE: ${{ steps.version.outputs.candidate }}
-        run: |
-          $prefix = "v$env:BUILD_VERSION/$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
-          ./packaging/Save-PrivateBuild.ps1 -Account $env:BUILD_ACCOUNT -Container $env:BUILD_CONTAINER `
-            -Prefix $prefix -IncludeSymbols:($env:CANDIDATE -eq 'true')
-          "Private build stored under $prefix." >> $env:GITHUB_STEP_SUMMARY
+        shell: bash
+        run: echo 'Signed packages verified. Artifact retention is enabled only for a private repository.' >> "$GITHUB_STEP_SUMMARY"

@@ -64,18 +64,8 @@ Open a successful run and download **release-artifacts** from its summary, or us
 gh run download RUN_ID --repo cookdown/SCOM-MCP --name release-artifacts --dir build-1.0.0
 ```
 
-### When the source repository is public
+### Before making the source repository public
 
-The workflow stores the signed files only in Azure Blob Storage. The successful run summary gives the blob prefix, `v<version>/<run-id>-<attempt>`. Sign in to Azure and substitute your account, container and prefix in this command. The files are downloaded under that prefix inside the destination directory.
+GitHub allows any signed-in user to download Actions artifacts from a public repository. In that case this workflow still builds, signs and verifies the packages, then skips artifact uploads. [GitHub artifact permissions](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts)
 
-```powershell
-az login
-New-Item -ItemType Directory -Force build-1.0.0 | Out-Null
-az storage blob download-batch --auth-mode login --account-name ACCOUNT --source CONTAINER --pattern "PREFIX/*" --destination build-1.0.0
-```
-
-Before switching the repository to public visibility:
-
-1. Configure `SCOM_BUILD_STORAGE_ACCOUNT` and `SCOM_BUILD_CONTAINER` in the GitHub `release` environment. Use a dedicated private container. Grant the workflow's existing Azure identity **Storage Blob Data Contributor** and grant downloaders **Storage Blob Data Reader** on that container. The upload checks the container's access settings before writing. [Azure Blob access with Microsoft Entra ID](https://learn.microsoft.com/en-us/azure/storage/blobs/authorize-data-operations-cli)
-2. Copy any older GitHub Release assets and unexpired Actions artifacts you need into private storage, verify the copies, then remove the GitHub copies intended to stay private. This applies to candidate symbols as well. Signed-in users with read access can download Actions artifacts, including from public repositories. [GitHub artifact permissions](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts)
-3. Finish any outstanding runs from the previous release workflow. Use tags containing this workflow for future signed builds. Rerunning an older tag can execute its original publication steps.
+Before changing visibility, copy any existing Release assets and retained Actions artifacts that need to stay private, verify the copies and remove those downloads from GitHub. Include candidate symbols. Finish outstanding runs first and use tags containing the new workflow for future builds. Rerunning an older tag can execute its original publication steps.
