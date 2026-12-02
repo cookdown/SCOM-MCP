@@ -8,4 +8,6 @@ The client entry points to the local executable and configures the management se
 
 The retained checks exercise unattended setup. Interactive prompts, folder selection and launching Claude Desktop require separate verification.
 
+The [combined package regression](027-package-script.md#combined-release-package-checks) verifies both launch flags and configuration restoration in isolated client files.
+
 [Specification](../specs/026-setup-script/spec.md)
