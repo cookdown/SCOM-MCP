@@ -1,0 +1,11 @@
+# Specification quality checklist — 020 · Get management group status
+
+**Created** 2026-11-20 · [Spec](../spec.md)
+
+- [x] The goal describes one operator outcome in plain language with an observable pass/fail check.
+- [x] The expert supplied a suggested SDK call or console reference, a target criterion and the expected result. The candidate's C37/C38/C15/C03/Q27 references, its server, watcher, alert-count and agent-reader call shapes and its lab values, repeated by a read-only probe on 2026-11-20 (one server, 0/4/0 open alerts by severity by both routes, 4 agents available and Success by both routes).
+- [x] The happy path demonstrates one qualifying client result. The named failure exercises the behavior under test: a real tool failure for a tool story, or detection of a failed assertion for a harness story. The owner's two acceptance checks are the compare check (scenario 1) and the candidate's own unavailable agent read (scenario 2), and the real failure, a call that names a server, rejected by this tool's closed, empty schema, is its own third script (scenario 3), as the owner decided on 2026-11-20 (X-Q2). That rests on the Principle VI amendment, which is not merged yet (Dependencies). Check 2's route is a lab write, a builder decision, because the lab has no read-only one; no such write has been tried, and the work stops if the plan finds none (Stop condition).
+- [x] The stop condition and out-of-scope list bound the work.
+- [x] Any likely mistake is documented for tuning. The proof requires only the three named scripts.
+- [x] Each in-scope requirement has an observable outcome or a stated project constraint.
+- [x] The spec identifies decisions and assumptions that materially affect the proof. The owner's clarify answers of 2026-11-20 are recorded under Clarifications, and decisions 1 to 12 are owner decisions. Check 1 depends on story 006's maintenance fixture, a lab write, for non-zero `uninitialized` and `inMaintenance` (decision 9); a gray agent is not built, so a non-zero `notAvailable` stays unverified. The owner approved the guarded bulk Agent-class read on 2026-11-21. FR-006 records its large-group fallback and null-availability correction. Check 2’s fixture and the corrected route still need build evidence.

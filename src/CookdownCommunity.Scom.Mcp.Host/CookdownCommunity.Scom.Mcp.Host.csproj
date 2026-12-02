@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!--
+      Not a preference: the SDK's WCF client cannot run on .NET 8+ (missing
+      EndpointIdentity.CreateSpnIdentity and an EndpointAddress constructor). See the README.
+    -->
+    <TargetFramework>net48</TargetFramework>
+    <RootNamespace>CookdownCommunity.Scom.Mcp.Host</RootNamespace>
+    <AssemblyName>cookdown-scom-mcp</AssemblyName>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <!-- v2.x implements the 2026-07-28 MCP revision and ships a netstandard2.0 target. -->
+    <PackageReference Include="ModelContextProtocol" Version="2.2.0" />
+    <!-- ModelContextProtocol only brings Hosting.Abstractions; the Host builder lives here. -->
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.12" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Security" />
+    <EmbeddedResource Include="Tools\ToolHelp.json" LogicalName="ToolHelp.json" />
+    <ProjectReference Include="..\CookdownCommunity.Scom.Mcp.Core\CookdownCommunity.Scom.Mcp.Core.csproj" />
+    <ProjectReference Include="..\CookdownCommunity.Scom.Mcp.Adapter\CookdownCommunity.Scom.Mcp.Adapter.csproj" />
+  </ItemGroup>
+
+  <!-- Safety invariant: Microsoft's SCOM SDK binaries are not redistributable. Private=false in the
+       Adapter keeps them out; this catches a later project-reference change that would ship them. -->
+  <Target Name="AssertNoScomSdkInOutput" AfterTargets="Build">
+    <ItemGroup>
+      <_ScomSdkInOutput Include="$(OutDir)Microsoft.EnterpriseManagement*.dll" />
+    </ItemGroup>
+    <Error Condition="'@(_ScomSdkInOutput)' != ''"
+           Text="SCOM SDK assemblies reached the build output and must not ship: @(_ScomSdkInOutput)" />
+  </Target>
+
+</Project>

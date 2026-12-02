@@ -25,7 +25,7 @@
 #>
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory = $true)][string]$Version,
+    [Parameter(Mandatory = $true)][ValidatePattern('^\d+\.\d+\.\d+(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?$')][string]$Version,
     [string]$ScomSdkPath,
     [string]$OutputDirectory = "artifacts",
     [switch]$SkipBuild
@@ -36,9 +36,12 @@ $repoRoot = Split-Path -Parent $PSScriptRoot
 
 if ($ScomSdkPath) { $env:SCOM_SDK_PATH = $ScomSdkPath }
 
-$publishDir = Join-Path $repoRoot "$OutputDirectory/publish"
-$bundleDir  = Join-Path $repoRoot "$OutputDirectory/bundle"
-$outDir     = Join-Path $repoRoot $OutputDirectory
+$outDir = [IO.Path]::GetFullPath((Join-Path $repoRoot $OutputDirectory))
+if (-not $outDir.StartsWith($repoRoot + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) {
+    throw 'Choose an artifact output directory inside the repository.'
+}
+$publishDir = Join-Path $outDir 'publish'
+$bundleDir = Join-Path $outDir 'bundle'
 
 Write-Host "Building cookdown-scom-mcp $Version" -ForegroundColor Cyan
 
@@ -52,7 +55,7 @@ else {
     if (Test-Path $publishDir) { Remove-Item $publishDir -Recurse -Force }
     New-Item $publishDir -ItemType Directory -Force | Out-Null
 
-    dotnet publish (Join-Path $repoRoot 'src/CookdownCommunity.Scom.Mcp/CookdownCommunity.Scom.Mcp.csproj') `
+    dotnet publish (Join-Path $repoRoot 'src/CookdownCommunity.Scom.Mcp.Host/CookdownCommunity.Scom.Mcp.Host.csproj') `
         --configuration Release `
         --output $publishDir `
         -p:Version=$Version
@@ -69,14 +72,18 @@ if ($leaked.Count -gt 0) {
     throw @"
 Microsoft SCOM SDK assemblies reached the publish output and must not be redistributed:
 $($leaked.Name -join ", ")
-Restore <Private>false</Private> on the Reference items in src/CookdownCommunity.Scom.Mcp/CookdownCommunity.Scom.Mcp.csproj.
+Restore <Private>false</Private> on the Reference items in the Adapter project.
 "@
 }
 Write-Host "Verified: no Microsoft SCOM SDK assemblies in the output" -ForegroundColor Green
 
 # MCPB layout: manifest at the bundle root, payload under server/.
-New-Item (Join-Path $bundleDir 'server') -ItemType Directory -Force | Out-Null
-Copy-Item "$publishDir/*" (Join-Path $bundleDir 'server') -Recurse
+$payload = Join-Path $bundleDir 'server'
+& (Join-Path $repoRoot 'tools/package/New-CookdownScomMcpPackage.ps1') -NoBuild -BuildOutput $publishDir -PayloadDirectory $payload
+if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath (Join-Path $payload 'THIRD-PARTY-NOTICES.txt'))) {
+    throw 'Could not stage the verified package payload.'
+}
+Copy-Item -LiteralPath (Join-Path $repoRoot 'LICENSE') -Destination $payload
 Copy-Item (Join-Path $repoRoot 'README.md') $bundleDir
 Copy-Item (Join-Path $repoRoot 'LICENSE') $bundleDir
 
@@ -90,12 +97,12 @@ npx --yes @anthropic-ai/mcpb@2 pack $bundleDir (Join-Path $outDir 'cookdown-scom
 if ($LASTEXITCODE -ne 0) { throw "mcpb pack failed." }
 
 # A plain zip as well, for Claude Code and anything else driven from a config file.
-Compress-Archive -Path "$publishDir/*" -DestinationPath (Join-Path $outDir 'cookdown-scom-mcp.zip') -Force
+Compress-Archive -Path "$payload/*" -DestinationPath (Join-Path $outDir 'cookdown-scom-mcp.zip') -Force
 
 # Not the checksum file itself: CI's sign-then-repack runs this twice, so a stale
 # SHA256SUMS.txt would be listed in the new one and every `sha256sum -c` would report FAILED.
 $sumsFile = Join-Path $outDir 'SHA256SUMS.txt'
-$sumLines = Get-ChildItem $outDir -File | Where-Object { $_.Name -ne 'SHA256SUMS.txt' } | ForEach-Object {
+$sumLines = Get-Item -LiteralPath (Join-Path $outDir 'cookdown-scom-mcp.mcpb'), (Join-Path $outDir 'cookdown-scom-mcp.zip') | ForEach-Object {
     $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
     "$hash  $($_.Name)"
 }

@@ -1,0 +1,11 @@
+# Git-ignored local files Claude Code copies into new worktrees.
+# A file is copied only if it matches here AND is git-ignored, so it stays uncommitted.
+
+# SCOM credential profiles and MCP configs
+.claude/scom-*.json
+
+# Per-lab fixture inputs for the story tests
+tests/fixtures/local/*.json
+
+# Launchers for those profiles (paths are relative via %~dp0)
+run-claude-*.bat

@@ -3,8 +3,8 @@
   "name": "cookdown-scom-mcp",
   "display_name": "Cookdown SCOM MCP",
   "version": "0.1.0",
-  "description": "Read a SCOM management group: alerts, health, maintenance mode and performance history.",
-  "long_description": "Cookdown's open source MCP server for Microsoft System Center Operations Manager. Reads live alerts, object health, health history and maintenance mode through the SCOM SDK, and performance counter history through the SCOM data warehouse. Connects as the Windows user running it, so SCOM's own role-based scoping applies and no credentials are stored. Requires Microsoft's SCOM SDK assemblies on the machine — already true where the operations console is installed — because they are Microsoft's and are not redistributable, so this bundle does not include them. Published and code signed by Squared Up Ltd.",
+  "description": "Investigate SCOM alerts, health, monitoring configuration and performance, with optional warehouse history and operator-approved actions.",
+  "long_description": "Connect to a SCOM management group using the local Operations Manager SDK. Use the launching Windows identity or a configured Windows Credential Manager account for SDK operations. Direct warehouse reads use the configured SQL identity. Host options control warehouse history and operations that change SCOM. Published by Squared Up Ltd.",
   "author": {
     "name": "Cookdown",
     "url": "https://www.cookdown.com"
@@ -30,7 +30,11 @@
         "SCOM_SDK_PATH": "${user_config.sdk_path}",
         "SCOM_RAW_RETENTION": "${user_config.raw_retention}",
         "SCOM_HOURLY_RETENTION": "${user_config.hourly_retention}"
-      }
+      },
+      "args": [
+        "--enable-writes=${user_config.enable_writes}",
+        "--disable-data-warehouse=${user_config.disable_data_warehouse}"
+      ]
     }
   },
   "user_config": {
@@ -65,42 +69,27 @@
       "default": "400.00:00:00",
       "required": false,
       "sensitive": false
+    },
+    "disable_data_warehouse": {
+      "type": "boolean",
+      "title": "Disable SQL warehouse history",
+      "description": "Hide warehouse tools and prevent warehouse discovery and SQL queries. Recent SDK performance stays available.",
+      "default": false,
+      "required": false
+    },
+    "enable_writes": {
+      "type": "boolean",
+      "title": "Enable SCOM write operations",
+      "description": "Expose alert updates and supported SCOM actions under the connected account’s permissions.",
+      "default": false,
+      "required": false
     }
   },
-  "tools": [
-    {
-      "name": "scom_query_alerts",
-      "description": "Query live SCOM alerts by severity, resolution state, name, entity and time raised."
-    },
-    {
-      "name": "scom_get_alert",
-      "description": "Read one alert in full, including its context and the management pack's product knowledge."
-    },
-    {
-      "name": "scom_find_objects",
-      "description": "Find monitored objects by name, health state, maintenance mode or class."
-    },
-    {
-      "name": "scom_get_health",
-      "description": "Read the tree of monitors beneath an object to see which one is actually failing."
-    },
-    {
-      "name": "scom_get_state_changes",
-      "description": "Read an object's health transitions over a window, which is how flapping shows up."
-    },
-    {
-      "name": "scom_get_maintenance_mode",
-      "description": "See what is in maintenance mode, who set it, why, and when it ends."
-    },
-    {
-      "name": "scom_get_performance_series",
-      "description": "Read performance counter history from the SCOM data warehouse."
-    }
-  ],
   "compatibility": {
     "claude_desktop": ">=0.10.0",
     "platforms": [
       "win32"
     ]
-  }
+  },
+  "tools_generated": true
 }

@@ -20,3 +20,15 @@ TestResults/
 
 # SCOM SDK assemblies fetched at build time (never committed)
 .scom-sdk/
+
+# Private lab inputs, credentials and run evidence
+.claude/scom-*.json
+.claude/expected-*.json
+.claude/settings.local.json
+run-claude-*.bat
+/tests/fixtures/local/
+/tests/.out/
+/specs/*/tests/results/
+/docs/evaluations/
+/user-wiki/evidence/
+appsettings.json

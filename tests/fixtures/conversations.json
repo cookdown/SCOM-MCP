@@ -1,0 +1,9 @@
+{
+  "cases": [
+    {
+      "id": "recent-alert-smoke",
+      "prompt": "What was the most recently raised SCOM alert in the last 24 hours? Give me its severity and current resolution state. If there were none, say so.",
+      "expectedTool": "scom_list_recent_alerts"
+    }
+  ]
+}

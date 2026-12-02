@@ -1,0 +1,8 @@
+# Tasks — 020 · Get management group status
+
+[Specification](spec.md) · [Implementation plan](plan.md) · [Rerun instructions](proof.md)
+
+- [x] T001 [US1] Implement the SDK-free results in `src/Cookdown.Scom.Mcp.Core/`, the scoped operations in `src/Cookdown.Scom.Mcp.Adapter/Operations/` and `Connection/ManagementGroupConnection.cs`, and the tool in `src/Cookdown.Scom.Mcp.Host/Tools/ManagementGroupStatusTools.cs`. Follow FR-003 through FR-008 for independent failure boundaries, watcher scope, guarded bulk and capped agent reads, null availability and typed counts. Add the bundled `ToolHelp.json` entry and verify the existing empty closed-schema dispatch.
+- [x] T002 [US1] Add the read-only recorder, approved selective-failure fixture setup and undo, and the shared fixture definition in `tests/fixtures/README.md`. Freeze the clean integrated Release deployment after the runtime commit. Run `tests/test-management-group-status-compare.ps1`, `tests/test-management-group-status-agents-unavailable.ps1` and `tests/test-management-group-status-server-filter.ps1` under this story using the existing reference-client harness. Qualify the genuine selective read failure on that frozen host and verify healthy replay after undo. Bracket with independently recorded data, match actual arguments and structured results by call ID, check JSON types and omission, and write only passing summaries to `tests/results/`. End the owned maintenance windows, verify recovery and run the SC-005 regression gate on the integrated deployment.
+
+- [x] T003 [US1] Maintain the [rerun instructions](proof.md) and [operator overview](../../docs/020-get-management-group-status.md). Keep generated results local.

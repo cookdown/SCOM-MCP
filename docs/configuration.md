@@ -1,13 +1,56 @@
 # Configuration reference
 
-Every setting is optional and all are environment variables, because that is how an MCP client
-configures a server it launches. In Claude Desktop they are the fields on the extension's
-configuration screen; in other clients they go in the `env` block of your MCP configuration.
+## Host options
+
+The host reads its capability switches when the process starts. Restart your MCP client after
+changing its configuration so it discovers the new tool list.
+
+| Launch arguments | SDK reads and recent performance | SQL warehouse history | Alert updates and action execution |
+| --- | --- | --- | --- |
+| None | Available | Available on request | Hidden |
+| `--disable-data-warehouse` | Available | Hidden | Hidden |
+| `--enable-writes` | Available | Available on request | Available under the SCOM account's permissions |
+| Both switches | Available | Hidden | Available under the SCOM account's permissions |
+
+ZIP clients can put the switches in their `args` array. The ZIP setup script accepts
+`-DisableDataWarehouse` and `-EnableWrites` and registers the corresponding launch arguments.
+The MCPB extension offers **Disable SQL warehouse history** and **Enable SCOM write operations**.
+It passes the choices as `--disable-data-warehouse=true` or `false` and `--enable-writes=true`
+or `false`. Either form of the warehouse opt-out takes precedence over a SQL connection override.
+`SCOM_DISABLE_DATA_WAREHOUSE=true` also disables warehouse access for standalone clients. A
+`false` checkbox value preserves any existing warehouse opt-out. Write permission comes from
+process arguments and SCOM roles. Tool arguments cannot change host capabilities.
+
+## Management server and SCOM credentials
+
+Set the management server in one of these places, in order of precedence.
+
+1. Launch argument `--Scom:ManagementServer=<name>`.
+2. Environment variable `SCOM_Scom__ManagementServer`.
+3. Environment variable `SCOM_SERVER`.
+4. `Scom:ManagementServer` in `appsettings.json` beside the executable.
+
+The standalone host requires a management server setting for SDK calls. The MCPB configuration
+prefills `localhost` for installations on a management server. When setting up a workstation,
+replace it with your management server's name.
+
+The host uses the first configured SCOM credential source in this order.
+
+1. `SCOM_USERNAME` and `SCOM_PASSWORD` for test harnesses. Set both and use `DOMAIN\user`.
+   A partial pair returns an error before any connection attempt.
+2. A generic Windows Credential Manager entry named by `SCOM_CREDENTIAL_TARGET` or the default
+   target `cookdown-scom-mcp`. Store a `DOMAIN\user` account through the ZIP setup script.
+   An explicitly named target must exist in the launching Windows user's vault.
+3. The launching Windows account when there is no saved default entry or explicit target.
+
+Use `scom_test_connection` to check the management group and identity. SQL warehouse permissions
+are checked independently. Integrated SQL uses the Windows identity running the host, including
+when the SDK uses a different saved SCOM credential.
+
+## Warehouse and SDK settings
 
 | Environment variable        | Default        | What it does                                            |
 | --------------------------- | -------------- | ------------------------------------------------------- |
-| `SCOM_SERVER`               | `localhost`    | The management server to connect to.                    |
-| `SCOM_CHECK_INTERVAL`       | `00:00:15`     | How often to re-verify the connection's health.         |
 | `SCOM_DW_CONNECTION_STRING` | _(discovered)_ | Overrides data warehouse discovery.                     |
 | `SCOM_DW_TIMEOUT`           | `00:01:00`     | Timeout for data warehouse queries.                     |
 | `SCOM_RAW_RETENTION`        | `10.00:00:00`  | How long this deployment keeps raw performance samples. |
@@ -28,7 +71,7 @@ instead of five.
 
 ## Data warehouse discovery
 
-By default the server finds the warehouse through the management group, by reading the
+When the first warehouse request needs it, the server finds the database by reading the
 `Microsoft.SystemCenter.DataWarehouse` instance. That needs only ordinary read permission.
 
 The obvious alternative, `Administration.Settings.GetDefaultValue`, requires SCOM administrator
@@ -36,20 +79,23 @@ rights, and so would fail for exactly the read-only operator this server expects
 
 Set `SCOM_DW_CONNECTION_STRING` explicitly only if discovery cannot work in your environment —
 for example where the warehouse is reached through an alias that the registered instance does
-not know about.
+not know about. Startup, discovery and SDK calls have no warehouse dependency. Disabling the
+warehouse removes the SQL tool and prevents discovery, connection opens and SQL commands.
 
 ## Data warehouse permissions
 
-Reading performance history is a **SQL Server** permission, and SCOM operator rights do not
-grant it. If alert queries work and performance queries fail, this is almost always why. Ask a
-DBA to run, against the data warehouse database (usually `OperationsManagerDW`):
+Warehouse performance history requires **SQL Server** read permission. Ask the DBA to verify
+the effective SQL login and its membership in `OpsMgrReader` on the warehouse database, usually
+`OperationsManagerDW`. For integrated SQL the login is the launching Windows account.
+For example, a DBA can provision a read account with these commands.
 
 ```sql
 CREATE USER [DOMAIN\username] FOR LOGIN [DOMAIN\username];
-EXEC sp_addrolemember 'OpsMgrReader', 'DOMAIN\username';
+ALTER ROLE [OpsMgrReader] ADD MEMBER [DOMAIN\username];
 ```
 
-The server detects this specific case and explains it, rather than surfacing a raw SQL error.
+After an access denial the host pauses warehouse attempts for five minutes. A restart clears
+that pause. SDK reads and recent operational performance remain available under the SCOM account.
 
 ## SCOM SDK path
 

@@ -36,3 +36,14 @@ dotnet_diagnostic.CA1510.severity = none
 dotnet_diagnostic.CA1707.severity = none
 # Inline arrays in theory data read better than hoisted static fields.
 dotnet_diagnostic.CA1861.severity = none
+
+# SCOM uses "object" as a domain term and these properties form the MCP wire contract.
+[src/CookdownCommunity.Scom.Mcp.Core/**/*.cs]
+dotnet_diagnostic.CA1720.severity = none
+
+[src/CookdownCommunity.Scom.Mcp.Host/Tools/ObjectTools.cs]
+dotnet_diagnostic.CA1720.severity = none
+
+# PerformanceCollection describes a SCOM collection rule's settings.
+[src/CookdownCommunity.Scom.Mcp.Core/Performance/PerformanceCollection.cs]
+dotnet_diagnostic.CA1711.severity = none

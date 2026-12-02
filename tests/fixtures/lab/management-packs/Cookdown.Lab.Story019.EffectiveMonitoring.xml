@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ManagementPack ContentReadable="true" SchemaVersion="2.0" OriginalSchemaVersion="1.1">
+  <Manifest>
+    <Identity><ID>Cookdown.Lab.Story019.EffectiveMonitoring</ID><Version>1.0.0.0</Version></Identity>
+    <Name>Cookdown.Lab.Story019.EffectiveMonitoring</Name>
+    <References>
+      <Reference Alias="System"><ID>System.Library</ID><Version>7.5.8501.0</Version><PublicKeyToken>31bf3856ad364e35</PublicKeyToken></Reference>
+      <Reference Alias="SC"><ID>Microsoft.SystemCenter.Library</ID><Version>7.0.8433.0</Version><PublicKeyToken>31bf3856ad364e35</PublicKeyToken></Reference>
+    </References>
+  </Manifest>
+  <Monitoring>
+    <Rules>
+      <Rule ID="Cookdown.Lab.Story019.EffectiveMonitoring.Rule.EnableForInstance" Enabled="false" Target="SC!Microsoft.SystemCenter.HealthService" ConfirmDelivery="false" Remotable="true" Priority="Normal" DiscardLevel="100">
+        <Category>EventCollection</Category>
+        <DataSources><DataSource ID="SdkEvents" TypeID="SC!Microsoft.SystemCenter.TargetEntitySdkEventProvider"/></DataSources>
+        <ConditionDetection ID="NeverMatch" TypeID="System!System.ExpressionFilter">
+          <Expression><SimpleExpression>
+            <ValueExpression><Value Type="String">Story019</Value></ValueExpression>
+            <Operator>NotEqual</Operator>
+            <ValueExpression><Value Type="String">Story019</Value></ValueExpression>
+          </SimpleExpression></Expression>
+        </ConditionDetection>
+        <WriteActions><WriteAction ID="Collect" TypeID="SC!Microsoft.SystemCenter.CollectEvent"/></WriteActions>
+      </Rule>
+      <Rule ID="Cookdown.Lab.Story019.EffectiveMonitoring.Rule.DisableForInstance" Enabled="true" Target="SC!Microsoft.SystemCenter.HealthService" ConfirmDelivery="false" Remotable="true" Priority="Normal" DiscardLevel="100">
+        <Category>EventCollection</Category>
+        <DataSources><DataSource ID="SdkEvents" TypeID="SC!Microsoft.SystemCenter.TargetEntitySdkEventProvider"/></DataSources>
+        <ConditionDetection ID="NeverMatch" TypeID="System!System.ExpressionFilter">
+          <Expression><SimpleExpression>
+            <ValueExpression><Value Type="String">Story019</Value></ValueExpression>
+            <Operator>NotEqual</Operator>
+            <ValueExpression><Value Type="String">Story019</Value></ValueExpression>
+          </SimpleExpression></Expression>
+        </ConditionDetection>
+        <WriteActions><WriteAction ID="Collect" TypeID="SC!Microsoft.SystemCenter.CollectEvent"/></WriteActions>
+      </Rule>
+    </Rules>
+    <Overrides>
+      <RulePropertyOverride ID="Cookdown.Lab.Story019.EffectiveMonitoring.Override.EnableForInstance" Context="SC!Microsoft.SystemCenter.HealthService" ContextInstance="__CONTEXT_INSTANCE__" Enforced="false" Rule="Cookdown.Lab.Story019.EffectiveMonitoring.Rule.EnableForInstance" Property="Enabled"><Value>true</Value></RulePropertyOverride>
+      <RulePropertyOverride ID="Cookdown.Lab.Story019.EffectiveMonitoring.Override.DisableForInstance" Context="SC!Microsoft.SystemCenter.HealthService" ContextInstance="__CONTEXT_INSTANCE__" Enforced="false" Rule="Cookdown.Lab.Story019.EffectiveMonitoring.Rule.DisableForInstance" Property="Enabled"><Value>false</Value></RulePropertyOverride>
+    </Overrides>
+  </Monitoring>
+  <LanguagePacks>
+    <LanguagePack ID="ENU" IsDefault="true"><DisplayStrings>
+      <DisplayString ElementID="Cookdown.Lab.Story019.EffectiveMonitoring"><Name>Cookdown Lab Story 019 Effective Monitoring</Name></DisplayString>
+      <DisplayString ElementID="Cookdown.Lab.Story019.EffectiveMonitoring.Rule.EnableForInstance"><Name>Story 019 inert rule · Enabled for the selected instance</Name></DisplayString>
+      <DisplayString ElementID="Cookdown.Lab.Story019.EffectiveMonitoring.Override.EnableForInstance"><Name>Story 019 override · Enabled for the selected instance</Name></DisplayString>
+      <DisplayString ElementID="Cookdown.Lab.Story019.EffectiveMonitoring.Rule.DisableForInstance"><Name>Story 019 inert rule · Disabled for the selected instance</Name></DisplayString>
+      <DisplayString ElementID="Cookdown.Lab.Story019.EffectiveMonitoring.Override.DisableForInstance"><Name>Story 019 override · Disabled for the selected instance</Name></DisplayString>
+    </DisplayStrings></LanguagePack>
+  </LanguagePacks>
+</ManagementPack>

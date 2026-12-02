@@ -22,6 +22,7 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
       mcpb_sha256: ${{ steps.hashes.outputs.mcpb_sha256 }}
+      candidate: ${{ steps.version.outputs.candidate }}
     steps:
       - uses: actions/checkout@v7
 
@@ -64,7 +65,8 @@ jobs:
 
           $required = @(
             'Microsoft.EnterpriseManagement.Core.dll',
-            'Microsoft.EnterpriseManagement.OperationsManager.dll'
+            'Microsoft.EnterpriseManagement.OperationsManager.dll',
+            'Microsoft.EnterpriseManagement.Runtime.dll'
           )
           foreach ($file in $required) {
             if (-not (Test-Path (Join-Path "$sdk/$version" $file))) {
@@ -82,12 +84,19 @@ jobs:
       - name: Resolve version
         id: version
         shell: bash
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          SIGNING: ${{ vars.SIGNING_ENABLED }}
         run: |
-          if [ -n "${{ inputs.version }}" ]; then
-            echo "version=${{ inputs.version }}" >> "$GITHUB_OUTPUT"
-          else
-            echo "version=${GITHUB_REF#refs/tags/v}" >> "$GITHUB_OUTPUT"
+          version="${INPUT_VERSION:-${GITHUB_REF#refs/tags/v}}"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9]+([.-][a-zA-Z0-9]+)*)?$ ]] || exit 1
+          [[ "$SIGNING" == "true" ]] || { echo "Release artifacts require signing."; exit 1; }
+          candidate=false
+          if [[ "$version" == *-candidate* || "$GITHUB_REF_NAME" == *-candidate* || "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            candidate=true
           fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "candidate=$candidate" >> "$GITHUB_OUTPUT"
 
       - name: Build bundle
         shell: pwsh
@@ -124,6 +133,11 @@ jobs:
         shell: pwsh
         run: ./packaging/build-bundle.ps1 -Version ${{ steps.version.outputs.version }} -SkipBuild
 
+      - name: Verify signed archives and exercise the packaged host
+        if: ${{ vars.SIGNING_ENABLED == 'true' }}
+        shell: pwsh
+        run: ./packaging/Test-SignedBundle.ps1 -Version ${{ steps.version.outputs.version }}
+
       - name: Capture hashes
         id: hashes
         shell: bash
@@ -139,9 +153,19 @@ jobs:
             artifacts/cookdown-scom-mcp.zip
             artifacts/SHA256SUMS.txt
 
+      - name: Retain matching Adapter symbols for candidate recovery tests
+        if: ${{ steps.version.outputs.candidate == 'true' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: lab-recovery-symbols
+          path: artifacts/publish/CookdownCommunity.Scom.Mcp.Adapter.pdb
+          if-no-files-found: error
+          retention-days: 14
+
   release:
     name: Publish GitHub release
     needs: build
+    if: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && needs.build.outputs.candidate == 'false' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -169,7 +193,7 @@ jobs:
     # Opt-in, like SIGNING_ENABLED. Publishing to the registry is the one step that cannot be
     # undone — the entry is public and immutable per version — so it stays off until a release
     # is meant for the outside world. Everything before it can be rehearsed freely.
-    if: ${{ vars.REGISTRY_PUBLISH_ENABLED == 'true' }}
+    if: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && needs.build.outputs.candidate == 'false' && vars.REGISTRY_PUBLISH_ENABLED == 'true' }}
     # Same environment as the build, because MCP_REGISTRY_DNS_KEY lives there: it proves
     # ownership of cookdown.com to the registry, so it is the one credential here that could
     # be used to publish as Cookdown. Every job that touches a release credential sits behind

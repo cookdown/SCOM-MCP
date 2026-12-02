@@ -10,24 +10,23 @@ We aim to acknowledge reports within three working days.
 
 ## Threat model
 
-This server runs as a local subprocess of an MCP client, on or beside a SCOM management
-server. Three properties are worth understanding before deploying it.
+This server runs as a local subprocess of an MCP client and connects to the configured management
+server. The client can send returned data to its model provider.
 
-### It holds no credentials, and makes no access decisions
+### SCOM and SQL apply their own permissions
 
-The server connects to SCOM as the Windows user that launched it, and SCOM applies that
-user's role scoping server-side. There is no credential store, no service account, and no
-authorization logic of our own to get wrong. A user sees exactly what the operations console
-would show them.
+SCOM applies the role and scope of the launching Windows account or the configured account from
+the launching user's Windows Credential Manager. Test credentials can be supplied through a
+separate environment variable pair. Keep passwords out of client configuration files and reports.
 
-The practical consequence: **the server is exactly as privileged as the account running it.**
-Run it as a SCOM Read-Only Operator unless a specific tool needs more. Do not run it as a SCOM
-administrator out of convenience — that grants a language model administrative reach over your
-monitoring estate.
+Use a SCOM Read-Only Operator for investigation and grant only the permissions needed for approved
+write operations. SQL warehouse access carries separate permissions. Integrated SQL authenticates
+as the launching Windows identity even when SCOM uses a saved account. Use
+`--disable-data-warehouse` to remove warehouse access from a host. [Configuration reference](docs/configuration.md)
 
 ### SCOM data is untrusted input
 
-Alert names, descriptions, and knowledge articles are text that originates outside SCOM — from
+Alert names, descriptions, knowledge articles and action output can originate outside SCOM, from
 monitored applications, event log entries, script output, and third-party management packs. Any
 of it can reach a model's context through this server.
 
@@ -36,13 +35,22 @@ hide a prompt injection precisely because it is expected to be read by an operat
 from this server should never be given the authority to trigger further privileged actions
 without a human deciding to do so.
 
-### Writes are not implemented yet, and will be gated when they are
+### Write capability and approval
 
-The current tools are strictly read-only and annotated as such. Planned write operations —
-updating alerts, setting maintenance mode, and running SCOM tasks — carry meaningfully
-different risk. In particular, **running a SCOM task is arbitrary remote code execution on
-monitored machines by design.** When implemented it will ship disabled, require explicit
-opt-in, and be restricted to an allow-list of task IDs.
+The default tool catalogue provides read access. `--enable-writes` adds alert updates and
+supported SCOM actions. The launch switch controls tool availability. SCOM decides whether the
+configured account can make each change.
+
+Show the exact alert comment for approval and confirm monitor closure separately when requested.
+To run a task, diagnostic or recovery, approve the exact preview for the action, target and
+inputs. Its confirmation token is time-limited and bound to the host's Windows account and
+SCOM connection identity. A run can execute management pack code on monitored machines. Keep
+the target, task code and intended effects within your approved SCOM operating policy.
+
+Use the console for reset or recalculation of health, diagnostics with linked recoveries,
+and resetting or chained recoveries. The host excludes hidden tasks. Diagnostic execution
+requires visibility into all management group recovery definitions. For an uncertain submission,
+check the recorded result or the console before retrying. [Action reference](docs/wiki/Execute-Action.md)
 
 ## Supported versions
 

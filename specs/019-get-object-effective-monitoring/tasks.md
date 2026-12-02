@@ -1,0 +1,8 @@
+# Tasks — 019 · Get object effective monitoring
+
+[Specification](spec.md) · [Implementation plan](plan.md) · [Rerun instructions](proof.md)
+
+- [x] T001 [US1] Implement `scom_get_object_effective_monitoring` in `src/Cookdown.Scom.Mcp.Host/Tools/`, with copied result values and limits in Core, the scoped SDK operation in Adapter and registration on the existing authorized connection. Apply the stored-override prefilter with full fallback, the shared 60-second budget, ordered resultant reads, winner projection, full counts, sorting and the row cap. Wire the closed schema in `ToolArguments.cs` and update `ToolHelp.json` and `WorkflowTools.cs` for the new or affected tool entries.
+- [x] T002 [US1] Record the independent list and bracketing reads under ignored `tests/fixtures/local/`, document the supported fixture setup and undo under `tests/fixtures/`, and freeze the complete clean Release deployment and manifests from the committed product revision. Run `tests/test-effective-monitoring-list.ps1` for the independent list comparison and limits, `tests/test-effective-monitoring-unestablished.ps1` for the reversible partial-result fixture, and `tests/test-effective-monitoring-not-found.ps1` for the exact structured error on story 005’s alert ID. Use the unchanged shared harness, correlate call IDs, assert JSON types and preserve passing summaries under `tests/results/`. Run the expensive SC-005 suite once on a verified committed integrated host, including all earlier retained scripts, their required fixtures and shared harness controls.
+
+- [x] T003 [US1] Maintain the [rerun instructions](proof.md) and [operator overview](../../docs/019-get-object-effective-monitoring.md). Keep generated results local.

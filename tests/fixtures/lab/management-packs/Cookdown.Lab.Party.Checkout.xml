@@ -1,0 +1,715 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ManagementPack ContentReadable="true" SchemaVersion="2.0" OriginalSchemaVersion="1.1" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+  <Manifest>
+    <Identity>
+      <ID>Cookdown.Lab.Party.Checkout</ID>
+      <Version>1.0.0.0</Version>
+    </Identity>
+    <Name>Cookdown Lab Party Checkout</Name>
+    <References>
+      <Reference Alias="Designer">
+        <ID>Microsoft.SystemCenter.ServiceDesigner.Library</ID>
+        <Version>7.0.8447.6</Version>
+        <PublicKeyToken>31bf3856ad364e35</PublicKeyToken>
+      </Reference>
+      <Reference Alias="Windows">
+        <ID>Microsoft.Windows.Library</ID>
+        <Version>7.5.8501.1</Version>
+        <PublicKeyToken>31bf3856ad364e35</PublicKeyToken>
+      </Reference>
+      <Reference Alias="Groups">
+        <ID>Microsoft.SystemCenter.InstanceGroup.Library</ID>
+        <Version>7.5.8501.1</Version>
+        <PublicKeyToken>31bf3856ad364e35</PublicKeyToken>
+      </Reference>
+      <Reference Alias="System">
+        <ID>System.Library</ID>
+        <Version>7.5.8501.1</Version>
+        <PublicKeyToken>31bf3856ad364e35</PublicKeyToken>
+      </Reference>
+      <Reference Alias="SC">
+        <ID>Microsoft.SystemCenter.Library</ID>
+        <Version>10.22.10118.0</Version>
+        <PublicKeyToken>31bf3856ad364e35</PublicKeyToken>
+      </Reference>
+      <Reference Alias="Health">
+        <ID>System.Health.Library</ID>
+        <Version>7.0.8447.6</Version>
+        <PublicKeyToken>31bf3856ad364e35</PublicKeyToken>
+      </Reference>
+    </References>
+  </Manifest>
+  <TypeDefinitions>
+    <EntityTypes>
+      <ClassTypes>
+        <ClassType ID="Cookdown.Lab.Party.Checkout.Endpoint" Accessibility="Public" Abstract="false" Base="Windows!Microsoft.Windows.LocalApplication" Hosted="true" Singleton="false" Extension="false">
+          <Property ID="EndpointKey" Type="string" AutoIncrement="false" Key="true" CaseSensitive="false" MaxLength="1" MinLength="1" Required="false" Scale="0" />
+        </ClassType>
+        <ClassType ID="Cookdown.Lab.Party.Checkout.Service" Accessibility="Public" Abstract="false" Base="Designer!Microsoft.SystemCenter.ServiceDesigner.Service" Hosted="false" Singleton="true" Extension="false" />
+        <ClassType ID="Cookdown.Lab.Party.Checkout.ComponentA" Accessibility="Public" Abstract="false" Base="Designer!Microsoft.SystemCenter.ServiceDesigner.ServiceComponentGroup" Hosted="false" Singleton="true" Extension="false" />
+        <ClassType ID="Cookdown.Lab.Party.Checkout.ComponentB" Accessibility="Public" Abstract="false" Base="Designer!Microsoft.SystemCenter.ServiceDesigner.ServiceComponentGroup" Hosted="false" Singleton="true" Extension="false" />
+        <ClassType ID="Cookdown.Lab.Party.Checkout.ScopeParent" Accessibility="Public" Abstract="false" Base="Groups!Microsoft.SystemCenter.InstanceGroup" Hosted="false" Singleton="true" Extension="false" />
+        <ClassType ID="Cookdown.Lab.Party.Checkout.ScopeNested" Accessibility="Public" Abstract="false" Base="Groups!Microsoft.SystemCenter.InstanceGroup" Hosted="false" Singleton="true" Extension="false" />
+        <ClassType ID="Cookdown.Lab.Party.Checkout.ScopeOverlap" Accessibility="Public" Abstract="false" Base="Groups!Microsoft.SystemCenter.InstanceGroup" Hosted="false" Singleton="true" Extension="false" />
+      </ClassTypes>
+      <RelationshipTypes>
+        <RelationshipType ID="Cookdown.Lab.Party.Checkout.ServiceContainsComponents" Accessibility="Public" Abstract="false" Base="Designer!Microsoft.SystemCenter.ServiceDesigner.ServiceContainsNewComponentGroup">
+          <Source ID="Source" MinCardinality="0" MaxCardinality="2147483647" Type="Cookdown.Lab.Party.Checkout.Service" />
+          <Target ID="Target" MinCardinality="0" MaxCardinality="2147483647" Type="Designer!Microsoft.SystemCenter.ServiceDesigner.ServiceComponentGroup" />
+        </RelationshipType>
+        <RelationshipType ID="Cookdown.Lab.Party.Checkout.ComponentContainsEndpoints" Accessibility="Public" Abstract="false" Base="System!System.Containment">
+          <Source ID="Source" MinCardinality="0" MaxCardinality="2147483647" Type="Designer!Microsoft.SystemCenter.ServiceDesigner.ServiceComponentGroup" />
+          <Target ID="Target" MinCardinality="0" MaxCardinality="2147483647" Type="Cookdown.Lab.Party.Checkout.Endpoint" />
+        </RelationshipType>
+      </RelationshipTypes>
+    </EntityTypes>
+    <ModuleTypes>
+      <DataSourceModuleType ID="Cookdown.Lab.Party.Checkout.FixedName" Accessibility="Internal" Batching="false">
+        <Configuration>
+          <xsd:element name="ClassId" type="xsd:string" xmlns:xsd="http://www.w3.org/2001/XMLSchema" />
+          <xsd:element name="DisplayName" type="xsd:string" xmlns:xsd="http://www.w3.org/2001/XMLSchema" />
+        </Configuration>
+        <ModuleImplementation Isolation="Any">
+          <Composite>
+            <MemberModules>
+              <DataSource ID="Schedule" TypeID="System!System.Discovery.Scheduler">
+                <Scheduler>
+                  <SimpleReccuringSchedule>
+                    <Interval>3600</Interval>
+                    <SyncTime />
+                  </SimpleReccuringSchedule>
+                  <ExcludeDates />
+                </Scheduler>
+              </DataSource>
+              <ConditionDetection ID="Map" TypeID="System!System.Discovery.ClassSnapshotDataMapper">
+                <ClassId>$Config/ClassId$</ClassId>
+                <InstanceSettings>
+                  <Settings>
+                    <Setting>
+                      <Name>$MPElement[Name="System!System.Entity"]/DisplayName$</Name>
+                      <Value>$Config/DisplayName$</Value>
+                    </Setting>
+                  </Settings>
+                </InstanceSettings>
+              </ConditionDetection>
+            </MemberModules>
+            <Composition>
+              <Node ID="Map">
+                <Node ID="Schedule" />
+              </Node>
+            </Composition>
+          </Composite>
+        </ModuleImplementation>
+        <OutputType>System!System.Discovery.Data</OutputType>
+      </DataSourceModuleType>
+    </ModuleTypes>
+    <MonitorTypes>
+      <UnitMonitorType ID="Cookdown.Lab.Party.Checkout.MarkerMonitorType" Accessibility="Internal">
+        <MonitorTypeStates>
+          <MonitorTypeState ID="Healthy" NoDetection="false" />
+          <MonitorTypeState ID="Failed" NoDetection="false" />
+        </MonitorTypeStates>
+        <Configuration>
+          <xsd:element name="EndpointKey" type="xsd:string" xmlns:xsd="http://www.w3.org/2001/XMLSchema" />
+        </Configuration>
+        <MonitorImplementation>
+          <MemberModules>
+            <DataSource ID="Schedule" TypeID="System!System.SimpleScheduler">
+              <IntervalSeconds>30</IntervalSeconds>
+              <SyncTime />
+            </DataSource>
+            <ProbeAction ID="OnDemandTrigger" TypeID="System!System.PassThroughProbe" />
+            <ProbeAction ID="Poll" TypeID="Windows!Microsoft.Windows.PowerShellPropertyBagProbe">
+              <ScriptName>PartyCheckout.Poll.ps1</ScriptName>
+              <ScriptBody>
+param([ValidateSet('A', 'B')][string]$EndpointKey)
+$ErrorActionPreference = 'Stop'
+$base = [Microsoft.Win32.RegistryKey]::OpenBaseKey(
+    [Microsoft.Win32.RegistryHive]::LocalMachine, [Microsoft.Win32.RegistryView]::Registry64)
+$markerPath = 'SOFTWARE\Cookdown.Lab.Party.Checkout'
+$marker = $null
+try {
+    $marker = $base.OpenSubKey($markerPath)
+    $registered = $null
+    $failed = $false
+    if ($null -ne $marker) {
+        $registered = $marker.GetValue('Registration')
+        $failed = $null -ne $marker.GetValue("Failure.$EndpointKey")
+    }
+} finally {
+    if ($null -ne $marker) { $marker.Dispose() }
+    $base.Dispose()
+}
+# A stale workflow can run briefly after unregistering. Wait for discovery to remove it.
+if ($registered -cne $EndpointKey) { return }
+$api = New-Object -ComObject 'MOM.ScriptAPI'
+$bag = $api.CreatePropertyBag()
+$bag.AddValue('Failure', [int]$failed)
+$bag
+</ScriptBody>
+              <Parameters>
+                <Parameter>
+                  <Name>EndpointKey</Name>
+                  <Value>$Config/EndpointKey$</Value>
+                </Parameter>
+              </Parameters>
+              <TimeoutSeconds>30</TimeoutSeconds>
+              <StrictErrorHandling>true</StrictErrorHandling>
+            </ProbeAction>
+            <ConditionDetection ID="IsHealthy" TypeID="System!System.ExpressionFilter">
+              <Expression>
+                <SimpleExpression>
+                  <ValueExpression>
+                    <XPathQuery Type="Integer">Property[@Name='Failure']</XPathQuery>
+                  </ValueExpression>
+                  <Operator>Equal</Operator>
+                  <ValueExpression>
+                    <Value Type="Integer">0</Value>
+                  </ValueExpression>
+                </SimpleExpression>
+              </Expression>
+            </ConditionDetection>
+            <ConditionDetection ID="IsFailed" TypeID="System!System.ExpressionFilter">
+              <Expression>
+                <SimpleExpression>
+                  <ValueExpression>
+                    <XPathQuery Type="Integer">Property[@Name='Failure']</XPathQuery>
+                  </ValueExpression>
+                  <Operator>Equal</Operator>
+                  <ValueExpression>
+                    <Value Type="Integer">1</Value>
+                  </ValueExpression>
+                </SimpleExpression>
+              </Expression>
+            </ConditionDetection>
+          </MemberModules>
+          <RegularDetections>
+            <RegularDetection MonitorTypeStateID="Healthy">
+              <Node ID="IsHealthy">
+                <Node ID="Poll">
+                  <Node ID="Schedule" />
+                </Node>
+              </Node>
+            </RegularDetection>
+            <RegularDetection MonitorTypeStateID="Failed">
+              <Node ID="IsFailed">
+                <Node ID="Poll">
+                  <Node ID="Schedule" />
+                </Node>
+              </Node>
+            </RegularDetection>
+          </RegularDetections>
+          <OnDemandDetections>
+            <OnDemandDetection MonitorTypeStateID="Healthy">
+              <Node ID="IsHealthy">
+                <Node ID="Poll">
+                  <Node ID="OnDemandTrigger" />
+                </Node>
+              </Node>
+            </OnDemandDetection>
+            <OnDemandDetection MonitorTypeStateID="Failed">
+              <Node ID="IsFailed">
+                <Node ID="Poll">
+                  <Node ID="OnDemandTrigger" />
+                </Node>
+              </Node>
+            </OnDemandDetection>
+          </OnDemandDetections>
+        </MonitorImplementation>
+      </UnitMonitorType>
+    </MonitorTypes>
+  </TypeDefinitions>
+  <Monitoring>
+    <Discoveries>
+      <Discovery ID="Cookdown.Lab.Party.Checkout.Discover.Endpoint" Enabled="true" Target="Windows!Microsoft.Windows.Computer" ConfirmDelivery="true" Remotable="false" Priority="Normal">
+        <Category>Discovery</Category>
+        <DiscoveryTypes>
+          <DiscoveryClass TypeID="Cookdown.Lab.Party.Checkout.Endpoint" />
+        </DiscoveryTypes>
+        <DataSource ID="Discover" TypeID="Windows!Microsoft.Windows.TimedPowerShell.DiscoveryProvider">
+          <IntervalSeconds>120</IntervalSeconds>
+          <SyncTime />
+          <ScriptName>PartyCheckout.Discovery.ps1</ScriptName>
+          <ScriptBody>
+param($SourceId, $ManagedEntityId, $PrincipalName)
+$ErrorActionPreference = 'Stop'
+$api = New-Object -ComObject 'MOM.ScriptAPI'
+$discoveryData = $api.CreateDiscoveryData(0, $SourceId, $ManagedEntityId)
+$base = [Microsoft.Win32.RegistryKey]::OpenBaseKey(
+    [Microsoft.Win32.RegistryHive]::LocalMachine, [Microsoft.Win32.RegistryView]::Registry64)
+$markerPath = 'SOFTWARE\Cookdown.Lab.Party.Checkout'
+$marker = $null
+try {
+    $marker = $base.OpenSubKey($markerPath)
+    if ($null -ne $marker) {
+        $endpointKey = $marker.GetValue('Registration')
+        if ($endpointKey -cin @('A', 'B')) {
+            $endpoint = $discoveryData.CreateClassInstance('$MPElement[Name="Cookdown.Lab.Party.Checkout.Endpoint"]$')
+            $endpoint.AddProperty('$MPElement[Name="Windows!Microsoft.Windows.Computer"]/PrincipalName$', $PrincipalName)
+            $endpoint.AddProperty('$MPElement[Name="Cookdown.Lab.Party.Checkout.Endpoint"]/EndpointKey$', $endpointKey)
+            $endpoint.AddProperty('$MPElement[Name="System!System.Entity"]/DisplayName$', 'Checkout API')
+            $discoveryData.AddInstance($endpoint)
+        }
+    }
+} finally {
+    if ($null -ne $marker) { $marker.Dispose() }
+    $base.Dispose()
+}
+$discoveryData
+</ScriptBody>
+          <Parameters>
+            <Parameter>
+              <Name>SourceId</Name>
+              <Value>$MPElement$</Value>
+            </Parameter>
+            <Parameter>
+              <Name>ManagedEntityId</Name>
+              <Value>$Target/Id$</Value>
+            </Parameter>
+            <Parameter>
+              <Name>PrincipalName</Name>
+              <Value>$Target/Property[Type="Windows!Microsoft.Windows.Computer"]/PrincipalName$</Value>
+            </Parameter>
+          </Parameters>
+          <TimeoutSeconds>30</TimeoutSeconds>
+          <StrictErrorHandling>true</StrictErrorHandling>
+        </DataSource>
+      </Discovery>
+      <Discovery ID="Cookdown.Lab.Party.Checkout.Name.Service" Enabled="true" Target="SC!Microsoft.SystemCenter.AllManagementServersPool" ConfirmDelivery="false" Remotable="true" Priority="Normal">
+        <Category>Discovery</Category>
+        <DiscoveryTypes>
+          <DiscoveryClass TypeID="Cookdown.Lab.Party.Checkout.Service" />
+        </DiscoveryTypes>
+        <DataSource ID="Name" TypeID="Cookdown.Lab.Party.Checkout.FixedName">
+          <ClassId>$MPElement[Name="Cookdown.Lab.Party.Checkout.Service"]$</ClassId>
+          <DisplayName>Party Checkout</DisplayName>
+        </DataSource>
+      </Discovery>
+      <Discovery ID="Cookdown.Lab.Party.Checkout.Name.ComponentA" Enabled="true" Target="SC!Microsoft.SystemCenter.AllManagementServersPool" ConfirmDelivery="false" Remotable="true" Priority="Normal">
+        <Category>Discovery</Category>
+        <DiscoveryTypes>
+          <DiscoveryClass TypeID="Cookdown.Lab.Party.Checkout.ComponentA" />
+        </DiscoveryTypes>
+        <DataSource ID="Name" TypeID="Cookdown.Lab.Party.Checkout.FixedName">
+          <ClassId>$MPElement[Name="Cookdown.Lab.Party.Checkout.ComponentA"]$</ClassId>
+          <DisplayName>Party Checkout Component A</DisplayName>
+        </DataSource>
+      </Discovery>
+      <Discovery ID="Cookdown.Lab.Party.Checkout.Name.ComponentB" Enabled="true" Target="SC!Microsoft.SystemCenter.AllManagementServersPool" ConfirmDelivery="false" Remotable="true" Priority="Normal">
+        <Category>Discovery</Category>
+        <DiscoveryTypes>
+          <DiscoveryClass TypeID="Cookdown.Lab.Party.Checkout.ComponentB" />
+        </DiscoveryTypes>
+        <DataSource ID="Name" TypeID="Cookdown.Lab.Party.Checkout.FixedName">
+          <ClassId>$MPElement[Name="Cookdown.Lab.Party.Checkout.ComponentB"]$</ClassId>
+          <DisplayName>Party Checkout Component B</DisplayName>
+        </DataSource>
+      </Discovery>
+      <Discovery ID="Cookdown.Lab.Party.Checkout.Name.ScopeParent" Enabled="true" Target="SC!Microsoft.SystemCenter.AllManagementServersPool" ConfirmDelivery="false" Remotable="true" Priority="Normal">
+        <Category>Discovery</Category>
+        <DiscoveryTypes>
+          <DiscoveryClass TypeID="Cookdown.Lab.Party.Checkout.ScopeParent" />
+        </DiscoveryTypes>
+        <DataSource ID="Name" TypeID="Cookdown.Lab.Party.Checkout.FixedName">
+          <ClassId>$MPElement[Name="Cookdown.Lab.Party.Checkout.ScopeParent"]$</ClassId>
+          <DisplayName>Party Checkout Scope Parent</DisplayName>
+        </DataSource>
+      </Discovery>
+      <Discovery ID="Cookdown.Lab.Party.Checkout.Name.ScopeNested" Enabled="true" Target="SC!Microsoft.SystemCenter.AllManagementServersPool" ConfirmDelivery="false" Remotable="true" Priority="Normal">
+        <Category>Discovery</Category>
+        <DiscoveryTypes>
+          <DiscoveryClass TypeID="Cookdown.Lab.Party.Checkout.ScopeNested" />
+        </DiscoveryTypes>
+        <DataSource ID="Name" TypeID="Cookdown.Lab.Party.Checkout.FixedName">
+          <ClassId>$MPElement[Name="Cookdown.Lab.Party.Checkout.ScopeNested"]$</ClassId>
+          <DisplayName>Party Checkout Scope Nested</DisplayName>
+        </DataSource>
+      </Discovery>
+      <Discovery ID="Cookdown.Lab.Party.Checkout.Name.ScopeOverlap" Enabled="true" Target="SC!Microsoft.SystemCenter.AllManagementServersPool" ConfirmDelivery="false" Remotable="true" Priority="Normal">
+        <Category>Discovery</Category>
+        <DiscoveryTypes>
+          <DiscoveryClass TypeID="Cookdown.Lab.Party.Checkout.ScopeOverlap" />
+        </DiscoveryTypes>
+        <DataSource ID="Name" TypeID="Cookdown.Lab.Party.Checkout.FixedName">
+          <ClassId>$MPElement[Name="Cookdown.Lab.Party.Checkout.ScopeOverlap"]$</ClassId>
+          <DisplayName>Party Checkout Scope Overlap</DisplayName>
+        </DataSource>
+      </Discovery>
+      <Discovery ID="Cookdown.Lab.Party.Checkout.Populate.Service" Enabled="true" Target="Cookdown.Lab.Party.Checkout.Service" ConfirmDelivery="false" Remotable="true" Priority="Normal">
+        <Category>Discovery</Category>
+        <DiscoveryTypes>
+          <DiscoveryRelationship TypeID="Cookdown.Lab.Party.Checkout.ServiceContainsComponents" />
+        </DiscoveryTypes>
+        <DataSource ID="Populate" TypeID="SC!Microsoft.SystemCenter.GroupPopulator">
+          <RuleId>$MPElement$</RuleId>
+          <GroupInstanceId>$Target/Id$</GroupInstanceId>
+          <MembershipRules>
+            <MembershipRule>
+              <MonitoringClass>$MPElement[Name="Cookdown.Lab.Party.Checkout.ComponentA"]$</MonitoringClass>
+              <RelationshipClass>$MPElement[Name="Cookdown.Lab.Party.Checkout.ServiceContainsComponents"]$</RelationshipClass>
+            </MembershipRule>
+            <MembershipRule>
+              <MonitoringClass>$MPElement[Name="Cookdown.Lab.Party.Checkout.ComponentB"]$</MonitoringClass>
+              <RelationshipClass>$MPElement[Name="Cookdown.Lab.Party.Checkout.ServiceContainsComponents"]$</RelationshipClass>
+            </MembershipRule>
+          </MembershipRules>
+        </DataSource>
+      </Discovery>
+      <Discovery ID="Cookdown.Lab.Party.Checkout.Populate.ComponentA" Enabled="true" Target="Cookdown.Lab.Party.Checkout.ComponentA" ConfirmDelivery="false" Remotable="true" Priority="Normal">
+        <Category>Discovery</Category>
+        <DiscoveryTypes>
+          <DiscoveryRelationship TypeID="Cookdown.Lab.Party.Checkout.ComponentContainsEndpoints" />
+        </DiscoveryTypes>
+        <DataSource ID="Populate" TypeID="SC!Microsoft.SystemCenter.GroupPopulator">
+          <RuleId>$MPElement$</RuleId>
+          <GroupInstanceId>$Target/Id$</GroupInstanceId>
+          <MembershipRules>
+            <MembershipRule>
+              <MonitoringClass>$MPElement[Name="Cookdown.Lab.Party.Checkout.Endpoint"]$</MonitoringClass>
+              <RelationshipClass>$MPElement[Name="Cookdown.Lab.Party.Checkout.ComponentContainsEndpoints"]$</RelationshipClass>
+              <Expression>
+                <SimpleExpression>
+                  <ValueExpression>
+                    <Property>$MPElement[Name="Cookdown.Lab.Party.Checkout.Endpoint"]/EndpointKey$</Property>
+                  </ValueExpression>
+                  <Operator>Equal</Operator>
+                  <ValueExpression>
+                    <Value>A</Value>
+                  </ValueExpression>
+                </SimpleExpression>
+              </Expression>
+            </MembershipRule>
+          </MembershipRules>
+        </DataSource>
+      </Discovery>
+      <Discovery ID="Cookdown.Lab.Party.Checkout.Populate.ComponentB" Enabled="true" Target="Cookdown.Lab.Party.Checkout.ComponentB" ConfirmDelivery="false" Remotable="true" Priority="Normal">
+        <Category>Discovery</Category>
+        <DiscoveryTypes>
+          <DiscoveryRelationship TypeID="Cookdown.Lab.Party.Checkout.ComponentContainsEndpoints" />
+        </DiscoveryTypes>
+        <DataSource ID="Populate" TypeID="SC!Microsoft.SystemCenter.GroupPopulator">
+          <RuleId>$MPElement$</RuleId>
+          <GroupInstanceId>$Target/Id$</GroupInstanceId>
+          <MembershipRules>
+            <MembershipRule>
+              <MonitoringClass>$MPElement[Name="Cookdown.Lab.Party.Checkout.Endpoint"]$</MonitoringClass>
+              <RelationshipClass>$MPElement[Name="Cookdown.Lab.Party.Checkout.ComponentContainsEndpoints"]$</RelationshipClass>
+              <Expression>
+                <SimpleExpression>
+                  <ValueExpression>
+                    <Property>$MPElement[Name="Cookdown.Lab.Party.Checkout.Endpoint"]/EndpointKey$</Property>
+                  </ValueExpression>
+                  <Operator>Equal</Operator>
+                  <ValueExpression>
+                    <Value>B</Value>
+                  </ValueExpression>
+                </SimpleExpression>
+              </Expression>
+            </MembershipRule>
+          </MembershipRules>
+        </DataSource>
+      </Discovery>
+      <Discovery ID="Cookdown.Lab.Party.Checkout.Populate.ScopeParent" Enabled="true" Target="Cookdown.Lab.Party.Checkout.ScopeParent" ConfirmDelivery="false" Remotable="true" Priority="Normal">
+        <Category>Discovery</Category>
+        <DiscoveryTypes>
+          <DiscoveryRelationship TypeID="Groups!Microsoft.SystemCenter.InstanceGroupContainsEntities" />
+        </DiscoveryTypes>
+        <DataSource ID="Populate" TypeID="SC!Microsoft.SystemCenter.GroupPopulator">
+          <RuleId>$MPElement$</RuleId>
+          <GroupInstanceId>$Target/Id$</GroupInstanceId>
+          <MembershipRules>
+            <MembershipRule>
+              <MonitoringClass>$MPElement[Name="Cookdown.Lab.Party.Checkout.ScopeNested"]$</MonitoringClass>
+              <RelationshipClass>$MPElement[Name="Groups!Microsoft.SystemCenter.InstanceGroupContainsEntities"]$</RelationshipClass>
+            </MembershipRule>
+            <MembershipRule>
+              <MonitoringClass>$MPElement[Name="Cookdown.Lab.Party.Checkout.Endpoint"]$</MonitoringClass>
+              <RelationshipClass>$MPElement[Name="Groups!Microsoft.SystemCenter.InstanceGroupContainsEntities"]$</RelationshipClass>
+              <Expression>
+                <SimpleExpression>
+                  <ValueExpression>
+                    <Property>$MPElement[Name="Cookdown.Lab.Party.Checkout.Endpoint"]/EndpointKey$</Property>
+                  </ValueExpression>
+                  <Operator>Equal</Operator>
+                  <ValueExpression>
+                    <Value>A</Value>
+                  </ValueExpression>
+                </SimpleExpression>
+              </Expression>
+            </MembershipRule>
+          </MembershipRules>
+        </DataSource>
+      </Discovery>
+      <Discovery ID="Cookdown.Lab.Party.Checkout.Populate.ScopeNested" Enabled="true" Target="Cookdown.Lab.Party.Checkout.ScopeNested" ConfirmDelivery="false" Remotable="true" Priority="Normal">
+        <Category>Discovery</Category>
+        <DiscoveryTypes>
+          <DiscoveryRelationship TypeID="Groups!Microsoft.SystemCenter.InstanceGroupContainsEntities" />
+        </DiscoveryTypes>
+        <DataSource ID="Populate" TypeID="SC!Microsoft.SystemCenter.GroupPopulator">
+          <RuleId>$MPElement$</RuleId>
+          <GroupInstanceId>$Target/Id$</GroupInstanceId>
+          <MembershipRules>
+            <MembershipRule>
+              <MonitoringClass>$MPElement[Name="Cookdown.Lab.Party.Checkout.Endpoint"]$</MonitoringClass>
+              <RelationshipClass>$MPElement[Name="Groups!Microsoft.SystemCenter.InstanceGroupContainsEntities"]$</RelationshipClass>
+              <Expression>
+                <SimpleExpression>
+                  <ValueExpression>
+                    <Property>$MPElement[Name="Cookdown.Lab.Party.Checkout.Endpoint"]/EndpointKey$</Property>
+                  </ValueExpression>
+                  <Operator>Equal</Operator>
+                  <ValueExpression>
+                    <Value>B</Value>
+                  </ValueExpression>
+                </SimpleExpression>
+              </Expression>
+            </MembershipRule>
+          </MembershipRules>
+        </DataSource>
+      </Discovery>
+      <Discovery ID="Cookdown.Lab.Party.Checkout.Populate.ScopeOverlap" Enabled="true" Target="Cookdown.Lab.Party.Checkout.ScopeOverlap" ConfirmDelivery="false" Remotable="true" Priority="Normal">
+        <Category>Discovery</Category>
+        <DiscoveryTypes>
+          <DiscoveryRelationship TypeID="Groups!Microsoft.SystemCenter.InstanceGroupContainsEntities" />
+        </DiscoveryTypes>
+        <DataSource ID="Populate" TypeID="SC!Microsoft.SystemCenter.GroupPopulator">
+          <RuleId>$MPElement$</RuleId>
+          <GroupInstanceId>$Target/Id$</GroupInstanceId>
+          <MembershipRules>
+            <MembershipRule>
+              <MonitoringClass>$MPElement[Name="Cookdown.Lab.Party.Checkout.Endpoint"]$</MonitoringClass>
+              <RelationshipClass>$MPElement[Name="Groups!Microsoft.SystemCenter.InstanceGroupContainsEntities"]$</RelationshipClass>
+              <Expression>
+                <SimpleExpression>
+                  <ValueExpression>
+                    <Property>$MPElement[Name="Cookdown.Lab.Party.Checkout.Endpoint"]/EndpointKey$</Property>
+                  </ValueExpression>
+                  <Operator>Equal</Operator>
+                  <ValueExpression>
+                    <Value>A</Value>
+                  </ValueExpression>
+                </SimpleExpression>
+              </Expression>
+            </MembershipRule>
+          </MembershipRules>
+        </DataSource>
+      </Discovery>
+    </Discoveries>
+    <Rules>
+      <Rule ID="Cookdown.Lab.Party.Checkout.Rule.Event" Enabled="true" Target="Cookdown.Lab.Party.Checkout.Endpoint" ConfirmDelivery="true" Remotable="false" Priority="Normal" DiscardLevel="100">
+        <Category>Alert</Category>
+        <DataSources>
+          <DataSource ID="Events" TypeID="Windows!Microsoft.Windows.EventProvider">
+            <ComputerName>$Target/Host/Property[Type="Windows!Microsoft.Windows.Computer"]/PrincipalName$</ComputerName>
+            <LogName>Application</LogName>
+            <Expression>
+              <And>
+                <Expression>
+                  <SimpleExpression>
+                    <ValueExpression>
+                      <XPathQuery Type="UnsignedInteger">EventDisplayNumber</XPathQuery>
+                    </ValueExpression>
+                    <Operator>Equal</Operator>
+                    <ValueExpression>
+                      <Value Type="UnsignedInteger">9710</Value>
+                    </ValueExpression>
+                  </SimpleExpression>
+                </Expression>
+                <Expression>
+                  <SimpleExpression>
+                    <ValueExpression>
+                      <XPathQuery Type="String">PublisherName</XPathQuery>
+                    </ValueExpression>
+                    <Operator>Equal</Operator>
+                    <ValueExpression>
+                      <Value Type="String">Cookdown.Lab.Party.Checkout.$Target/Property[Type="Cookdown.Lab.Party.Checkout.Endpoint"]/EndpointKey$</Value>
+                    </ValueExpression>
+                  </SimpleExpression>
+                </Expression>
+              </And>
+            </Expression>
+          </DataSource>
+        </DataSources>
+        <WriteActions>
+          <WriteAction ID="Alert" TypeID="Health!System.Health.GenerateAlert">
+            <Priority>1</Priority>
+            <Severity>1</Severity>
+            <AlertMessageId>$MPElement[Name="Cookdown.Lab.Party.Checkout.Alert.Event"]$</AlertMessageId>
+            <AlertParameters>
+              <AlertParameter1>$Data/Params/Param[1]$</AlertParameter1>
+              <AlertParameter2>$Target/Property[Type="Cookdown.Lab.Party.Checkout.Endpoint"]/EndpointKey$</AlertParameter2>
+              <AlertParameter3>$Target/Host/Property[Type="Windows!Microsoft.Windows.Computer"]/PrincipalName$</AlertParameter3>
+            </AlertParameters>
+            <Suppression>
+              <SuppressionValue>$Target/Id$</SuppressionValue>
+              <SuppressionValue>$Data/Params/Param[1]$</SuppressionValue>
+            </Suppression>
+          </WriteAction>
+        </WriteActions>
+      </Rule>
+    </Rules>
+    <Monitors>
+      <UnitMonitor ID="Cookdown.Lab.Party.Checkout.Monitor.Availability" Accessibility="Public" Enabled="true" Target="Cookdown.Lab.Party.Checkout.Endpoint" ParentMonitorID="Health!System.Health.AvailabilityState" Remotable="false" Priority="Normal" TypeID="Cookdown.Lab.Party.Checkout.MarkerMonitorType" ConfirmDelivery="true">
+        <Category>AvailabilityHealth</Category>
+        <AlertSettings AlertMessage="Cookdown.Lab.Party.Checkout.Alert.Availability">
+          <AlertOnState>Error</AlertOnState>
+          <AutoResolve>true</AutoResolve>
+          <AlertPriority>Normal</AlertPriority>
+          <AlertSeverity>Error</AlertSeverity>
+          <AlertParameters>
+            <AlertParameter1>$Target/Property[Type="Cookdown.Lab.Party.Checkout.Endpoint"]/EndpointKey$</AlertParameter1>
+            <AlertParameter2>$Target/Host/Property[Type="Windows!Microsoft.Windows.Computer"]/PrincipalName$</AlertParameter2>
+          </AlertParameters>
+        </AlertSettings>
+        <OperationalStates>
+          <OperationalState ID="Healthy" MonitorTypeStateID="Healthy" HealthState="Success" />
+          <OperationalState ID="Failed" MonitorTypeStateID="Failed" HealthState="Error" />
+        </OperationalStates>
+        <Configuration>
+          <EndpointKey>$Target/Property[Type="Cookdown.Lab.Party.Checkout.Endpoint"]/EndpointKey$</EndpointKey>
+        </Configuration>
+      </UnitMonitor>
+      <DependencyMonitor ID="Cookdown.Lab.Party.Checkout.Rollup.Service" Accessibility="Public" Enabled="true" Target="Cookdown.Lab.Party.Checkout.Service" ParentMonitorID="Health!System.Health.AvailabilityState" Remotable="true" Priority="Normal" RelationshipType="Cookdown.Lab.Party.Checkout.ServiceContainsComponents" MemberMonitor="Health!System.Health.AvailabilityState">
+        <Category>AvailabilityHealth</Category>
+        <Algorithm>WorstOf</Algorithm>
+      </DependencyMonitor>
+      <DependencyMonitor ID="Cookdown.Lab.Party.Checkout.Rollup.ComponentA" Accessibility="Public" Enabled="true" Target="Cookdown.Lab.Party.Checkout.ComponentA" ParentMonitorID="Health!System.Health.AvailabilityState" Remotable="true" Priority="Normal" RelationshipType="Cookdown.Lab.Party.Checkout.ComponentContainsEndpoints" MemberMonitor="Health!System.Health.AvailabilityState">
+        <Category>AvailabilityHealth</Category>
+        <Algorithm>WorstOf</Algorithm>
+      </DependencyMonitor>
+      <DependencyMonitor ID="Cookdown.Lab.Party.Checkout.Rollup.ComponentB" Accessibility="Public" Enabled="true" Target="Cookdown.Lab.Party.Checkout.ComponentB" ParentMonitorID="Health!System.Health.AvailabilityState" Remotable="true" Priority="Normal" RelationshipType="Cookdown.Lab.Party.Checkout.ComponentContainsEndpoints" MemberMonitor="Health!System.Health.AvailabilityState">
+        <Category>AvailabilityHealth</Category>
+        <Algorithm>WorstOf</Algorithm>
+      </DependencyMonitor>
+    </Monitors>
+    <Diagnostics>
+      <Diagnostic ID="Cookdown.Lab.Party.Checkout.Diagnostic.Marker" Accessibility="Public" Enabled="false" Target="Cookdown.Lab.Party.Checkout.Endpoint" Monitor="Cookdown.Lab.Party.Checkout.Monitor.Availability" ExecuteOnState="Error" Remotable="false" Timeout="45">
+        <Category>Custom</Category>
+        <ProbeAction ID="ReadMarker" TypeID="Windows!Microsoft.Windows.PowerShellProbe">
+          <ScriptName>PartyCheckout.Diagnostic.ps1</ScriptName>
+          <ScriptBody>
+param([ValidateSet('A', 'B')][string]$EndpointKey)
+$ErrorActionPreference = 'Stop'
+$base = [Microsoft.Win32.RegistryKey]::OpenBaseKey(
+    [Microsoft.Win32.RegistryHive]::LocalMachine, [Microsoft.Win32.RegistryView]::Registry64)
+$markerPath = 'SOFTWARE\Cookdown.Lab.Party.Checkout'
+$marker = $null
+try {
+    $marker = $base.OpenSubKey($markerPath)
+    $registered = $null
+    $failed = $false
+    if ($null -ne $marker) {
+        $registered = $marker.GetValue('Registration')
+        $failed = $null -ne $marker.GetValue("Failure.$EndpointKey")
+    }
+} finally {
+    if ($null -ne $marker) { $marker.Dispose() }
+    $base.Dispose()
+}
+"Host=$env:COMPUTERNAME; EndpointKey=$EndpointKey; Registration=$registered; Failed=$failed"
+</ScriptBody>
+          <Parameters>
+            <Parameter>
+              <Name>EndpointKey</Name>
+              <Value>$Target/Property[Type="Cookdown.Lab.Party.Checkout.Endpoint"]/EndpointKey$</Value>
+            </Parameter>
+          </Parameters>
+          <TimeoutSeconds>30</TimeoutSeconds>
+          <StrictErrorHandling>true</StrictErrorHandling>
+        </ProbeAction>
+      </Diagnostic>
+    </Diagnostics>
+    <Recoveries>
+      <Recovery ID="Cookdown.Lab.Party.Checkout.Recovery.ClearFailure" Accessibility="Public" Enabled="false" Target="Cookdown.Lab.Party.Checkout.Endpoint" Monitor="Cookdown.Lab.Party.Checkout.Monitor.Availability" ResetMonitor="false" ExecuteOnState="Error" Remotable="false" Timeout="45">
+        <Category>Custom</Category>
+        <WriteAction ID="ClearMarker" TypeID="Windows!Microsoft.Windows.PowerShellWriteAction">
+          <ScriptName>PartyCheckout.Recovery.ps1</ScriptName>
+          <ScriptBody>
+param([ValidateSet('A', 'B')][string]$EndpointKey)
+$ErrorActionPreference = 'Stop'
+$base = [Microsoft.Win32.RegistryKey]::OpenBaseKey(
+    [Microsoft.Win32.RegistryHive]::LocalMachine, [Microsoft.Win32.RegistryView]::Registry64)
+$markerPath = 'SOFTWARE\Cookdown.Lab.Party.Checkout'
+$marker = $null
+try {
+    $marker = $base.OpenSubKey($markerPath, $true)
+    if ($null -ne $marker -and $marker.GetValue('Registration') -ceq $EndpointKey) {
+        $marker.DeleteValue("Failure.$EndpointKey", $false)
+    }
+} finally {
+    if ($null -ne $marker) { $marker.Dispose() }
+    $base.Dispose()
+}
+</ScriptBody>
+          <Parameters>
+            <Parameter>
+              <Name>EndpointKey</Name>
+              <Value>$Target/Property[Type="Cookdown.Lab.Party.Checkout.Endpoint"]/EndpointKey$</Value>
+            </Parameter>
+          </Parameters>
+          <TimeoutSeconds>30</TimeoutSeconds>
+          <StrictErrorHandling>true</StrictErrorHandling>
+        </WriteAction>
+      </Recovery>
+    </Recoveries>
+  </Monitoring>
+  <Presentation>
+    <StringResources>
+      <StringResource ID="Cookdown.Lab.Party.Checkout.Alert.Availability" />
+      <StringResource ID="Cookdown.Lab.Party.Checkout.Alert.Event" />
+    </StringResources>
+  </Presentation>
+  <LanguagePacks>
+    <LanguagePack ID="ENU" IsDefault="true">
+      <DisplayStrings>
+        <DisplayString ElementID="Cookdown.Lab.Party.Checkout">
+          <Name>Cookdown Lab Party Checkout</Name>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.Party.Checkout.Endpoint">
+          <Name>Party Checkout Endpoint</Name>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.Party.Checkout.Service">
+          <Name>Party Checkout</Name>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.Party.Checkout.ComponentA">
+          <Name>Party Checkout Component A</Name>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.Party.Checkout.ComponentB">
+          <Name>Party Checkout Component B</Name>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.Party.Checkout.ScopeParent">
+          <Name>Party Checkout Scope Parent</Name>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.Party.Checkout.ScopeNested">
+          <Name>Party Checkout Scope Nested</Name>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.Party.Checkout.ScopeOverlap">
+          <Name>Party Checkout Scope Overlap</Name>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.Party.Checkout.Discover.Endpoint">
+          <Name>Discover registered checkout endpoint</Name>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.Party.Checkout.Monitor.Availability">
+          <Name>Checkout marker availability</Name>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.Party.Checkout.Diagnostic.Marker">
+          <Name>Read checkout marker</Name>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.Party.Checkout.Recovery.ClearFailure">
+          <Name>Clear checkout failure marker</Name>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.Party.Checkout.Rule.Event">
+          <Name>Alert on checkout test event</Name>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.Party.Checkout.Alert.Availability">
+          <Name>Party Checkout endpoint unavailable</Name>
+          <Description>Endpoint {0} on {1} has a failure marker.</Description>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.Party.Checkout.Alert.Event">
+          <Name>Party Checkout event {0}</Name>
+          <Description>Endpoint {1} on {2} emitted test event key {0}.</Description>
+        </DisplayString>
+      </DisplayStrings>
+    </LanguagePack>
+  </LanguagePacks>
+</ManagementPack>
