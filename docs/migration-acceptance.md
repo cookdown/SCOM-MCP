@@ -24,7 +24,7 @@ The queued and in-flight warehouse cancellation regression passed on this binary
 
 A separate live SDK smoke test started one process per launch mode. Each connected, returned recent alerts, and advertised the expected tools (24 default, 23 warehouse disabled, 26 writes enabled, 25 both switches). All four processes exited normally. SDK calls alone produced zero warehouse discoveries, SQL opens or SQL commands in every mode.
 
-For the live warehouse recheck, the workstation's native SDK successfully discovered the configured SQL server and database. A single integrated SQL connection to that target timed out before authentication. Candidate 3's allowed and denied SQL profiles and native SQL parity therefore require a lab-side run. Candidate 2's 12-run matrix, 49 matched warehouse values and audited write/restart tests are recorded below.
+For the live warehouse recheck, the workstation's native SDK successfully discovered the configured SQL server and database. A single integrated SQL connection to that target timed out before authentication. In a separate signed-host test, one warehouse call returned a connection-timeout error in 15.9 seconds. It logged one discovery, one SQL open attempt and zero commands. A recent-alert SDK read then succeeded in the same process. Candidate 3's allowed and denied SQL profiles and native SQL parity therefore require a lab-side run. Candidate 2's 12-run matrix, 49 matched warehouse values and audited write/restart tests are recorded below.
 
 ## Candidate 2 full lab acceptance
 
