@@ -1,0 +1,429 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Cookdown.Lab.AlertActions - a self-contained, lab-only fixture for story 011 (scom_get_alert_actions). It is this
+  repository's copy of the prototype's Cookdown.Lab.Q09.392.Recovery under this repository's own names, with two
+  additions: one harmless agent task, and an on-demand detection that never matches. Unsealed; references sealed
+  Microsoft libraries only. It does not reference or change any other Cookdown pack, and nothing depends on it.
+
+  NOTHING IN THIS PACK STARTS A PROCESS, RUNS A SCRIPT OR CHANGES CONFIGURATION.
+    - Class Cookdown.Lab.AlertActions.Target: unhosted. Story 011's fixture script inserts one kept instance,
+      Cookdown.Lab.011.AlertActions, through the SDK connector Cookdown.Lab.Fixtures.Connector.
+    - Unit monitor driven by SDK events inserted on such an object:
+        9601  -> Error   (raises ONE alert on that object only: Warning / Low, auto-resolve on)
+        9600  -> Success
+      On-demand detection for Healthy: a trigger-only pass-through probe whose output is one event data item, 9605,
+      under a filter that passes only 9606. Nothing produces 9606, so a Recalculate Health changes nothing.
+    - Diagnostic FixedMarker (disabled, ExecuteOnState Error): a pass-through probe whose output is one event data
+      item, 9602, COOKDOWN-011-DIAG-OK.
+    - Recovery ResetMarker (disabled, ExecuteOnState Error, ResetMonitor TRUE): collects one event, 9603,
+      COOKDOWN-011-RESET-OK, on the object it ran for.
+    - Recovery AfterDiagnostic (disabled, ExecuteOnDiagnostic = the diagnostic, no ExecuteOnState, ResetMonitor false):
+      collects one event, 9604, COOKDOWN-011-CHAINED-OK, on the object it ran for.
+    - Task Marker (enabled, 60 seconds): a pass-through probe whose output is one event data item, 9607,
+      COOKDOWN-011-TASK-OK. Story 011 lists it and never runs it.
+    - Recovery EventMarker (disabled, ExecuteOnState Error, no reset or diagnostic input): collects one event, 9608,
+      COOKDOWN-022-RECOVERY-OK, on the object it ran for.
+    - Diagnostic StandaloneMarker (disabled, ExecuteOnState Error): outputs fixed event data 9609,
+      COOKDOWN-022-DIAG-OK, with no linked recovery.
+  The numbers 9600 to 9609 differ from every other Cookdown fixture number (9001-9003, 9100, 9101, 9200, 9201, 9300,
+  9301, 9390-9394, 9415-9421, 9429, 9500, 9710, 9900).
+-->
+<ManagementPack ContentReadable="true" SchemaVersion="2.0" OriginalSchemaVersion="1.1" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+  <Manifest>
+    <Identity>
+      <ID>Cookdown.Lab.AlertActions</ID>
+      <Version>1.0.2.0</Version>
+    </Identity>
+    <Name>Cookdown Lab Alert Actions</Name>
+    <References>
+      <Reference Alias="System">
+        <ID>System.Library</ID>
+        <Version>7.5.8501.0</Version>
+        <PublicKeyToken>31bf3856ad364e35</PublicKeyToken>
+      </Reference>
+      <Reference Alias="SC">
+        <ID>Microsoft.SystemCenter.Library</ID>
+        <Version>7.0.8433.0</Version>
+        <PublicKeyToken>31bf3856ad364e35</PublicKeyToken>
+      </Reference>
+      <Reference Alias="Health">
+        <ID>System.Health.Library</ID>
+        <Version>7.0.8433.0</Version>
+        <PublicKeyToken>31bf3856ad364e35</PublicKeyToken>
+      </Reference>
+    </References>
+  </Manifest>
+
+  <TypeDefinitions>
+    <EntityTypes>
+      <ClassTypes>
+        <ClassType ID="Cookdown.Lab.AlertActions.Target" Accessibility="Public" Abstract="false" Base="System!System.LogicalEntity" Hosted="false" Singleton="false" Extension="false">
+          <Property ID="TargetName" Type="string" AutoIncrement="false" Key="true" CaseSensitive="false" MaxLength="256" MinLength="1" Required="false" Scale="0" />
+        </ClassType>
+      </ClassTypes>
+    </EntityTypes>
+
+    <ModuleTypes>
+      <ProbeActionModuleType ID="Cookdown.Lab.AlertActions.Diag.Probe" Accessibility="Internal" Batching="false" PassThrough="false">
+        <Configuration />
+        <ModuleImplementation Isolation="Any">
+          <Composite>
+            <MemberModules>
+              <ProbeAction ID="PassThrough" TypeID="System!System.PassThroughProbe" />
+              <ConditionDetection ID="Marker" TypeID="System!System.Event.GenericDataMapper">
+                <EventOriginId>$MPElement$</EventOriginId>
+                <PublisherId>$MPElement$</PublisherId>
+                <PublisherName>Cookdown.Lab.AlertActions</PublisherName>
+                <Channel>Cookdown.Lab.AlertActions</Channel>
+                <LoggingComputer />
+                <EventNumber>9602</EventNumber>
+                <EventCategory>0</EventCategory>
+                <EventLevel>4</EventLevel>
+                <UserName />
+                <Description>COOKDOWN-011-DIAG-OK</Description>
+                <Params />
+              </ConditionDetection>
+            </MemberModules>
+            <Composition>
+              <Node ID="Marker">
+                <Node ID="PassThrough" />
+              </Node>
+            </Composition>
+          </Composite>
+        </ModuleImplementation>
+        <OutputType>System!System.Event.Data</OutputType>
+        <TriggerOnly>true</TriggerOnly>
+      </ProbeActionModuleType>
+
+      <ProbeActionModuleType ID="Cookdown.Lab.AlertActions.Diag.StandaloneProbe" Accessibility="Internal" Batching="false" PassThrough="false">
+        <Configuration />
+        <ModuleImplementation Isolation="Any">
+          <Composite>
+            <MemberModules>
+              <ProbeAction ID="PassThrough" TypeID="System!System.PassThroughProbe" />
+              <ConditionDetection ID="Marker" TypeID="System!System.Event.GenericDataMapper">
+                <EventOriginId>$MPElement$</EventOriginId>
+                <PublisherId>$MPElement$</PublisherId>
+                <PublisherName>Cookdown.Lab.AlertActions</PublisherName>
+                <Channel>Cookdown.Lab.AlertActions</Channel>
+                <LoggingComputer />
+                <EventNumber>9609</EventNumber>
+                <EventCategory>0</EventCategory>
+                <EventLevel>4</EventLevel>
+                <UserName />
+                <Description>COOKDOWN-022-DIAG-OK</Description>
+                <Params />
+              </ConditionDetection>
+            </MemberModules>
+            <Composition>
+              <Node ID="Marker">
+                <Node ID="PassThrough" />
+              </Node>
+            </Composition>
+          </Composite>
+        </ModuleImplementation>
+        <OutputType>System!System.Event.Data</OutputType>
+        <TriggerOnly>true</TriggerOnly>
+      </ProbeActionModuleType>
+
+      <ProbeActionModuleType ID="Cookdown.Lab.AlertActions.OnDemand.Probe" Accessibility="Internal" Batching="false" PassThrough="false">
+        <Configuration />
+        <ModuleImplementation Isolation="Any">
+          <Composite>
+            <MemberModules>
+              <ProbeAction ID="PassThrough" TypeID="System!System.PassThroughProbe" />
+              <ConditionDetection ID="Marker" TypeID="System!System.Event.GenericDataMapper">
+                <EventOriginId>$MPElement$</EventOriginId>
+                <PublisherId>$MPElement$</PublisherId>
+                <PublisherName>Cookdown.Lab.AlertActions</PublisherName>
+                <Channel>Cookdown.Lab.AlertActions</Channel>
+                <LoggingComputer />
+                <EventNumber>9605</EventNumber>
+                <EventCategory>0</EventCategory>
+                <EventLevel>4</EventLevel>
+                <UserName />
+                <Description>COOKDOWN-011-ONDEMAND</Description>
+                <Params />
+              </ConditionDetection>
+            </MemberModules>
+            <Composition>
+              <Node ID="Marker">
+                <Node ID="PassThrough" />
+              </Node>
+            </Composition>
+          </Composite>
+        </ModuleImplementation>
+        <OutputType>System!System.Event.Data</OutputType>
+        <TriggerOnly>true</TriggerOnly>
+      </ProbeActionModuleType>
+
+      <ProbeActionModuleType ID="Cookdown.Lab.AlertActions.Task.Probe" Accessibility="Internal" Batching="false" PassThrough="false">
+        <Configuration />
+        <ModuleImplementation Isolation="Any">
+          <Composite>
+            <MemberModules>
+              <ProbeAction ID="PassThrough" TypeID="System!System.PassThroughProbe" />
+              <ConditionDetection ID="Marker" TypeID="System!System.Event.GenericDataMapper">
+                <EventOriginId>$MPElement$</EventOriginId>
+                <PublisherId>$MPElement$</PublisherId>
+                <PublisherName>Cookdown.Lab.AlertActions</PublisherName>
+                <Channel>Cookdown.Lab.AlertActions</Channel>
+                <LoggingComputer />
+                <EventNumber>9607</EventNumber>
+                <EventCategory>0</EventCategory>
+                <EventLevel>4</EventLevel>
+                <UserName />
+                <Description>COOKDOWN-011-TASK-OK</Description>
+                <Params />
+              </ConditionDetection>
+            </MemberModules>
+            <Composition>
+              <Node ID="Marker">
+                <Node ID="PassThrough" />
+              </Node>
+            </Composition>
+          </Composite>
+        </ModuleImplementation>
+        <OutputType>System!System.Event.Data</OutputType>
+        <TriggerOnly>true</TriggerOnly>
+      </ProbeActionModuleType>
+
+      <WriteActionModuleType ID="Cookdown.Lab.AlertActions.Marker.WriteAction" Accessibility="Internal" Batching="false">
+        <Configuration>
+          <xsd:element name="EventNumber" type="xsd:unsignedInt" />
+          <xsd:element name="Description" type="xsd:string" />
+        </Configuration>
+        <ModuleImplementation Isolation="Any">
+          <Composite>
+            <MemberModules>
+              <ConditionDetection ID="Marker" TypeID="System!System.Event.GenericDataMapper">
+                <EventOriginId>$MPElement$</EventOriginId>
+                <PublisherId>$MPElement$</PublisherId>
+                <PublisherName>Cookdown.Lab.AlertActions</PublisherName>
+                <Channel>Cookdown.Lab.AlertActions</Channel>
+                <LoggingComputer />
+                <EventNumber>$Config/EventNumber$</EventNumber>
+                <EventCategory>0</EventCategory>
+                <EventLevel>4</EventLevel>
+                <UserName />
+                <Description>$Config/Description$</Description>
+                <Params />
+              </ConditionDetection>
+              <WriteAction ID="Collect" TypeID="SC!Microsoft.SystemCenter.CollectEvent" />
+            </MemberModules>
+            <Composition>
+              <Node ID="Collect">
+                <Node ID="Marker" />
+              </Node>
+            </Composition>
+          </Composite>
+        </ModuleImplementation>
+        <InputType>System!System.BaseData</InputType>
+      </WriteActionModuleType>
+    </ModuleTypes>
+
+    <MonitorTypes>
+      <UnitMonitorType ID="Cookdown.Lab.AlertActions.SdkEventTwoState.MonitorType" Accessibility="Internal">
+        <MonitorTypeStates>
+          <MonitorTypeState ID="Unhealthy" NoDetection="false" />
+          <MonitorTypeState ID="Healthy" NoDetection="false" />
+        </MonitorTypeStates>
+        <Configuration />
+        <MonitorImplementation>
+          <MemberModules>
+            <DataSource ID="SdkEvents" TypeID="SC!Microsoft.SystemCenter.TargetEntitySdkEventProvider" />
+            <ProbeAction ID="OnDemandProbe" TypeID="Cookdown.Lab.AlertActions.OnDemand.Probe" />
+            <ConditionDetection ID="UnhealthyFilter" TypeID="System!System.ExpressionFilter">
+              <Expression>
+                <SimpleExpression>
+                  <ValueExpression>
+                    <XPathQuery Type="UnsignedInteger">EventDisplayNumber</XPathQuery>
+                  </ValueExpression>
+                  <Operator>Equal</Operator>
+                  <ValueExpression>
+                    <Value Type="UnsignedInteger">9601</Value>
+                  </ValueExpression>
+                </SimpleExpression>
+              </Expression>
+            </ConditionDetection>
+            <ConditionDetection ID="HealthyFilter" TypeID="System!System.ExpressionFilter">
+              <Expression>
+                <SimpleExpression>
+                  <ValueExpression>
+                    <XPathQuery Type="UnsignedInteger">EventDisplayNumber</XPathQuery>
+                  </ValueExpression>
+                  <Operator>Equal</Operator>
+                  <ValueExpression>
+                    <Value Type="UnsignedInteger">9600</Value>
+                  </ValueExpression>
+                </SimpleExpression>
+              </Expression>
+            </ConditionDetection>
+            <ConditionDetection ID="OnDemandFilter" TypeID="System!System.ExpressionFilter">
+              <Expression>
+                <SimpleExpression>
+                  <ValueExpression>
+                    <XPathQuery Type="UnsignedInteger">EventDisplayNumber</XPathQuery>
+                  </ValueExpression>
+                  <Operator>Equal</Operator>
+                  <ValueExpression>
+                    <Value Type="UnsignedInteger">9606</Value>
+                  </ValueExpression>
+                </SimpleExpression>
+              </Expression>
+            </ConditionDetection>
+          </MemberModules>
+          <RegularDetections>
+            <RegularDetection MonitorTypeStateID="Unhealthy">
+              <Node ID="UnhealthyFilter">
+                <Node ID="SdkEvents" />
+              </Node>
+            </RegularDetection>
+            <RegularDetection MonitorTypeStateID="Healthy">
+              <Node ID="HealthyFilter">
+                <Node ID="SdkEvents" />
+              </Node>
+            </RegularDetection>
+          </RegularDetections>
+          <OnDemandDetections>
+            <OnDemandDetection MonitorTypeStateID="Healthy">
+              <Node ID="OnDemandFilter">
+                <Node ID="OnDemandProbe" />
+              </Node>
+            </OnDemandDetection>
+          </OnDemandDetections>
+        </MonitorImplementation>
+      </UnitMonitorType>
+    </MonitorTypes>
+  </TypeDefinitions>
+
+  <Monitoring>
+    <Tasks>
+      <Task ID="Cookdown.Lab.AlertActions.Task.Marker" Accessibility="Public" Enabled="true" Target="Cookdown.Lab.AlertActions.Target" Timeout="60" Remotable="true">
+        <Category>Custom</Category>
+        <ProbeAction ID="Probe" TypeID="Cookdown.Lab.AlertActions.Task.Probe" />
+      </Task>
+    </Tasks>
+    <Monitors>
+      <UnitMonitor ID="Cookdown.Lab.AlertActions.Monitor.SdkEventHealth" Accessibility="Public" Enabled="true" Target="Cookdown.Lab.AlertActions.Target" ParentMonitorID="Health!System.Health.AvailabilityState" Remotable="true" Priority="Normal" TypeID="Cookdown.Lab.AlertActions.SdkEventTwoState.MonitorType" ConfirmDelivery="true">
+        <Category>AvailabilityHealth</Category>
+        <AlertSettings AlertMessage="Cookdown.Lab.AlertActions.Monitor.SdkEventHealth.AlertMessage">
+          <AlertOnState>Error</AlertOnState>
+          <AutoResolve>true</AutoResolve>
+          <AlertPriority>Low</AlertPriority>
+          <AlertSeverity>Warning</AlertSeverity>
+        </AlertSettings>
+        <OperationalStates>
+          <OperationalState ID="Healthy" MonitorTypeStateID="Healthy" HealthState="Success" />
+          <OperationalState ID="Unhealthy" MonitorTypeStateID="Unhealthy" HealthState="Error" />
+        </OperationalStates>
+        <Configuration />
+      </UnitMonitor>
+    </Monitors>
+    <Diagnostics>
+      <Diagnostic ID="Cookdown.Lab.AlertActions.Diagnostic.FixedMarker" Accessibility="Public" Enabled="false" Target="Cookdown.Lab.AlertActions.Target" Monitor="Cookdown.Lab.AlertActions.Monitor.SdkEventHealth" ExecuteOnState="Error" Remotable="true" Timeout="60">
+        <Category>Custom</Category>
+        <ProbeAction ID="Probe" TypeID="Cookdown.Lab.AlertActions.Diag.Probe" />
+      </Diagnostic>
+      <Diagnostic ID="Cookdown.Lab.AlertActions.Diagnostic.StandaloneMarker" Accessibility="Public" Enabled="false" Target="Cookdown.Lab.AlertActions.Target" Monitor="Cookdown.Lab.AlertActions.Monitor.SdkEventHealth" ExecuteOnState="Error" Remotable="true" Timeout="60">
+        <Category>Custom</Category>
+        <ProbeAction ID="Probe" TypeID="Cookdown.Lab.AlertActions.Diag.StandaloneProbe" />
+      </Diagnostic>
+    </Diagnostics>
+    <Recoveries>
+      <Recovery ID="Cookdown.Lab.AlertActions.Recovery.ResetMarker" Accessibility="Public" Enabled="false" Target="Cookdown.Lab.AlertActions.Target" Monitor="Cookdown.Lab.AlertActions.Monitor.SdkEventHealth" ResetMonitor="true" ExecuteOnState="Error" Remotable="true" Timeout="60">
+        <Category>Custom</Category>
+        <WriteAction ID="WriteMarker" TypeID="Cookdown.Lab.AlertActions.Marker.WriteAction">
+          <EventNumber>9603</EventNumber>
+          <Description>COOKDOWN-011-RESET-OK</Description>
+        </WriteAction>
+      </Recovery>
+      <Recovery ID="Cookdown.Lab.AlertActions.Recovery.AfterDiagnostic" Accessibility="Public" Enabled="false" Target="Cookdown.Lab.AlertActions.Target" Monitor="Cookdown.Lab.AlertActions.Monitor.SdkEventHealth" ResetMonitor="false" ExecuteOnDiagnostic="Cookdown.Lab.AlertActions.Diagnostic.FixedMarker" Remotable="true" Timeout="60">
+        <Category>Custom</Category>
+        <WriteAction ID="WriteMarker" TypeID="Cookdown.Lab.AlertActions.Marker.WriteAction">
+          <EventNumber>9604</EventNumber>
+          <Description>COOKDOWN-011-CHAINED-OK</Description>
+        </WriteAction>
+      </Recovery>
+      <Recovery ID="Cookdown.Lab.AlertActions.Recovery.EventMarker" Accessibility="Public" Enabled="false" Target="Cookdown.Lab.AlertActions.Target" Monitor="Cookdown.Lab.AlertActions.Monitor.SdkEventHealth" ResetMonitor="false" ExecuteOnState="Error" Remotable="true" Timeout="60">
+        <Category>Custom</Category>
+        <WriteAction ID="WriteMarker" TypeID="Cookdown.Lab.AlertActions.Marker.WriteAction">
+          <EventNumber>9608</EventNumber>
+          <Description>COOKDOWN-022-RECOVERY-OK</Description>
+        </WriteAction>
+      </Recovery>
+    </Recoveries>
+  </Monitoring>
+
+  <Presentation>
+    <StringResources>
+      <StringResource ID="Cookdown.Lab.AlertActions.Monitor.SdkEventHealth.AlertMessage" />
+    </StringResources>
+  </Presentation>
+
+  <LanguagePacks>
+    <LanguagePack ID="ENU" IsDefault="true">
+      <DisplayStrings>
+        <DisplayString ElementID="Cookdown.Lab.AlertActions">
+          <Name>Cookdown Lab Alert Actions</Name>
+          <Description>Lab-only fixture for story 011: a class, an SDK-event monitor with one auto-resolving alert and an on-demand detection that never matches, a disabled diagnostic, a disabled resetting recovery, a disabled diagnostic-chained recovery and one harmless agent task. Nothing starts a process. Nothing depends on it.</Description>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.AlertActions.Target">
+          <Name>Cookdown Lab Alert Actions Target</Name>
+          <Description>An unhosted object. Story 011's fixture script inserts one kept instance through the fixtures connector.</Description>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.AlertActions.Target" SubElementID="TargetName">
+          <Name>Target name</Name>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.AlertActions.Diag.Probe">
+          <Name>Cookdown Lab Alert Actions diagnostic probe</Name>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.AlertActions.OnDemand.Probe">
+          <Name>Cookdown Lab Alert Actions on-demand probe</Name>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.AlertActions.Task.Probe">
+          <Name>Cookdown Lab Alert Actions task probe</Name>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.AlertActions.Marker.WriteAction">
+          <Name>Cookdown Lab Alert Actions marker write action</Name>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.AlertActions.SdkEventTwoState.MonitorType">
+          <Name>Cookdown Lab Alert Actions SDK event two-state monitor type</Name>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.AlertActions.Task.Marker">
+          <Name>Cookdown Lab Alert Actions marker task</Name>
+          <Description>Outputs one marker event data item, 9607, and changes nothing.</Description>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.AlertActions.Monitor.SdkEventHealth">
+          <Name>Cookdown Lab Alert Actions SDK event health</Name>
+          <Description>Error after SDK event 9601 on the object, Success after 9600. One auto-resolving Warning alert on Error. Its on-demand detection never matches.</Description>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.AlertActions.Monitor.SdkEventHealth" SubElementID="Healthy">
+          <Name>Healthy</Name>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.AlertActions.Monitor.SdkEventHealth" SubElementID="Unhealthy">
+          <Name>Unhealthy</Name>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.AlertActions.Monitor.SdkEventHealth.AlertMessage">
+          <Name>Cookdown Lab Alert Actions fixture alert</Name>
+          <Description>Lab fixture alert for story 011; kept open from run to run.</Description>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.AlertActions.Diagnostic.FixedMarker">
+          <Name>Cookdown Lab Alert Actions diagnostic</Name>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.AlertActions.Recovery.ResetMarker">
+          <Name>Cookdown Lab Alert Actions resetting recovery</Name>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.AlertActions.Recovery.AfterDiagnostic">
+          <Name>Cookdown Lab Alert Actions diagnostic-chained recovery</Name>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.AlertActions.Recovery.EventMarker">
+          <Name>Cookdown Lab Alert Actions event marker recovery</Name>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.AlertActions.Diagnostic.StandaloneMarker">
+          <Name>Cookdown Lab Alert Actions standalone marker diagnostic</Name>
+        </DisplayString>
+      </DisplayStrings>
+    </LanguagePack>
+  </LanguagePacks>
+</ManagementPack>

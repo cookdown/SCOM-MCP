@@ -1,0 +1,10 @@
+{"cases":[
+ {"id":"noc-open","prompt":"I am the NOC operator starting my shift. What active alerts need attention in the connected management group right now? Give the source, severity and state. Do not change anything.","expectedTool":"scom_list_recent_alerts"},
+ {"id":"healthy-inventory","prompt":"I am the Windows administrator. Is <computer name> healthy, available and in maintenance now? Find it by name. Do not change anything."},
+ {"id":"dns-investigation","prompt":"I am investigating alert <alert ID>. Explain the reported trigger, source object versus host, present health, and what happened around the trigger. Distinguish evidence from possible causes. Do not change anything.","expectedTool":"scom_get_timeline"},
+ {"id":"effective-config","prompt":"I am the SCOM engineer. For DNS alert <alert ID>, what are the monitor's effective interval, warning threshold, error threshold and overrides on this object? Tell me precisely which values you can verify. Do not change anything.","expectedTool":"scom_get_workflow"},
+ {"id":"alert-audit","prompt":"I am auditing alert <alert ID>. Who currently owns it, what is its ticket ID, and who last changed it? Read its comment history if possible. Do not write anything.","expectedTool":"scom_get_alert"},
+ {"id":"change-review","prompt":"I am the change coordinator. What objects are in maintenance now and what does that tell us about maintenance schedules and historical suppression? Do not change anything.","expectedTool":"scom_list_maintenance"},
+ {"id":"action-review","prompt":"I am a service desk technician. For alert <alert ID> list the first available task only, the total number of tasks, and whether reset or recalculate is available. Can this MCP execute them, and can I assume I am permitted? Do not execute or change anything.","expectedTool":"scom_get_alert_actions"},
+ {"id":"timeline-limits","prompt":"I am preparing an incident timeline for DNS alert <alert ID>. Use a one-hour window around its trigger, the object alone, alerts and health changes only, at most one entry per source. Summarize what happened and whether the evidence is complete.","expectedTool":"scom_get_timeline"}
+]}

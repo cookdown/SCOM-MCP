@@ -1,0 +1,14 @@
+using Cookdown.Scom.Mcp.Core.Maintenance;
+
+namespace Cookdown.Scom.Mcp.Adapter.Operations.Maintenance;
+
+/// <summary>Maintenance operations on one management group connection.</summary>
+public interface IMaintenanceOperations : IOperations
+{
+    /// <summary>
+    /// Every object whose maintenance flag is set, newest maintenance change first, at most
+    /// <paramref name="limit"/> (1 to <see cref="MaintenanceObjectList.MaximumLimit"/>), each with
+    /// its current window. State, so never cached.
+    /// </summary>
+    MaintenanceObjectList GetObjectsInMaintenance(int limit);
+}

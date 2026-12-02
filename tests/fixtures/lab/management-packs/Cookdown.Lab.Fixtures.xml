@@ -1,0 +1,633 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ManagementPack ContentReadable="true" SchemaVersion="2.0" OriginalSchemaVersion="1.1" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+  <Manifest>
+    <Identity>
+      <ID>Cookdown.Lab.Fixtures</ID>
+      <Version>1.0.1.0</Version>
+    </Identity>
+    <Name>Cookdown Lab Fixtures</Name>
+    <References>
+      <Reference Alias="System">
+        <ID>System.Library</ID>
+        <Version>7.5.8501.0</Version>
+        <PublicKeyToken>31bf3856ad364e35</PublicKeyToken>
+      </Reference>
+      <Reference Alias="SC">
+        <ID>Microsoft.SystemCenter.Library</ID>
+        <Version>7.0.8433.0</Version>
+        <PublicKeyToken>31bf3856ad364e35</PublicKeyToken>
+      </Reference>
+      <Reference Alias="Health">
+        <ID>System.Health.Library</ID>
+        <Version>7.0.8433.0</Version>
+        <PublicKeyToken>31bf3856ad364e35</PublicKeyToken>
+      </Reference>
+      <Reference Alias="Perf">
+        <ID>System.Performance.Library</ID>
+        <Version>7.0.8433.0</Version>
+        <PublicKeyToken>31bf3856ad364e35</PublicKeyToken>
+      </Reference>
+      <Reference Alias="Windows">
+        <ID>Microsoft.Windows.Library</ID>
+        <Version>7.5.8501.0</Version>
+        <PublicKeyToken>31bf3856ad364e35</PublicKeyToken>
+      </Reference>
+      <Reference Alias="MSIL">
+        <ID>Microsoft.SystemCenter.InstanceGroup.Library</ID>
+        <Version>7.5.8501.0</Version>
+        <PublicKeyToken>31bf3856ad364e35</PublicKeyToken>
+      </Reference>
+      <Reference Alias="DW">
+        <ID>Microsoft.SystemCenter.DataWarehouse.Library</ID>
+        <Version>7.0.8433.0</Version>
+        <PublicKeyToken>31bf3856ad364e35</PublicKeyToken>
+      </Reference>
+    </References>
+  </Manifest>
+  <TypeDefinitions>
+    <EntityTypes>
+      <ClassTypes>
+        <ClassType ID="Cookdown.Lab.Fixtures.Entity" Accessibility="Public" Abstract="true" Base="System!System.LogicalEntity" Hosted="false" Singleton="false" Extension="false" />
+        <ClassType ID="Cookdown.Lab.Fixtures.Computer" Accessibility="Public" Abstract="false" Base="Cookdown.Lab.Fixtures.Entity" Hosted="false" Singleton="false" Extension="false">
+          <Property ID="FixtureName" Type="string" AutoIncrement="false" Key="true" CaseSensitive="false" MaxLength="256" MinLength="1" Required="false" Scale="0" />
+          <Property ID="Purpose" Type="string" AutoIncrement="false" Key="false" CaseSensitive="false" MaxLength="512" MinLength="0" Required="false" Scale="0" />
+        </ClassType>
+        <ClassType ID="Cookdown.Lab.Fixtures.OperatingSystem" Accessibility="Public" Abstract="false" Base="Cookdown.Lab.Fixtures.Entity" Hosted="true" Singleton="false" Extension="false" />
+        <ClassType ID="Cookdown.Lab.Fixtures.Disk" Accessibility="Public" Abstract="false" Base="Cookdown.Lab.Fixtures.Entity" Hosted="true" Singleton="false" Extension="false">
+          <Property ID="DeviceId" Type="string" AutoIncrement="false" Key="true" CaseSensitive="false" MaxLength="64" MinLength="1" Required="false" Scale="0" />
+        </ClassType>
+        <ClassType ID="Cookdown.Lab.Fixtures.Workbench" Accessibility="Public" Abstract="false" Base="Cookdown.Lab.Fixtures.Entity" Hosted="false" Singleton="false" Extension="false">
+          <Property ID="FixtureName" Type="string" AutoIncrement="false" Key="true" CaseSensitive="false" MaxLength="256" MinLength="1" Required="false" Scale="0" />
+          <Property ID="Purpose" Type="string" AutoIncrement="false" Key="false" CaseSensitive="false" MaxLength="512" MinLength="0" Required="false" Scale="0" />
+        </ClassType>
+        <ClassType ID="Cookdown.Lab.Fixtures.ScopeGroup" Accessibility="Public" Abstract="false" Base="MSIL!Microsoft.SystemCenter.InstanceGroup" Hosted="false" Singleton="true" Extension="false" />
+        <ClassType ID="Cookdown.Lab.Fixtures.NestedGroup" Accessibility="Public" Abstract="false" Base="MSIL!Microsoft.SystemCenter.InstanceGroup" Hosted="false" Singleton="true" Extension="false" />
+        <ClassType ID="Cookdown.Lab.Fixtures.S001.ScopeGroup" Accessibility="Public" Abstract="false" Base="MSIL!Microsoft.SystemCenter.InstanceGroup" Hosted="false" Singleton="true" Extension="false" />
+      </ClassTypes>
+      <RelationshipTypes>
+        <RelationshipType ID="Cookdown.Lab.Fixtures.ComputerHostsOperatingSystem" Accessibility="Public" Abstract="false" Base="System!System.Hosting">
+          <Source ID="Computer" MinCardinality="0" MaxCardinality="2147483647" Type="Cookdown.Lab.Fixtures.Computer" />
+          <Target ID="OperatingSystem" MinCardinality="0" MaxCardinality="2147483647" Type="Cookdown.Lab.Fixtures.OperatingSystem" />
+        </RelationshipType>
+        <RelationshipType ID="Cookdown.Lab.Fixtures.OperatingSystemHostsDisk" Accessibility="Public" Abstract="false" Base="System!System.Hosting">
+          <Source ID="OperatingSystem" MinCardinality="0" MaxCardinality="2147483647" Type="Cookdown.Lab.Fixtures.OperatingSystem" />
+          <Target ID="Disk" MinCardinality="0" MaxCardinality="2147483647" Type="Cookdown.Lab.Fixtures.Disk" />
+        </RelationshipType>
+      </RelationshipTypes>
+    </EntityTypes>
+    <ModuleTypes>
+      <DataSourceModuleType ID="Cookdown.Lab.Fixtures.SyntheticSample.DataSource" Accessibility="Internal" Batching="false">
+        <Configuration>
+          <xsd:element minOccurs="1" name="IntervalSeconds" type="xsd:integer" xmlns:xsd="http://www.w3.org/2001/XMLSchema" />
+          <xsd:element minOccurs="1" name="FixtureName" type="xsd:string" xmlns:xsd="http://www.w3.org/2001/XMLSchema" />
+        </Configuration>
+        <OverrideableParameters>
+          <OverrideableParameter ID="IntervalSeconds" Selector="$Config/IntervalSeconds$" ParameterType="int" />
+        </OverrideableParameters>
+        <ModuleImplementation Isolation="Any">
+          <Composite>
+            <MemberModules>
+              <DataSource ID="Scheduler" TypeID="System!System.SimpleScheduler">
+                <IntervalSeconds>$Config/IntervalSeconds$</IntervalSeconds>
+                <SyncTime />
+              </DataSource>
+              <ProbeAction ID="Script" TypeID="Windows!Microsoft.Windows.PowerShellPropertyBagProbe">
+                <ScriptName>CookdownLabFixturesSyntheticSample.ps1</ScriptName>
+                <ScriptBody>
+param($FixtureName)
+$api = New-Object -ComObject 'MOM.ScriptAPI'
+$bag = $api.CreatePropertyBag()
+$now = [DateTime]::UtcNow
+$wave = 50 + 40 * [Math]::Sin(($now.Hour * 60 + $now.Minute) / 120.0 * 2 * [Math]::PI)
+$value = [Math]::Round($wave + (Get-Random -Minimum -5.0 -Maximum 5.0), 2)
+$level = @(1, 2, 4, 4, 4) | Get-Random
+$bag.AddValue('Value', $value.ToString([Globalization.CultureInfo]::InvariantCulture))
+$bag.AddValue('Level', [string]$level)
+$bag.AddValue('Message', "Cookdown.Lab.Fixtures synthetic event for $FixtureName (value $($value.ToString([Globalization.CultureInfo]::InvariantCulture)))")
+$bag
+</ScriptBody>
+                <Parameters>
+                  <Parameter>
+                    <Name>FixtureName</Name>
+                    <Value>$Config/FixtureName$</Value>
+                  </Parameter>
+                </Parameters>
+                <TimeoutSeconds>60</TimeoutSeconds>
+              </ProbeAction>
+            </MemberModules>
+            <Composition>
+              <Node ID="Script">
+                <Node ID="Scheduler" />
+              </Node>
+            </Composition>
+          </Composite>
+        </ModuleImplementation>
+        <OutputType>System!System.PropertyBagData</OutputType>
+      </DataSourceModuleType>
+    </ModuleTypes>
+    <MonitorTypes>
+      <UnitMonitorType ID="Cookdown.Lab.Fixtures.SdkEventTwoState.MonitorType" Accessibility="Internal">
+        <MonitorTypeStates>
+          <MonitorTypeState ID="Unhealthy" NoDetection="false" />
+          <MonitorTypeState ID="Healthy" NoDetection="false" />
+        </MonitorTypeStates>
+        <Configuration />
+        <MonitorImplementation>
+          <MemberModules>
+            <DataSource ID="SdkEvents" TypeID="SC!Microsoft.SystemCenter.TargetEntitySdkEventProvider" />
+            <ConditionDetection ID="UnhealthyFilter" TypeID="System!System.ExpressionFilter">
+              <Expression>
+                <SimpleExpression>
+                  <ValueExpression>
+                    <XPathQuery Type="UnsignedInteger">EventDisplayNumber</XPathQuery>
+                  </ValueExpression>
+                  <Operator>Equal</Operator>
+                  <ValueExpression>
+                    <Value Type="UnsignedInteger">9101</Value>
+                  </ValueExpression>
+                </SimpleExpression>
+              </Expression>
+            </ConditionDetection>
+            <ConditionDetection ID="HealthyFilter" TypeID="System!System.ExpressionFilter">
+              <Expression>
+                <SimpleExpression>
+                  <ValueExpression>
+                    <XPathQuery Type="UnsignedInteger">EventDisplayNumber</XPathQuery>
+                  </ValueExpression>
+                  <Operator>Equal</Operator>
+                  <ValueExpression>
+                    <Value Type="UnsignedInteger">9100</Value>
+                  </ValueExpression>
+                </SimpleExpression>
+              </Expression>
+            </ConditionDetection>
+          </MemberModules>
+          <RegularDetections>
+            <RegularDetection MonitorTypeStateID="Unhealthy">
+              <Node ID="UnhealthyFilter">
+                <Node ID="SdkEvents" />
+              </Node>
+            </RegularDetection>
+            <RegularDetection MonitorTypeStateID="Healthy">
+              <Node ID="HealthyFilter">
+                <Node ID="SdkEvents" />
+              </Node>
+            </RegularDetection>
+          </RegularDetections>
+        </MonitorImplementation>
+      </UnitMonitorType>
+    </MonitorTypes>
+  </TypeDefinitions>
+  <Monitoring>
+    <Discoveries>
+      <Discovery ID="Cookdown.Lab.Fixtures.ScopeGroup.Discovery" Enabled="true" Target="Cookdown.Lab.Fixtures.ScopeGroup" ConfirmDelivery="false" Remotable="true" Priority="Normal">
+        <Category>Discovery</Category>
+        <DiscoveryTypes>
+          <DiscoveryRelationship TypeID="MSIL!Microsoft.SystemCenter.InstanceGroupContainsEntities" />
+        </DiscoveryTypes>
+        <DataSource ID="GroupPopulationDataSource" TypeID="SC!Microsoft.SystemCenter.GroupPopulator">
+          <RuleId>$MPElement$</RuleId>
+          <GroupInstanceId>$MPElement[Name="Cookdown.Lab.Fixtures.ScopeGroup"]$</GroupInstanceId>
+          <MembershipRules>
+            <MembershipRule>
+              <MonitoringClass>$MPElement[Name="Cookdown.Lab.Fixtures.Computer"]$</MonitoringClass>
+              <RelationshipClass>$MPElement[Name="MSIL!Microsoft.SystemCenter.InstanceGroupContainsEntities"]$</RelationshipClass>
+              <Expression>
+                <SimpleExpression>
+                  <ValueExpression>
+                    <Property>$MPElement[Name="Cookdown.Lab.Fixtures.Computer"]/FixtureName$</Property>
+                  </ValueExpression>
+                  <Operator>Equal</Operator>
+                  <ValueExpression>
+                    <Value>Cookdown.Lab.Fixtures.Computer01</Value>
+                  </ValueExpression>
+                </SimpleExpression>
+              </Expression>
+            </MembershipRule>
+            <MembershipRule>
+              <MonitoringClass>$MPElement[Name="Cookdown.Lab.Fixtures.NestedGroup"]$</MonitoringClass>
+              <RelationshipClass>$MPElement[Name="MSIL!Microsoft.SystemCenter.InstanceGroupContainsEntities"]$</RelationshipClass>
+            </MembershipRule>
+          </MembershipRules>
+        </DataSource>
+      </Discovery>
+      <Discovery ID="Cookdown.Lab.Fixtures.NestedGroup.Discovery" Enabled="true" Target="Cookdown.Lab.Fixtures.NestedGroup" ConfirmDelivery="false" Remotable="true" Priority="Normal">
+        <Category>Discovery</Category>
+        <DiscoveryTypes>
+          <DiscoveryRelationship TypeID="MSIL!Microsoft.SystemCenter.InstanceGroupContainsEntities" />
+        </DiscoveryTypes>
+        <DataSource ID="GroupPopulationDataSource" TypeID="SC!Microsoft.SystemCenter.GroupPopulator">
+          <RuleId>$MPElement$</RuleId>
+          <GroupInstanceId>$MPElement[Name="Cookdown.Lab.Fixtures.NestedGroup"]$</GroupInstanceId>
+          <MembershipRules>
+            <MembershipRule>
+              <MonitoringClass>$MPElement[Name="Cookdown.Lab.Fixtures.Computer"]$</MonitoringClass>
+              <RelationshipClass>$MPElement[Name="MSIL!Microsoft.SystemCenter.InstanceGroupContainsEntities"]$</RelationshipClass>
+              <Expression>
+                <SimpleExpression>
+                  <ValueExpression>
+                    <Property>$MPElement[Name="Cookdown.Lab.Fixtures.Computer"]/FixtureName$</Property>
+                  </ValueExpression>
+                  <Operator>Equal</Operator>
+                  <ValueExpression>
+                    <Value>Cookdown.Lab.Fixtures.Computer02</Value>
+                  </ValueExpression>
+                </SimpleExpression>
+              </Expression>
+            </MembershipRule>
+          </MembershipRules>
+        </DataSource>
+      </Discovery>
+      <Discovery ID="Cookdown.Lab.Fixtures.S001.ScopeGroup.Discovery" Enabled="true" Target="Cookdown.Lab.Fixtures.S001.ScopeGroup" ConfirmDelivery="false" Remotable="true" Priority="Normal">
+        <Category>Discovery</Category>
+        <DiscoveryTypes>
+          <DiscoveryRelationship TypeID="MSIL!Microsoft.SystemCenter.InstanceGroupContainsEntities" />
+        </DiscoveryTypes>
+        <DataSource ID="GroupPopulationDataSource" TypeID="SC!Microsoft.SystemCenter.GroupPopulator">
+          <RuleId>$MPElement$</RuleId>
+          <GroupInstanceId>$MPElement[Name="Cookdown.Lab.Fixtures.S001.ScopeGroup"]$</GroupInstanceId>
+          <MembershipRules>
+            <MembershipRule>
+              <MonitoringClass>$MPElement[Name="Cookdown.Lab.Fixtures.Workbench"]$</MonitoringClass>
+              <RelationshipClass>$MPElement[Name="MSIL!Microsoft.SystemCenter.InstanceGroupContainsEntities"]$</RelationshipClass>
+              <Expression>
+                <SimpleExpression>
+                  <ValueExpression>
+                    <Property>$MPElement[Name="Cookdown.Lab.Fixtures.Workbench"]/FixtureName$</Property>
+                  </ValueExpression>
+                  <Operator>Equal</Operator>
+                  <ValueExpression>
+                    <Value>Cookdown.Lab.Fixtures.S001.ScopedVisible</Value>
+                  </ValueExpression>
+                </SimpleExpression>
+              </Expression>
+            </MembershipRule>
+          </MembershipRules>
+        </DataSource>
+      </Discovery>
+    </Discoveries>
+    <Rules>
+      <Rule ID="Cookdown.Lab.Fixtures.Rule.RaiseWarningAlert" Enabled="true" Target="Cookdown.Lab.Fixtures.Entity" ConfirmDelivery="true" Remotable="true" Priority="Normal" DiscardLevel="100">
+        <Category>Alert</Category>
+        <DataSources>
+          <DataSource ID="SdkEvents" TypeID="SC!Microsoft.SystemCenter.TargetEntitySdkEventProvider" />
+        </DataSources>
+        <ConditionDetection ID="Filter" TypeID="System!System.ExpressionFilter">
+          <Expression>
+            <SimpleExpression>
+              <ValueExpression>
+                <XPathQuery Type="UnsignedInteger">EventDisplayNumber</XPathQuery>
+              </ValueExpression>
+              <Operator>Equal</Operator>
+              <ValueExpression>
+                <Value Type="UnsignedInteger">9001</Value>
+              </ValueExpression>
+            </SimpleExpression>
+          </Expression>
+        </ConditionDetection>
+        <WriteActions>
+          <WriteAction ID="Alert" TypeID="Health!System.Health.GenerateAlert">
+            <Priority>1</Priority>
+            <Severity>1</Severity>
+            <AlertMessageId>$MPElement[Name="Cookdown.Lab.Fixtures.Rule.RaiseWarningAlert.AlertMessage"]$</AlertMessageId>
+            <AlertParameters>
+              <AlertParameter1>$Data/EventDescription$</AlertParameter1>
+            </AlertParameters>
+            <Suppression>
+              <SuppressionValue>$Data/EventDescription$</SuppressionValue>
+            </Suppression>
+          </WriteAction>
+        </WriteActions>
+      </Rule>
+      <Rule ID="Cookdown.Lab.Fixtures.Rule.RaiseCriticalAlert" Enabled="true" Target="Cookdown.Lab.Fixtures.Entity" ConfirmDelivery="true" Remotable="true" Priority="Normal" DiscardLevel="100">
+        <Category>Alert</Category>
+        <DataSources>
+          <DataSource ID="SdkEvents" TypeID="SC!Microsoft.SystemCenter.TargetEntitySdkEventProvider" />
+        </DataSources>
+        <ConditionDetection ID="Filter" TypeID="System!System.ExpressionFilter">
+          <Expression>
+            <SimpleExpression>
+              <ValueExpression>
+                <XPathQuery Type="UnsignedInteger">EventDisplayNumber</XPathQuery>
+              </ValueExpression>
+              <Operator>Equal</Operator>
+              <ValueExpression>
+                <Value Type="UnsignedInteger">9002</Value>
+              </ValueExpression>
+            </SimpleExpression>
+          </Expression>
+        </ConditionDetection>
+        <WriteActions>
+          <WriteAction ID="Alert" TypeID="Health!System.Health.GenerateAlert">
+            <Priority>1</Priority>
+            <Severity>2</Severity>
+            <AlertMessageId>$MPElement[Name="Cookdown.Lab.Fixtures.Rule.RaiseCriticalAlert.AlertMessage"]$</AlertMessageId>
+            <AlertParameters>
+              <AlertParameter1>$Data/EventDescription$</AlertParameter1>
+            </AlertParameters>
+            <Suppression>
+              <SuppressionValue>$Data/EventDescription$</SuppressionValue>
+            </Suppression>
+          </WriteAction>
+        </WriteActions>
+      </Rule>
+      <Rule ID="Cookdown.Lab.Fixtures.Rule.RaiseParameterisedAlert" Enabled="true" Target="Cookdown.Lab.Fixtures.Entity" ConfirmDelivery="true" Remotable="true" Priority="Normal" DiscardLevel="100">
+        <Category>Alert</Category>
+        <DataSources>
+          <DataSource ID="SdkEvents" TypeID="SC!Microsoft.SystemCenter.TargetEntitySdkEventProvider" />
+        </DataSources>
+        <ConditionDetection ID="Filter" TypeID="System!System.ExpressionFilter">
+          <Expression>
+            <SimpleExpression>
+              <ValueExpression>
+                <XPathQuery Type="UnsignedInteger">EventDisplayNumber</XPathQuery>
+              </ValueExpression>
+              <Operator>Equal</Operator>
+              <ValueExpression>
+                <Value Type="UnsignedInteger">9003</Value>
+              </ValueExpression>
+            </SimpleExpression>
+          </Expression>
+        </ConditionDetection>
+        <WriteActions>
+          <WriteAction ID="Alert" TypeID="Health!System.Health.GenerateAlert">
+            <Priority>1</Priority>
+            <Severity>1</Severity>
+            <AlertMessageId>$MPElement[Name="Cookdown.Lab.Fixtures.Rule.RaiseParameterisedAlert.AlertMessage"]$</AlertMessageId>
+            <AlertParameters>
+              <AlertParameter1>$Data/Params/Param[1]$</AlertParameter1>
+              <AlertParameter2>$Data/EventDescription$</AlertParameter2>
+            </AlertParameters>
+            <Suppression>
+              <SuppressionValue>$Data/EventDescription$</SuppressionValue>
+            </Suppression>
+          </WriteAction>
+        </WriteActions>
+      </Rule>
+      <Rule ID="Cookdown.Lab.Fixtures.Rule.RaiseManagementServerAlert" Enabled="true" Target="SC!Microsoft.SystemCenter.ManagementServer" ConfirmDelivery="true" Remotable="true" Priority="Normal" DiscardLevel="100">
+        <Category>Alert</Category>
+        <DataSources>
+          <DataSource ID="SdkEvents" TypeID="SC!Microsoft.SystemCenter.TargetEntitySdkEventProvider" />
+        </DataSources>
+        <ConditionDetection ID="Filter" TypeID="System!System.ExpressionFilter">
+          <Expression>
+            <SimpleExpression>
+              <ValueExpression>
+                <XPathQuery Type="UnsignedInteger">EventDisplayNumber</XPathQuery>
+              </ValueExpression>
+              <Operator>Equal</Operator>
+              <ValueExpression>
+                <Value Type="UnsignedInteger">9001</Value>
+              </ValueExpression>
+            </SimpleExpression>
+          </Expression>
+        </ConditionDetection>
+        <WriteActions>
+          <WriteAction ID="Alert" TypeID="Health!System.Health.GenerateAlert">
+            <Priority>1</Priority>
+            <Severity>1</Severity>
+            <AlertMessageId>$MPElement[Name="Cookdown.Lab.Fixtures.Rule.RaiseManagementServerAlert.AlertMessage"]$</AlertMessageId>
+            <AlertParameters>
+              <AlertParameter1>$Data/EventDescription$</AlertParameter1>
+            </AlertParameters>
+            <Suppression>
+              <SuppressionValue>$Data/EventDescription$</SuppressionValue>
+            </Suppression>
+          </WriteAction>
+        </WriteActions>
+      </Rule>
+      <Rule ID="Cookdown.Lab.Fixtures.Rule.CollectSdkEvents" Enabled="true" Target="Cookdown.Lab.Fixtures.Entity" ConfirmDelivery="true" Remotable="true" Priority="Normal" DiscardLevel="100">
+        <Category>EventCollection</Category>
+        <DataSources>
+          <DataSource ID="SdkEvents" TypeID="SC!Microsoft.SystemCenter.TargetEntitySdkEventProvider" />
+        </DataSources>
+        <WriteActions>
+          <WriteAction ID="WriteToDB" TypeID="SC!Microsoft.SystemCenter.CollectEvent" />
+          <WriteAction ID="WriteToDW" TypeID="DW!Microsoft.SystemCenter.DataWarehouse.PublishEventData" />
+        </WriteActions>
+      </Rule>
+      <Rule ID="Cookdown.Lab.Fixtures.Rule.CollectSdkPerformance" Enabled="true" Target="Cookdown.Lab.Fixtures.Entity" ConfirmDelivery="false" Remotable="true" Priority="Normal" DiscardLevel="100">
+        <Category>PerformanceCollection</Category>
+        <DataSources>
+          <DataSource ID="SdkPerf" TypeID="SC!Microsoft.SystemCenter.TargetEntitySdkPerformanceDataProvider" />
+        </DataSources>
+        <WriteActions>
+          <WriteAction ID="WriteToDB" TypeID="SC!Microsoft.SystemCenter.CollectPerformanceData" />
+          <WriteAction ID="WriteToDW" TypeID="DW!Microsoft.SystemCenter.DataWarehouse.PublishPerformanceData" />
+        </WriteActions>
+      </Rule>
+      <Rule ID="Cookdown.Lab.Fixtures.Rule.SyntheticPerformance" Enabled="true" Target="Cookdown.Lab.Fixtures.Computer" ConfirmDelivery="false" Remotable="true" Priority="Normal" DiscardLevel="100">
+        <Category>PerformanceCollection</Category>
+        <DataSources>
+          <DataSource ID="Sample" TypeID="Cookdown.Lab.Fixtures.SyntheticSample.DataSource">
+            <IntervalSeconds>300</IntervalSeconds>
+            <FixtureName>$Target/Property[Type="Cookdown.Lab.Fixtures.Computer"]/FixtureName$</FixtureName>
+          </DataSource>
+        </DataSources>
+        <ConditionDetection ID="PerfMapper" TypeID="Perf!System.Performance.DataGenericMapper">
+          <ObjectName>Cookdown Lab Fixtures</ObjectName>
+          <CounterName>Synthetic Load</CounterName>
+          <InstanceName>$Target/Property[Type="Cookdown.Lab.Fixtures.Computer"]/FixtureName$</InstanceName>
+          <Value>$Data/Property[@Name='Value']$</Value>
+        </ConditionDetection>
+        <WriteActions>
+          <WriteAction ID="WriteToDB" TypeID="SC!Microsoft.SystemCenter.CollectPerformanceData" />
+          <WriteAction ID="WriteToDW" TypeID="DW!Microsoft.SystemCenter.DataWarehouse.PublishPerformanceData" />
+        </WriteActions>
+      </Rule>
+      <Rule ID="Cookdown.Lab.Fixtures.Rule.SyntheticEvent" Enabled="true" Target="Cookdown.Lab.Fixtures.Computer" ConfirmDelivery="true" Remotable="true" Priority="Normal" DiscardLevel="100">
+        <Category>EventCollection</Category>
+        <DataSources>
+          <DataSource ID="Sample" TypeID="Cookdown.Lab.Fixtures.SyntheticSample.DataSource">
+            <IntervalSeconds>900</IntervalSeconds>
+            <FixtureName>$Target/Property[Type="Cookdown.Lab.Fixtures.Computer"]/FixtureName$</FixtureName>
+          </DataSource>
+        </DataSources>
+        <ConditionDetection ID="EventMapper" TypeID="System!System.Event.GenericDataMapper">
+          <EventOriginId>$MPElement$</EventOriginId>
+          <PublisherId>$MPElement$</PublisherId>
+          <PublisherName>Cookdown.Lab.Fixtures</PublisherName>
+          <Channel>Cookdown.Lab.Fixtures</Channel>
+          <LoggingComputer>$Target/Property[Type="Cookdown.Lab.Fixtures.Computer"]/FixtureName$</LoggingComputer>
+          <EventNumber>9500</EventNumber>
+          <EventCategory>0</EventCategory>
+          <EventLevel>$Data/Property[@Name='Level']$</EventLevel>
+          <UserName />
+          <Description>$Data/Property[@Name='Message']$</Description>
+          <Params>
+            <Param>$Data/Property[@Name='Value']$</Param>
+          </Params>
+        </ConditionDetection>
+        <WriteActions>
+          <WriteAction ID="WriteToDB" TypeID="SC!Microsoft.SystemCenter.CollectEvent" />
+          <WriteAction ID="WriteToDW" TypeID="DW!Microsoft.SystemCenter.DataWarehouse.PublishEventData" />
+        </WriteActions>
+      </Rule>
+    </Rules>
+    <Monitors>
+      <UnitMonitor ID="Cookdown.Lab.Fixtures.Monitor.SdkEventHealth" Accessibility="Public" Enabled="true" Target="Cookdown.Lab.Fixtures.Entity" ParentMonitorID="Health!System.Health.AvailabilityState" Remotable="true" Priority="Normal" TypeID="Cookdown.Lab.Fixtures.SdkEventTwoState.MonitorType" ConfirmDelivery="true">
+        <Category>AvailabilityHealth</Category>
+        <AlertSettings AlertMessage="Cookdown.Lab.Fixtures.Monitor.SdkEventHealth.AlertMessage">
+          <AlertOnState>Error</AlertOnState>
+          <AutoResolve>true</AutoResolve>
+          <AlertPriority>Normal</AlertPriority>
+          <AlertSeverity>Error</AlertSeverity>
+          <AlertParameters>
+            <AlertParameter1>$Data/Context/EventDescription$</AlertParameter1>
+          </AlertParameters>
+        </AlertSettings>
+        <OperationalStates>
+          <OperationalState ID="Healthy" MonitorTypeStateID="Healthy" HealthState="Success" />
+          <OperationalState ID="Unhealthy" MonitorTypeStateID="Unhealthy" HealthState="Error" />
+        </OperationalStates>
+        <Configuration />
+      </UnitMonitor>
+      <DependencyMonitor ID="Cookdown.Lab.Fixtures.Monitor.ComputerFromOperatingSystem" Accessibility="Public" Enabled="true" Target="Cookdown.Lab.Fixtures.Computer" ParentMonitorID="Health!System.Health.AvailabilityState" Remotable="true" Priority="Normal" RelationshipType="Cookdown.Lab.Fixtures.ComputerHostsOperatingSystem" MemberMonitor="Health!System.Health.AvailabilityState">
+        <Category>AvailabilityHealth</Category>
+        <Algorithm>WorstOf</Algorithm>
+      </DependencyMonitor>
+      <DependencyMonitor ID="Cookdown.Lab.Fixtures.Monitor.OperatingSystemFromDisk" Accessibility="Public" Enabled="true" Target="Cookdown.Lab.Fixtures.OperatingSystem" ParentMonitorID="Health!System.Health.AvailabilityState" Remotable="true" Priority="Normal" RelationshipType="Cookdown.Lab.Fixtures.OperatingSystemHostsDisk" MemberMonitor="Health!System.Health.AvailabilityState">
+        <Category>AvailabilityHealth</Category>
+        <Algorithm>WorstOf</Algorithm>
+      </DependencyMonitor>
+    </Monitors>
+  </Monitoring>
+  <Presentation>
+    <StringResources>
+      <StringResource ID="Cookdown.Lab.Fixtures.Rule.RaiseWarningAlert.AlertMessage" />
+      <StringResource ID="Cookdown.Lab.Fixtures.Rule.RaiseCriticalAlert.AlertMessage" />
+      <StringResource ID="Cookdown.Lab.Fixtures.Rule.RaiseParameterisedAlert.AlertMessage" />
+      <StringResource ID="Cookdown.Lab.Fixtures.Rule.RaiseManagementServerAlert.AlertMessage" />
+      <StringResource ID="Cookdown.Lab.Fixtures.Monitor.SdkEventHealth.AlertMessage" />
+    </StringResources>
+  </Presentation>
+  <LanguagePacks>
+    <LanguagePack ID="ENU" IsDefault="true">
+      <DisplayStrings>
+        <DisplayString ElementID="Cookdown.Lab.Fixtures">
+          <Name>Cookdown Lab Fixtures</Name>
+          <Description>Shared, long-lived lab data for the Cookdown SCOM adapter verification run. Lab only.</Description>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.Fixtures.Entity">
+          <Name>Cookdown Lab Fixture Entity</Name>
+          <Description>Abstract base of every fixture class.</Description>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.Fixtures.Computer">
+          <Name>Cookdown Lab Fixture Computer</Name>
+          <Description>Unhosted computer-like fixture object. Hosts an operating system, which hosts disks.</Description>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.Fixtures.Computer" SubElementID="FixtureName">
+          <Name>Fixture Name</Name>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.Fixtures.Computer" SubElementID="Purpose">
+          <Name>Purpose</Name>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.Fixtures.OperatingSystem">
+          <Name>Cookdown Lab Fixture Operating System</Name>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.Fixtures.Disk">
+          <Name>Cookdown Lab Fixture Disk</Name>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.Fixtures.Disk" SubElementID="DeviceId">
+          <Name>Device Id</Name>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.Fixtures.Workbench">
+          <Name>Cookdown Lab Fixture Workbench</Name>
+          <Description>General-purpose unhosted fixture object. Lanes create their own instances named Cookdown.Lab.&lt;ComponentId&gt;.&lt;IssueNumber&gt;.*</Description>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.Fixtures.Workbench" SubElementID="FixtureName">
+          <Name>Fixture Name</Name>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.Fixtures.Workbench" SubElementID="Purpose">
+          <Name>Purpose</Name>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.Fixtures.ScopeGroup">
+          <Name>Cookdown.Lab.Fixtures.ScopeGroup</Name>
+          <Description>C03 scope group: contains fixture Computer01 and the nested group.</Description>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.Fixtures.NestedGroup">
+          <Name>Cookdown.Lab.Fixtures.NestedGroup</Name>
+          <Description>C03 nested group: member of the scope group; contains fixture Computer02.</Description>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.Fixtures.ComputerHostsOperatingSystem">
+          <Name>Cookdown Lab Fixture Computer Hosts Operating System</Name>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.Fixtures.OperatingSystemHostsDisk">
+          <Name>Cookdown Lab Fixture Operating System Hosts Disk</Name>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.Fixtures.ScopeGroup.Discovery">
+          <Name>Cookdown.Lab.Fixtures ScopeGroup population</Name>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.Fixtures.NestedGroup.Discovery">
+          <Name>Cookdown.Lab.Fixtures NestedGroup population</Name>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.Fixtures.Rule.RaiseWarningAlert">
+          <Name>Cookdown.Lab.Fixtures raise Warning alert (SDK event 9001)</Name>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.Fixtures.Rule.RaiseCriticalAlert">
+          <Name>Cookdown.Lab.Fixtures raise Critical alert (SDK event 9002)</Name>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.Fixtures.Rule.RaiseParameterisedAlert">
+          <Name>Cookdown.Lab.Fixtures raise parameterised alert (SDK event 9003)</Name>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.Fixtures.Rule.RaiseManagementServerAlert">
+          <Name>Cookdown.Lab.Fixtures raise management server alert (SDK event 9001)</Name>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.Fixtures.Rule.CollectSdkEvents">
+          <Name>Cookdown.Lab.Fixtures collect SDK events</Name>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.Fixtures.Rule.CollectSdkPerformance">
+          <Name>Cookdown.Lab.Fixtures collect SDK performance data</Name>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.Fixtures.Rule.SyntheticPerformance">
+          <Name>Cookdown.Lab.Fixtures synthetic performance (every 5 minutes)</Name>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.Fixtures.Rule.SyntheticEvent">
+          <Name>Cookdown.Lab.Fixtures synthetic event 9500 (every 15 minutes)</Name>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.Fixtures.Monitor.SdkEventHealth">
+          <Name>Cookdown.Lab.Fixtures SDK-driven health (9101 Critical, 9100 Healthy)</Name>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.Fixtures.Monitor.SdkEventHealth" SubElementID="Healthy">
+          <Name>Healthy</Name>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.Fixtures.Monitor.SdkEventHealth" SubElementID="Unhealthy">
+          <Name>Unhealthy</Name>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.Fixtures.Monitor.ComputerFromOperatingSystem">
+          <Name>Cookdown.Lab.Fixtures operating system roll-up</Name>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.Fixtures.Monitor.OperatingSystemFromDisk">
+          <Name>Cookdown.Lab.Fixtures disk roll-up</Name>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.Fixtures.Rule.RaiseWarningAlert.AlertMessage">
+          <Name>Cookdown.Lab.Fixtures alert</Name>
+          <Description>{0}</Description>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.Fixtures.Rule.RaiseCriticalAlert.AlertMessage">
+          <Name>Cookdown.Lab.Fixtures critical alert</Name>
+          <Description>{0}</Description>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.Fixtures.Rule.RaiseParameterisedAlert.AlertMessage">
+          <Name>Cookdown.Lab.Fixtures parameterised alert {0}</Name>
+          <Description>{1}</Description>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.Fixtures.Rule.RaiseManagementServerAlert.AlertMessage">
+          <Name>Cookdown.Lab.Fixtures management server alert</Name>
+          <Description>{0}</Description>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.Fixtures.Monitor.SdkEventHealth.AlertMessage">
+          <Name>Cookdown.Lab.Fixtures monitor unhealthy</Name>
+          <Description>{0}</Description>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.Fixtures.S001.ScopeGroup">
+          <Name>Cookdown.Lab.Fixtures.S001.ScopeGroup</Name>
+          <Description>S001 acceptance fixture: scope of user role Cookdown.Lab.Fixtures.S001.ScopedReadOnly. Contains only Cookdown.Lab.Fixtures.S001.ScopedVisible.</Description>
+        </DisplayString>
+        <DisplayString ElementID="Cookdown.Lab.Fixtures.S001.ScopeGroup.Discovery">
+          <Name>Cookdown.Lab.Fixtures S001 ScopeGroup population</Name>
+        </DisplayString>
+      </DisplayStrings>
+    </LanguagePack>
+  </LanguagePacks>
+</ManagementPack>
