@@ -3,8 +3,7 @@ using System;
 namespace Cookdown.Scom.Mcp.Core.Alerts;
 
 /// <summary>
-/// One row of an alert's history: the row a <c>scom_update_alert</c> call wrote, found by its row
-/// ID.
+/// One row of an alert's audit history.
 /// </summary>
 /// <remarks>
 /// <see cref="ModifiedBy"/> and <see cref="Comments"/> are text from SCOM, returned as data. The
@@ -14,11 +13,15 @@ namespace Cookdown.Scom.Mcp.Core.Alerts;
 /// </remarks>
 public sealed class AlertHistoryEntry
 {
-    public AlertHistoryEntry(DateTime timeModified, string modifiedBy, string? comments = null)
+    public AlertHistoryEntry(DateTime timeModified, string modifiedBy, string? comments = null,
+        ResolutionStateRef? resolutionState = null, string? owner = null, string? ticketId = null)
     {
         TimeModified = timeModified;
         ModifiedBy = modifiedBy;
         Comments = comments;
+        ResolutionState = resolutionState;
+        Owner = owner;
+        TicketId = ticketId;
     }
 
     /// <summary>When SCOM wrote the row, UTC.</summary>
@@ -29,4 +32,8 @@ public sealed class AlertHistoryEntry
 
     /// <summary>The row's comment, or null when the call had none.</summary>
     public string? Comments { get; }
+
+    public ResolutionStateRef? ResolutionState { get; }
+    public string? Owner { get; }
+    public string? TicketId { get; }
 }

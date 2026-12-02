@@ -63,7 +63,7 @@ internal sealed class ManagementPackOperations : BaseManagementGroupOperation, I
         return _saved.Publish(generation, query, match, ordered, limit, startedTimestamp);
     }
 
-    public ManagementPackPage Resume(Guid cursor, string query, int limit, CancellationToken cancellationToken)
+    public ManagementPackPage ContinuePage(Guid cursor, string query, int limit, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         return _saved.Resume(cursor, query, limit);

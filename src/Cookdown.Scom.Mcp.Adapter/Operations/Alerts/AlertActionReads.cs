@@ -31,19 +31,22 @@ internal static class AlertActionReads
     internal const string RecalculateHint = "In the Operations console, open Health Explorer on the alert's object, select this monitor and choose Recalculate Health. This server has no recalculate tool.";
 
     /// <summary>The <c>consoleHint</c> of <c>diagnostics</c> (contract, Console hints).</summary>
-    internal const string DiagnosticsHint = "In the Operations console, open Health Explorer on the alert's object, select a state change event of this monitor, and run the diagnostic from there. For a standalone diagnostic with an applicable monitor state, preview it with scom_execute_action and ask the user to approve the exact preview. The tool refuses diagnostics with linked recoveries and requires full recovery definition visibility.";
+    private const string DiagnosticsHint = "In the Operations console, open Health Explorer on the alert's object, select a state change event of this monitor, and run the diagnostic from there.";
+    private const string DiagnosticsToolHint = " For a standalone diagnostic with an applicable monitor state, preview it with scom_execute_action and ask the user to approve the exact preview. The tool refuses diagnostics with linked recoveries and requires full recovery definition visibility.";
 
     /// <summary>The <c>consoleHint</c> of <c>recoveries</c> (contract, Console hints).</summary>
-    internal const string RecoveriesHint = "In the Operations console, open Health Explorer on the alert's object, select a state change event of this monitor, and run the recovery from there; a chained recovery is offered after its diagnostic. For a plain recovery use scom_execute_action after the user approves its preview. That tool excludes resetting and chained recoveries and actions without an execution state.";
+    private const string RecoveriesHint = "In the Operations console, open Health Explorer on the alert's object, select a state change event of this monitor, and run the recovery from there. A chained recovery is offered after its diagnostic.";
+    private const string RecoveriesToolHint = " For a plain recovery, preview it with scom_execute_action and ask the user to approve the exact preview. That tool excludes resetting and chained recoveries and actions without an execution state.";
 
     /// <summary>The <c>consoleHint</c> of <c>tasks</c> (contract, Console hints).</summary>
-    internal const string TasksHint = "In the Operations console, select the alert's object and run the task from the Tasks pane. Use scom_execute_action after the user approves its preview. It excludes hidden tasks.";
+    private const string TasksHint = "In the Operations console, select the alert's object and run the task from the Tasks pane.";
+    private const string TasksToolHint = " Preview the task with scom_execute_action and ask the user to approve the exact preview. The tool excludes hidden tasks.";
 
     /// <summary>
     /// The tasks SCOM applies to <paramref name="object"/>, base-class tasks included, without those
     /// in the hidden category. Disabled tasks are kept.
     /// </summary>
-    internal static AlertTaskList Tasks(ManagementGroup group, PartialMonitoringObject @object, int limit)
+    internal static AlertTaskList Tasks(ManagementGroup group, PartialMonitoringObject @object, int limit, bool writes)
     {
         var rows = ReadTasks(group, @object, ManagementPackTaskCriteria.Empty)
             .Where(t => !IsHidden(t))
@@ -64,14 +67,14 @@ internal static class AlertActionReads
             .ToList();
 
         var items = Capped(rows, r => r.DisplayName, r => r.Name, limit);
-        return new AlertTaskList(AlertActions.ConsoleRunWith, TasksHint, rows.Count > limit, rows.Count, items);
+        return new AlertTaskList(AlertActions.ConsoleRunWith, writes ? TasksHint + TasksToolHint : TasksHint, rows.Count > limit, rows.Count, items);
     }
 
     internal static IEnumerable<ManagementPackTask> ReadTasks(ManagementGroup group, PartialMonitoringObject target,
         ManagementPackTaskCriteria criteria) => group.TaskConfiguration.GetTasks(target, criteria);
 
     /// <summary>The diagnostics of monitor <paramref name="monitorId"/> on <paramref name="object"/>, filtered on the server.</summary>
-    internal static AlertDiagnosticList Diagnostics(ManagementGroup group, PartialMonitoringObject @object, Guid monitorId, int limit)
+    internal static AlertDiagnosticList Diagnostics(ManagementGroup group, PartialMonitoringObject @object, Guid monitorId, int limit, bool writes)
     {
         var rows = group.Monitoring.GetDiagnostics(@object, new ManagementPackDiagnosticCriteria(MonitorEquals(monitorId)))
             .Select(d =>
@@ -90,14 +93,14 @@ internal static class AlertActionReads
             .ToList();
 
         var items = Capped(rows, r => r.DisplayName, r => r.Name, limit);
-        return new AlertDiagnosticList(AlertActions.ConsoleRunWith, DiagnosticsHint, rows.Count > limit, rows.Count, items);
+        return new AlertDiagnosticList(AlertActions.ConsoleRunWith, writes ? DiagnosticsHint + DiagnosticsToolHint : DiagnosticsHint, rows.Count > limit, rows.Count, items);
     }
 
     /// <summary>
     /// The recoveries of monitor <paramref name="monitorId"/> on <paramref name="object"/>, filtered
     /// on the server. A recovery chained to a diagnostic comes back in the same call.
     /// </summary>
-    internal static AlertRecoveryList Recoveries(ManagementGroup group, PartialMonitoringObject @object, Guid monitorId, int limit)
+    internal static AlertRecoveryList Recoveries(ManagementGroup group, PartialMonitoringObject @object, Guid monitorId, int limit, bool writes)
     {
         var rows = group.Monitoring.GetRecoveries(@object, new ManagementPackRecoveryCriteria(MonitorEquals(monitorId)))
             .Select(r =>
@@ -118,7 +121,7 @@ internal static class AlertActionReads
             .ToList();
 
         var items = Capped(rows, r => r.DisplayName, r => r.Name, limit);
-        return new AlertRecoveryList(AlertActions.ConsoleRunWith, RecoveriesHint, rows.Count > limit, rows.Count, items);
+        return new AlertRecoveryList(AlertActions.ConsoleRunWith, writes ? RecoveriesHint + RecoveriesToolHint : RecoveriesHint, rows.Count > limit, rows.Count, items);
     }
 
     /// <summary>

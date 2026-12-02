@@ -191,10 +191,10 @@ internal sealed partial class ObjectOperations : BaseManagementGroupOperation, I
 
         if (root.Id is null)
         {
-            return new ObjectHistory(monitor, new ReadOnlyCollection<HealthChange>(new HealthChange[0]), false);
+            return new ObjectHistory(monitor, new ReadOnlyCollection<HealthChange>(Array.Empty<HealthChange>()), false);
         }
 
-        var events = root.GetStateChangeEvents() ?? (IList<MonitoringStateChangeEvent>)new MonitoringStateChangeEvent[0];
+        var events = root.GetStateChangeEvents() ?? (IList<MonitoringStateChangeEvent>)Array.Empty<MonitoringStateChangeEvent>();
         var changes = events
             .OrderByDescending(e => e.TimeGenerated)
             .ThenByDescending(e => e.TimeAdded)

@@ -49,6 +49,12 @@ The Credential Manager target. Default cookdown-scom-mcp, the server's default.
 .PARAMETER SkipCheck
 Skip the connection check.
 
+.PARAMETER DisableDataWarehouse
+Register the host with --disable-data-warehouse to disable warehouse discovery and SQL history.
+
+.PARAMETER EnableWrites
+Register the host with --enable-writes to expose alert updates and action execution.
+
 .PARAMETER Remove
 Delete the Credential Manager entry under -CredentialTarget and the -Name entries in the
 clients. Other servers are left alone. It asks first unless -Client is given.
@@ -89,12 +95,22 @@ param(
     [Parameter(ParameterSetName = 'Setup')]
     [switch] $SkipCheck,
 
+    [Parameter(ParameterSetName = 'Setup')]
+    [switch] $DisableDataWarehouse,
+
+    [Parameter(ParameterSetName = 'Setup')]
+    [switch] $EnableWrites,
+
     [Parameter(Mandatory = $true, ParameterSetName = 'Remove')]
     [switch] $Remove
 )
 
 Set-StrictMode -Version 2
 $ErrorActionPreference = 'Stop'
+
+$hostArguments = @()
+if ($DisableDataWarehouse) { $hostArguments += '--disable-data-warehouse' }
+if ($EnableWrites) { $hostArguments += '--enable-writes' }
 
 # The server's default target (story 025, AuthorisedScomConnection.DefaultCredentialTarget).
 $DefaultTarget = 'cookdown-scom-mcp'
@@ -521,6 +537,7 @@ function Get-ServerEnvironment([string] $Server, [string] $Sdk, [string] $Target
 function Invoke-ConnectionCheck([string] $Exe, $Environment) {
     $start = New-Object System.Diagnostics.ProcessStartInfo
     $start.FileName = $Exe
+    $start.Arguments = $hostArguments -join ' '
     $start.UseShellExecute = $false
     $start.RedirectStandardInput = $true
     $start.RedirectStandardOutput = $true
@@ -880,7 +897,7 @@ try {
         if ($Client -contains 'Code' -and $PSCmdlet.ShouldProcess("Claude Code user entry '$Name'", 'Register')) {
             $previous = Get-ClaudeCodeUserEntry $Name
             [void] (Invoke-Native $claude @('mcp', 'remove', '--scope', 'user', $Name))
-            $run = Invoke-Native $claude (New-ClaudeAddArguments $Name $ExePath @() $environment)
+            $run = Invoke-Native $claude (New-ClaudeAddArguments $Name $ExePath $hostArguments $environment)
             if ($run.ExitCode -ne 0) {
                 $restored = ''
                 switch ($previous.State) {
@@ -901,7 +918,7 @@ try {
                 if (-not $PSCmdlet.ShouldProcess($path, "Register '$Name'")) { continue }
                 $config = $desktopConfigs[$path]
                 if (-not $config.PSObject.Properties['mcpServers']) { $config | Add-Member -NotePropertyName mcpServers -NotePropertyValue (New-Object psobject) }
-                $entry = [pscustomobject]@{ command = $ExePath; args = @(); env = [pscustomobject] $environment }
+                $entry = [pscustomobject]@{ command = $ExePath; args = $hostArguments; env = [pscustomobject] $environment }
                 $config.mcpServers | Add-Member -NotePropertyName $Name -NotePropertyValue $entry -Force
                 $backup = Backup-File $path
                 if ($backup) { $script:backups += $backup }

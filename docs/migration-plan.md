@@ -13,9 +13,13 @@ Nathan selected a first-release contract on 2 December 2026. Tool names, argumen
 
 Both builds used .NET SDK 10.0.401 and the locally installed SCOM SDK. Tool enumeration ran offline. The historical verification documents describe how to reproduce results. The combined server needs fresh evidence on the actual lab and the release pipeline's SDK.
 
+On 2 December 2026 Nathan confirmed that the imported first-party source and wiki are cleared for distribution under the destination's MIT licence. Retain third-party notices for dependencies. The SCOM SDK remains a machine-supplied prerequisite.
+
 ## Tool and behaviour reconciliation
 
 Use one public tool per distinct operator question. Start from the source specification, compare the destination's inputs, output, limits and failure cases, and record a disposition for each difference before removing either implementation.
+
+The [first-release operator read contracts](operator-read-contracts.md) record the reconciled inputs, results, optional SDK reads and lab acceptance cases.
 
 | Destination tool | First-release disposition | Acceptance example |
 | --- | --- | --- |

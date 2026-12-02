@@ -22,4 +22,14 @@ Check `data.state` for usable samples, then read `summary`, the actual `bucket` 
 
 If `truncated` is true, the summary and points cover only the samples read. For a request beyond retention, shorten the window to the duration given in the error.
 
+## SQL warehouse performance history
+
+`scom_get_performance_series` queries the SCOM data warehouse by `counterName`. You can narrow the match with `objectName`, `instanceName` and `entity`. Set `lookbackHours` or use the 24-hour default. `resolution` takes `Auto`, `Raw`, `Hourly` or `Daily`. For hourly and daily values, `summaryValueType` takes `Average`, `Minimum` or `Maximum`.
+
+```json
+{"name":"scom_get_performance_series","arguments":{"counterName":"% Processor Time","objectName":"Processor","instanceName":"_Total","lookbackHours":168}}
+```
+
+Use the reported `resolution`, queried UTC window and returned timestamps when interpreting the result. Truncation keeps the newest samples. Historical coverage depends on retention and aggregation. A SQL login needs independent warehouse permissions. This tool is omitted when the host launches with warehouse access disabled. [Host options](Getting-Started.md#choose-host-options) · [SQL identity, permissions and retention](https://github.com/cookdown/SCOM-MCP/blob/main/docs/configuration.md#warehouse-and-sdk-settings)
+
 [Back to tools](Tools.md) · [Feature specification](https://github.com/squaredup/cookdown-mcp-for-scom/blob/31315252f38b081eaa630a91dfb7596e1a623946/specs/013-get-performance-data/spec.md)

@@ -63,5 +63,21 @@ released are the same bytes by construction.
 
 ## For maintainers
 
+### Private lab candidates
+
+The protected signing environment accepts version tags. Tag the reviewed feature-branch
+commit using the reserved form `v<version>-candidate.<iteration>`, for example
+`v0.2.0-candidate.1`. First confirm that the workflow at that commit has the
+candidate condition on both publication jobs. Use a new tag for each distinct commit.
+
+The candidate build requires signing and uploads the ZIP, MCPB and checksums as
+the private Actions artifact `release-artifacts`. GitHub Release and registry jobs skip
+candidate versions. The build extracts both packages, checks the publisher and timestamp,
+compares executable hashes and tests the installed tool catalogue in every host mode.
+Download the specific run's artifact to the lab with `gh run download <run-id> --repo
+cookdown/SCOM-MCP --name release-artifacts --dir <local-directory>`. Record the commit,
+run ID and hashes with the acceptance results. Public packages and the wiki have their own
+release decision.
+
 Publishing a release requires credentials held by the maintainers. The process is documented
 separately and is not needed to build, test, or contribute to this project.

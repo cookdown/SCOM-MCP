@@ -15,7 +15,8 @@ public sealed class MaintenanceWindowInfo
         DateTime lastModified,
         string reason,
         string user,
-        string? comments = null)
+        string? comments = null,
+        Guid? monitoringObjectId = null)
     {
         StartTime = startTime;
         ScheduledEndTime = scheduledEndTime;
@@ -23,6 +24,7 @@ public sealed class MaintenanceWindowInfo
         Comments = comments;
         User = user;
         LastModified = lastModified;
+        MonitoringObjectId = monitoringObjectId;
     }
 
     /// <summary>When the window started, UTC.</summary>
@@ -42,4 +44,7 @@ public sealed class MaintenanceWindowInfo
 
     /// <summary>When the window last changed (start, extend or stop), UTC.</summary>
     public DateTime LastModified { get; }
+
+    /// <summary>The object ID on the SDK window record.</summary>
+    public Guid? MonitoringObjectId { get; }
 }

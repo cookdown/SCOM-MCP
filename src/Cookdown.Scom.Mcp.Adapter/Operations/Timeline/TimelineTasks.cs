@@ -33,7 +33,7 @@ internal static class TimelineTasks
 
         var candidates = new List<TimelineCandidate>();
 
-        foreach (var row in rows ?? new RuntimeTaskResult[0])
+        foreach (var row in rows ?? Array.Empty<RuntimeTaskResult>())
         {
             var info = set.Find(row.TargetObjectId);
             if (info is null)

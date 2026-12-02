@@ -1,0 +1,24 @@
+# Warehouse performance history
+
+Use `scom_get_performance_series` for a counter by name across SCOM's SQL data warehouse. Use `scom_list_performance_counters` and `scom_get_performance_data` for recent operational data by object and series ID. The SDK tools are available in every host mode. `--disable-data-warehouse` removes the SQL tool and its services, even when `SCOM_DW_CONNECTION_STRING` is set.
+
+## Query contract
+
+`counterName` is required. `objectName`, `instanceName`, and `entity` narrow the search. The filters use SQL equality, and `entity` matches either the object path or its display name. The UTC query window covers `[fromUtc, toUtc)`. `lookbackHours` defaults to 24 for an omitted or nonpositive value and is capped at 87,600 hours. `limit` defaults to 1,000 samples and is clamped to 1–5,000 across all returned series. When more rows are available, the result sets `truncated` and keeps the newest rows across the matching series. Samples within each series are oldest first.
+
+`resolution` accepts `Auto`, `Raw`, `Hourly`, or `Daily`. The result reports the level actually read. `Auto` chooses raw for windows of up to eight days where raw retention covers them, hourly for windows of up to 32 days where hourly retention covers them, and daily otherwise. An explicitly selected level can return only the portion its warehouse view retains. `summaryValueType` accepts `Average`, `Minimum`, or `Maximum` for hourly and daily values. Raw samples have no aggregate. A successful read with no matching rows returns an empty `series` array, `sampleCount` of 0 and `truncated` of false.
+
+## Connection and access
+
+Discovery runs only on the first warehouse request that needs it. It reads the management group's warehouse instance through the same SCOM connection as SDK tools. A `SCOM_DW_CONNECTION_STRING` override bypasses discovery and controls the SQL target and authentication. When that string specifies a SQL login, protect it as a secret. Discovery and integrated SQL overrides use the Windows account running the host. A saved SCOM credential changes the SDK identity only. Warehouse queries read under the SQL account's independently granted permissions.
+
+The host distinguishes denied SQL access, unavailable reporting, connectivity failures, and query timeouts from an empty result. After an access denial, queued and new requests receive the same diagnosis without another SQL open or discovery for five minutes. Restarting the process resets the interval. One warehouse request runs at a time so a concurrent request can use the preceding denial. SDK tools continue independently. Network and timeout failures are eligible for a retry on the next call. The launcher keeps the warehouse connection, command timeout and retention settings in [Configuration](configuration.md).
+
+## SCOMLab verification
+
+Run [Test-ScomLabCandidate.ps1](../tests/Test-ScomLabCandidate.ps1) against the extracted host executable with its expected SHA-256, management server, management group, and warehouse access expectation. Run it once as a warehouse reader with `-WarehouseAccess Allowed` and a known counter, then as a warehouse-denied principal with `-WarehouseAccess Denied`. The script checks all four modes and emits only a JSON report. It inherits the SDK credential environment and the process Windows identity. Pair its marker counts with the scoped SQL trace and independent view queries below.
+
+1. Launch the candidate with the warehouse enabled. At debug log level, check that startup, `tools/list`, and `scom_test_connection` emit no warehouse discovery or SQL open markers. Call the history tool once on a known counter. Expect a discovery marker followed by an SQL open marker. Restart with a valid override and repeat the query. Expect an open marker with no discovery marker.
+2. Read a known counter using each level. Compare results with the matching `Perf.vPerfRaw`, `Perf.vPerfHourly`, and `Perf.vPerfDaily` rows using the same reported UTC bounds and exact filters. Check the aggregate column, a one-sample limit and a known empty window. Verify cancellation during a request and a subsequent successful read.
+3. Launch under a Windows account denied integrated SQL warehouse reads but allowed SDK reads. Issue overlapping warehouse calls. Expect a single SQL open marker and the same actionable denial for each. Repeat before five minutes have elapsed, then after expiry. Verify that SDK reads succeed throughout. Use a separately configured SCOM credential to check the SDK identity with `scom_test_connection`; verify the principal separately in the matching SQL trace.
+4. Repeat as the same warehouse-denied Windows account with `--disable-data-warehouse` and an otherwise valid override. Verify that the SQL tool is absent from discovery and help. A direct call by name must fail, and debug logging and the scoped SQL trace must show zero warehouse I/O.

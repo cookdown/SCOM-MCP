@@ -6,6 +6,16 @@ A disk ticket names the server and drive letter. Use those two pieces of informa
 
 [Read the full chat](Find-Monitored-Objects.md#full-conversations)
 
+## Search across the management group
+
+Use `scom_find_objects` for estate-wide searches. It accepts name and path substrings, class and derived-class selection, health states and maintenance mode. For example, search for monitored objects whose names contain `WEB01`.
+
+```json
+{"name":"scom_find_objects","arguments":{"nameContains":"WEB01","limit":10}}
+```
+
+Use the returned object ID with `scom_get_object` or the local and dependency health tools. A name can match several classes on the same server. Use the class and path to pick the intended instance. If the search is truncated, narrow it. For discovered objects below a known computer, use [scoped monitoring inventory](Find-Monitoring-Inventory.md).
+
 ## Find the server and its drives
 
 *ScomLabFast · 29 November 2026, 12:05 UTC · Sol 6 with Cookdown MCP*

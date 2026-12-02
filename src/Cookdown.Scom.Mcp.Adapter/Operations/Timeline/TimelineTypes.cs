@@ -153,7 +153,7 @@ internal sealed class TimelineRead
     public string? CutReason { get; }
 
     /// <summary>A complete read with no candidates.</summary>
-    public static TimelineRead Empty() => new TimelineRead(new TimelineCandidate[0], 0, true, null);
+    public static TimelineRead Empty() => new TimelineRead(Array.Empty<TimelineCandidate>(), 0, true, null);
 
     /// <summary>A complete read of <paramref name="candidates"/>.</summary>
     public static TimelineRead Whole(List<TimelineCandidate> candidates) =>

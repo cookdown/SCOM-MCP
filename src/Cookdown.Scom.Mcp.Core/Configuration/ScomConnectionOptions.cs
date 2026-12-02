@@ -2,7 +2,7 @@ namespace Cookdown.Scom.Mcp.Core.Configuration;
 
 /// <summary>
 /// Bound from the <c>Scom</c> section: <c>appsettings.json</c> beside the exe, the environment
-/// variable <c>SCOM_Scom__ManagementServer</c>, or the command-line argument
+/// variable <c>SCOM_SERVER</c> or <c>SCOM_Scom__ManagementServer</c>, or the command-line argument
 /// <c>--Scom:ManagementServer=&lt;name&gt;</c>.
 /// </summary>
 /// <remarks>

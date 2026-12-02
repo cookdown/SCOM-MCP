@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.cookdown/scom-mcp",
   "title": "Cookdown SCOM MCP",
-  "description": "Query live SCOM alerts and performance history from an Operations Manager management group.",
+  "description": "Investigate SCOM with SDK tools, optional warehouse history and opt-in write operations.",
   "version": "0.1.0",
   "repository": {
     "url": "https://github.com/cookdown/SCOM-MCP",
@@ -20,16 +20,22 @@
       "environmentVariables": [
         {
           "name": "SCOM_SERVER",
-          "description": "Hostname of the SCOM management server to connect to. Defaults to the local machine.",
+          "description": "Hostname of the SCOM management server. The desktop bundle pre-fills localhost.",
           "isRequired": false,
-          "isSecret": false,
-          "default": "localhost"
+          "isSecret": false
         },
         {
           "name": "SCOM_DW_CONNECTION_STRING",
           "description": "Overrides data warehouse discovery. Leave unset to discover it through the management group.",
           "isRequired": false,
-          "isSecret": false
+          "isSecret": true
+        },
+        {
+          "name": "SCOM_DISABLE_DATA_WAREHOUSE",
+          "description": "Set true to prevent SQL warehouse access and omit its tools.",
+          "isRequired": false,
+          "isSecret": false,
+          "default": "false"
         }
       ]
     }

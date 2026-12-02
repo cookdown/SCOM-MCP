@@ -34,6 +34,8 @@ public sealed class ManagementGroupConnection
     private readonly Lazy<IManagementPackOperations> _managementPacks;
     private readonly Lazy<IManagementGroupStatusOperations> _managementGroupStatus;
 
+    /// <param name="managementGroup">The connected SDK management group.</param>
+    /// <param name="managementServer">The endpoint used to open the connection.</param>
     /// <param name="ownsGroup">
     /// True for a first or full connect, whose wrapper created the group. False for a candidate built
     /// over the held group after an in-place reconnect, which owns it only once published

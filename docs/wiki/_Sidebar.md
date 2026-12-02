@@ -1,6 +1,7 @@
 - [Home](Home.md)
 - [Getting started](Getting-Started.md)
   - [Install from the ZIP bundle](Install-from-ZIP.md)
+  - [Host options](Getting-Started.md#choose-host-options)
   - [Claude Code](Getting-Started-with-Claude-Code.md)
   - [Claude Desktop](Getting-Started-with-Claude-Desktop.md)
   - [Codex](Getting-Started-with-Codex.md)

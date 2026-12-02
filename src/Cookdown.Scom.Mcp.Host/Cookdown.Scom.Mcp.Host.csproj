@@ -17,13 +17,14 @@
     <!-- v2.x implements the 2026-07-28 MCP revision and ships a netstandard2.0 target. -->
     <PackageReference Include="ModelContextProtocol" Version="2.2.0" />
     <!-- ModelContextProtocol only brings Hosting.Abstractions; the Host builder lives here. -->
-    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.10" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.12" />
   </ItemGroup>
 
   <ItemGroup>
     <Reference Include="System.Security" />
     <EmbeddedResource Include="Tools\ToolHelp.json" LogicalName="ToolHelp.json" />
     <ProjectReference Include="..\Cookdown.Scom.Mcp.Core\Cookdown.Scom.Mcp.Core.csproj" />
+    <ProjectReference Include="..\CookdownCommunity.Scom.Mcp.Core\CookdownCommunity.Scom.Mcp.Core.csproj" />
     <ProjectReference Include="..\Cookdown.Scom.Mcp.Adapter\Cookdown.Scom.Mcp.Adapter.csproj" />
   </ItemGroup>
 

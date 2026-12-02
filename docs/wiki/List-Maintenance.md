@@ -7,11 +7,13 @@ See which monitored objects are currently in maintenance and when their windows 
 | Argument | Required or default | Meaning |
 | --- | --- | --- |
 | `limit` | 25 | Maximum returned objects, 1–200. |
+| `nameContains` | Omitted | Narrows the listed objects by a name substring. |
+| `endingWithinHours` | Omitted | Includes windows with a scheduled end in the selected number of hours. Orders results by soonest scheduled end. |
 
 ## Example
 
 ```json
-{"name":"scom_list_maintenance","arguments":{"limit":5}}
+{"name":"scom_list_maintenance","arguments":{"endingWithinHours":2,"limit":5}}
 ```
 
 `total` counts affected objects, including those covered by recursive maintenance. Several rows can share one window. Read `objects[].window.scheduledEndTime` for the planned end. `windowFound: false` can mean the window ended during the scan. `truncated` means more objects qualified. For retained windows on one object, use [Get timeline](Get-Timeline.md).

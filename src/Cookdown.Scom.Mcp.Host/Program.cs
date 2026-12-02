@@ -1,7 +1,7 @@
 using System;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -18,9 +18,6 @@ namespace Cookdown.Scom.Mcp.Host;
 /// <summary>Entry point for the Cookdown SCOM MCP server.</summary>
 internal static class Program
 {
-    /// <summary>Generous: the tool set is fixed at build time.</summary>
-    private static readonly TimeSpan ToolListTimeToLive = TimeSpan.FromMinutes(30);
-
     private static async Task<int> Main(string[] args)
     {
         // Must precede Run, which mentions the Adapter types that reference the SCOM SDK: the CLR
@@ -29,7 +26,7 @@ internal static class Program
 
         try
         {
-            await Run(args).ConfigureAwait(false);
+            await Run(HostLaunchOptions.Parse(args)).ConfigureAwait(false);
             return 0;
         }
         catch (Exception ex)
@@ -40,18 +37,17 @@ internal static class Program
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private static async Task Run(string[] args)
+    private static async Task Run(HostLaunchOptions launch)
     {
         // An MCP client launches the exe from its own folder, so the default content root
         // would miss appsettings.json beside the exe. Fully qualified: inside this namespace,
         // a bare "Host" binds to the Cookdown.Scom.Mcp.Host namespace, not the Hosting type.
         var builder = Microsoft.Extensions.Hosting.Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
         {
-            Args = args,
             ContentRootPath = AppContext.BaseDirectory,
         });
 
-        builder.Configuration.AddEnvironmentVariables("SCOM_");
+        launch.Configure(builder.Configuration);
 
         // stdout is the protocol channel: a stray Console.WriteLine corrupts the session.
         builder.Logging.ClearProviders();
@@ -65,6 +61,12 @@ internal static class Program
         builder.Services.AddSingleton<IAuthorisedScomConnection>(sp =>
             sp.GetRequiredService<IAuthorisedScomConnectionFactory>()
               .Create(sp.GetRequiredService<IOptions<ScomConnectionOptions>>().Value));
+        if (launch.Capabilities.DataWarehouse)
+        {
+            WarehousePerformanceTools.RegisterServices(builder.Services, builder.Configuration);
+        }
+
+        RegisterTools(builder.Services, launch.Capabilities);
 
         builder.Services
             .AddMcpServer(options =>
@@ -75,23 +77,47 @@ internal static class Program
                     Title = "Cookdown SCOM",
                     Version = ThisAssembly.Version,
                 };
+                options.ServerInstructions = launch.Capabilities.ServerInstructions;
             })
             .WithStdioServerTransport()
-            .WithToolsFromAssembly()
             .WithRequestFilters(filters => filters
                 .AddListToolsFilter(AddToolListCacheHints)
                 .AddCallToolFilter(ToolArguments.RejectUnknown));
 
         var host = builder.Build();
-        // Configure the registered schemas once, before discovery, help or any tool call.
-        foreach (var tool in host.Services.GetServices<McpServerTool>())
-        {
-            ToolArguments.CloseInputSchema(tool);
-        }
-
         WarnIfScomSdkMissing(host.Services.GetRequiredService<ILoggerFactory>());
 
         await host.RunAsync().ConfigureAwait(false);
+    }
+
+    private static void RegisterTools(IServiceCollection services, HostCapabilities capabilities)
+    {
+        foreach (var type in typeof(Program).Assembly.GetTypes())
+        {
+            if (!type.IsDefined(typeof(McpServerToolTypeAttribute), inherit: false))
+            {
+                continue;
+            }
+
+            foreach (var method in type.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly))
+            {
+                var attribute = method.GetCustomAttribute<McpServerToolAttribute>();
+                if (attribute is null || !capabilities.Includes(attribute))
+                {
+                    continue;
+                }
+
+                services.AddSingleton<McpServerTool>(provider =>
+                {
+                    var options = new McpServerToolCreateOptions { Services = provider };
+                    var tool = method.IsStatic
+                        ? McpServerTool.Create(method, target: null, options)
+                        : McpServerTool.Create(method, request => ActivatorUtilities.CreateInstance(request.Services ?? provider, type), options);
+                    ToolArguments.CloseInputSchema(tool);
+                    return tool;
+                });
+            }
+        }
     }
 
     /// <summary>
@@ -111,16 +137,14 @@ internal static class Program
     }
 
     /// <summary>
-    /// The 2026-07-28 revision expects cacheable results to carry <c>ttlMs</c> and
-    /// <c>cacheScope</c>, and clients warn when they are missing. Private scope because a
-    /// shared cache buys nothing for a single user's subprocess.
+    /// A client must rediscover the tools after relaunching with different capabilities.
     /// </summary>
     private static McpRequestHandler<ListToolsRequestParams, ListToolsResult> AddToolListCacheHints(
         McpRequestHandler<ListToolsRequestParams, ListToolsResult> next) =>
         async (request, cancellationToken) =>
         {
             var result = await next(request, cancellationToken).ConfigureAwait(false);
-            result.TimeToLive = ToolListTimeToLive;
+            result.TimeToLive = TimeSpan.Zero;
             result.CacheScope = CacheScope.Private;
             return result;
         };
@@ -128,6 +152,18 @@ internal static class Program
 
 internal static class ThisAssembly
 {
-    public static string Version =>
-        typeof(Program).Assembly.GetName().Version?.ToString(3) ?? "0.0.0";
+    public static string Version { get; } = ReadVersion();
+
+    private static string ReadVersion()
+    {
+        var assembly = typeof(Program).Assembly;
+        var informational = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+        if (string.IsNullOrWhiteSpace(informational))
+        {
+            return assembly.GetName().Version?.ToString(3) ?? "0.0.0";
+        }
+
+        var metadataStart = informational!.IndexOf('+');
+        return metadataStart < 0 ? informational : informational.Substring(0, metadataStart);
+    }
 }

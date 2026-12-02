@@ -71,7 +71,7 @@ public sealed class ManagementPackTools
         try
         {
             var page = position is Guid token
-                ? _connection.UseManagementGroup(c => c.ManagementPacks.Resume(token, normalizedQuery, pageSize, cancellationToken),
+                ? _connection.UseManagementGroup(c => c.ManagementPacks.ContinuePage(token, normalizedQuery, pageSize, cancellationToken),
                     existingOnly: true)
                 : _connection.UseManagementGroup(c => c.ManagementPacks.Find(normalizedQuery, pageSize, startedTimestamp,
                     cancellationToken));

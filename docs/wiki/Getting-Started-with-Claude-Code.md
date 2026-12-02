@@ -11,7 +11,7 @@ Use Claude Code from a native Windows terminal on the machine that can reach you
    .\Install-CookdownScomMcp.ps1 -Client Code
    ```
 
-3. Supply the management server and SDK folder. Choose **Integrated** to use your Windows identity, or **Saved account** to enter a SCOM account in Windows Credential Manager. Integrated removes the saved entry at the selected target. Check the management group and account printed by setup. If several clients share the default credential target, changing it affects each of them. [Credential and setup options](https://github.com/squaredup/cookdown-mcp-for-scom/blob/f60e901ea2527e186280296404f008771804de09/tools/setup/README.md)
+3. Supply the management server and SDK folder. Choose **Integrated** to use your Windows identity, or **Saved account** to enter a SCOM account in Windows Credential Manager. Integrated removes the saved entry at the selected target. Check the management group and account printed by setup. If several clients share the default credential target, changing it affects each of them. The installer accepts `-DisableDataWarehouse` and `-EnableWrites` to change the default mode. [Credential and setup options](https://github.com/cookdown/SCOM-MCP/blob/main/tools/setup/README.md)
 4. Run `claude mcp get cookdown-scom-mcp` and look for **Connected**. Start a fresh `claude` session and enter `/mcp` to inspect the server. If you set a custom `-Name`, use it in the command.
 
 ## Check which account SCOM sees

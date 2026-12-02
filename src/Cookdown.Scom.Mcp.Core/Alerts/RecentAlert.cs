@@ -20,7 +20,9 @@ public sealed class RecentAlert
         DateTime timeRaised,
         DateTime lastModified,
         string source,
-        bool isMonitorAlert)
+        bool isMonitorAlert,
+        string? sourcePath = null,
+        string? owner = null)
     {
         Id = id;
         Name = name;
@@ -31,6 +33,8 @@ public sealed class RecentAlert
         LastModified = lastModified;
         Source = source;
         IsMonitorAlert = isMonitorAlert;
+        SourcePath = sourcePath;
+        Owner = owner;
     }
 
     /// <summary>The alert's ID.</summary>
@@ -56,6 +60,9 @@ public sealed class RecentAlert
 
     /// <summary>The display name of the object the alert was raised on, as SCOM returns it.</summary>
     public string Source { get; }
+
+    public string? SourcePath { get; }
+    public string? Owner { get; }
 
     /// <summary>Whether a monitor, rather than a rule, raised the alert.</summary>
     public bool IsMonitorAlert { get; }

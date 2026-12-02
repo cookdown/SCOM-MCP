@@ -2,7 +2,7 @@
 
 For a feature, describe the operator's task, the result they need and any SCOM role or scope constraints. For a defect, include the version, tool, arguments and expected and observed results. Remove credentials and sensitive identifiers before posting. Use the repository’s Issues tab.
 
-For a documentation change, start with the [wiki author guide](https://github.com/squaredup/cookdown-mcp-for-scom/blob/31315252f38b081eaa630a91dfb7596e1a623946/user-wiki/README.md).
+Stage documentation changes under `docs/wiki/` in the Cookdown repository. Preserve page filenames and image paths. The launch plan records how to review and promote the wiki as a separate publication step. [Contribution guide](https://github.com/cookdown/SCOM-MCP/blob/main/CONTRIBUTING.md) · [Wiki publication plan](https://github.com/cookdown/SCOM-MCP/blob/main/docs/migration-plan.md#github-wiki-staging-and-public-launch)
 
 ## How we use GitHub Spec Kit
 
@@ -12,9 +12,9 @@ Each story has a numbered folder under `specs/` and a branch and draft pull requ
 2. Before building, align the story with its current target branch. Implement the agreed behaviour, run the checks and keep their output local.
 3. Have an independent reviewer check the completed diff against current `main`. Address findings and recheck affected behaviour before merge. [Story workflow](https://github.com/squaredup/cookdown-mcp-for-scom/blob/31315252f38b081eaa630a91dfb7596e1a623946/docs/spec-planning.md) · [Project constitution](https://github.com/squaredup/cookdown-mcp-for-scom/blob/31315252f38b081eaa630a91dfb7596e1a623946/.specify/memory/constitution.md) · [GitHub Spec Kit](https://github.com/github/spec-kit)
 
-## Specification index
+## Historical source specifications
 
-The spec describes the intended behaviour. Where available, the verification guide links the checks, setup and coverage limits.
+These pinned source specifications record the donor's intended behaviour and verification. Consult the installed help and current tool catalogue for the merged contract. [Tool catalogue](Tools.md)
 
 | Story | Specification | Plan and proof |
 | --- | --- | --- |

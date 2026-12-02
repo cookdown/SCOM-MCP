@@ -2,6 +2,8 @@
 
 Change fields on one alert or add a permanent history comment. Obtain the operator’s approval for the fields and exact comment before sending the write. [Update an alert](Update-an-Alert.md)
 
+The host exposes this tool with `--enable-writes`. The connected SCOM account must also have permission to change the alert. [Host options](Getting-Started.md#choose-host-options)
+
 ## Inputs
 
 | Argument | Required or default | Meaning |

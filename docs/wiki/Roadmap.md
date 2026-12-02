@@ -1,6 +1,6 @@
 # Roadmap
 
-Today, Cookdown runs as a local Windows host. Operators can investigate alerts, health, maintenance and performance, update an alert, and preview and confirm supported SCOM actions. [Current tools](Tools.md) · [ZIP installation](Install-from-ZIP.md)
+Cookdown runs as a local Windows host. The default mode lets operators investigate alerts, health, maintenance and performance. With writes enabled, operators can update an alert or approve a preview of a supported SCOM action. [Current tools](Tools.md) · [Host options](Getting-Started.md#choose-host-options)
 
 ## Under consideration
 

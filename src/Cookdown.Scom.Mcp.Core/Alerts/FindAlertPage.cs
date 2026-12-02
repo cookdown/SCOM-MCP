@@ -3,14 +3,16 @@ using System.Collections.Generic;
 
 namespace Cookdown.Scom.Mcp.Core.Alerts;
 
-/// <summary>One bounded page of an alert collection captured under a single state predicate.</summary>
+/// <summary>One bounded page of an alert collection captured under fixed filters.</summary>
 public sealed class FindAlertPage
 {
     public FindAlertPage(string managementGroup, int? resolutionState, DateTime captureStartedAtUtc,
-        DateTime captureCompletedAtUtc, int limit, int total, string? nextCursor, IReadOnlyList<RecentAlert> alerts)
+        DateTime captureCompletedAtUtc, int limit, int total, string? nextCursor, IReadOnlyList<RecentAlert> alerts,
+        IReadOnlyList<int>? resolutionStates = null)
     {
         ManagementGroup = managementGroup;
         ResolutionState = resolutionState;
+        ResolutionStates = resolutionStates;
         CaptureStartedAtUtc = captureStartedAtUtc;
         CaptureCompletedAtUtc = captureCompletedAtUtc;
         Limit = limit;
@@ -20,12 +22,13 @@ public sealed class FindAlertPage
     }
 
     public string ManagementGroup { get; }
-    public string Predicate => ResolutionState.HasValue ? "exact" : "nonClosed";
+    public string Predicate => ResolutionState.HasValue ? "exact" : ResolutionStates is not null ? "selected" : "nonClosed";
     public int? ResolutionState { get; }
+    public IReadOnlyList<int>? ResolutionStates { get; }
     public DateTime CaptureStartedAtUtc { get; }
     public DateTime CaptureCompletedAtUtc { get; }
     public DateTime ExpiresAtUtc => CaptureStartedAtUtc + FindAlertLimits.SavedResultLifetime;
-    public bool Saved => true;
+    public bool Saved { get; } = true;
     public int Limit { get; }
     public int Returned => Alerts.Count;
     public int Total { get; }

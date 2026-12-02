@@ -27,6 +27,15 @@ internal static class ToolArguments
             var state = properties["resolutionState"]!.AsObject();
             state["minimum"] = 0;
             state["maximum"] = FindAlertLimits.MaximumResolutionState;
+            var states = properties["resolutionStates"]!["items"]!.AsObject();
+            states["minimum"] = 0;
+            states["maximum"] = FindAlertLimits.MaximumResolutionState;
+            var severities = properties["severities"]!["items"]!.AsObject();
+            severities["minimum"] = 0;
+            severities["maximum"] = 2;
+            var lookback = properties["raisedWithinHours"]!.AsObject();
+            lookback["minimum"] = 1;
+            lookback["maximum"] = AlertSearchFilters.MaximumLookbackHours;
             tool.ProtocolTool.Description = AlertTools.FindAlertsDescription;
         }
 

@@ -2,6 +2,8 @@
 
 With permission to update the alert, record an agreed owner, resolution state or permanent history comment.
 
+Enable writes when launching the host to use the alert update tool. The account still needs SCOM permission to change the alert. [Host options](Getting-Started.md#choose-host-options)
+
 **Operator action** · [`scom_get_alert`](Get-Alert.md), [`scom_list_resolution_states`](List-Resolution-States.md), [`scom_update_alert`](Update-Alert.md)
 
 [Read the full chats](Update-an-Alert.md#full-conversations)

@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Text.Json.Serialization;
+using System.Threading;
 using Cookdown.Scom.Mcp.Adapter.Connection;
+using Cookdown.Scom.Mcp.Core.Alerts;
 using Cookdown.Scom.Mcp.Core.Maintenance;
 using Cookdown.Scom.Mcp.Host.Sdk;
 using ModelContextProtocol.Server;
@@ -55,9 +57,12 @@ public sealed class MaintenanceTools
         Idempotent = true,
         OpenWorld = false,
         UseStructuredContent = true)]
-    [Description("List objects currently in maintenance and their windows, including recursive coverage." + HelpTools.DetailHint)]
+    [Description("List objects currently in maintenance and their windows, including recursive coverage, scheduled end, reason and last setter. Filter by object name or path and see windows ending soon." + HelpTools.DetailHint)]
     public MaintenanceListResult ListMaintenance(
-        [Description("Optional. Most objects to return, 1 to 200. Default: 25.")] int? limit = null)
+        CancellationToken cancellationToken,
+        [Description("Optional. Most objects to return, 1 to 200. Default: 25.")] int? limit = null,
+        [Description("Literal substring of the object's display name, internal name or path.")] string? nameContains = null,
+        [Description("Only active windows scheduled to end in the next 1 to 87600 hours, earliest end first.")] int? endingWithinHours = null)
     {
         var limitValue = limit ?? MaintenanceObjectList.DefaultLimit;
         if (limitValue < 1 || limitValue > MaintenanceObjectList.MaximumLimit)
@@ -65,9 +70,15 @@ public sealed class MaintenanceTools
             return new MaintenanceListResult { Error = "limit must be from 1 to " + MaintenanceObjectList.MaximumLimit + "." };
         }
 
+        if (endingWithinHours is < 1 or > AlertSearchFilters.MaximumLookbackHours)
+        {
+            return new MaintenanceListResult { Error = "endingWithinHours must be from 1 to 87600." };
+        }
+
         try
         {
-            var list = _connection.UseManagementGroup(c => c.Maintenance.GetObjectsInMaintenance(limitValue));
+            var list = _connection.UseManagementGroup(c => c.Maintenance.GetObjectsInMaintenance(limitValue, nameContains,
+                endingWithinHours, cancellationToken));
 
             return new MaintenanceListResult
             {
@@ -80,6 +91,10 @@ public sealed class MaintenanceTools
         catch (Exception ex) when (ScomSdkResolver.IsMissingSdk(ex))
         {
             return new MaintenanceListResult { Error = ScomSdkResolver.NotFoundMessage };
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
         }
         catch (Exception ex)
         {

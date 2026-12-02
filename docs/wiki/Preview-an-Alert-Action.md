@@ -2,6 +2,8 @@
 
 Find a task, diagnostic or recovery for an alert’s source. Discovery and preview are read-only. A confirmed run can affect the monitored system.
 
+`scom_get_alert_actions` is installed in all modes. To use the preview and run tool, enable writes when launching the host and use an account with the appropriate role. [Host options](Getting-Started.md#choose-host-options)
+
 **Operator action** · [`scom_get_alert_actions`](Get-Alert-Actions.md), [`scom_execute_action`](Execute-Action.md)
 
 [Read the full chats](Preview-an-Alert-Action.md#full-conversations)

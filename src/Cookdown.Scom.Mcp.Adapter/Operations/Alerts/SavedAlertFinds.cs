@@ -25,10 +25,10 @@ internal sealed class SavedAlertFinds
         }
     }
 
-    public FindAlertPage Publish(long generation, string managementGroup, int? resolutionState,
+    public FindAlertPage Publish(long generation, string managementGroup, AlertSearchFilters filters,
         DateTime startedAtUtc, DateTime completedAtUtc, long startedTimestamp, List<RecentAlert> rows, int limit)
     {
-        var capture = new Capture(managementGroup, resolutionState, startedAtUtc, completedAtUtc,
+        var capture = new Capture(managementGroup, filters, startedAtUtc, completedAtUtc,
             startedTimestamp, rows.ToArray());
 
         lock (_gate)
@@ -56,7 +56,7 @@ internal sealed class SavedAlertFinds
         }
     }
 
-    public FindAlertPage Resume(Guid cursor, int? resolutionState, int limit)
+    public FindAlertPage Resume(Guid cursor, AlertSearchFilters filters, int limit)
     {
         lock (_gate)
         {
@@ -72,9 +72,9 @@ internal sealed class SavedAlertFinds
                 throw Unavailable();
             }
 
-            if (capture.ResolutionState != resolutionState)
+            if (!capture.Filters.MatchesScope(filters))
             {
-                throw new FindAlertsException("cursor_scope_mismatch", "The cursor belongs to a different resolution-state filter.");
+                throw new FindAlertsException("cursor_scope_mismatch", "The cursor belongs to different alert filters. Repeat the original filters to continue.");
             }
 
             return Page(capture, position.Offset, limit);
@@ -139,8 +139,9 @@ internal sealed class SavedAlertFinds
 
         var rows = new RecentAlert[count];
         Array.Copy(capture.Rows, offset, rows, 0, count);
-        return new FindAlertPage(capture.ManagementGroup, capture.ResolutionState, capture.StartedAtUtc,
-            capture.CompletedAtUtc, limit, capture.Rows.Length, nextCursor, Array.AsReadOnly(rows));
+        return new FindAlertPage(capture.ManagementGroup, capture.Filters.ResolutionState, capture.StartedAtUtc,
+            capture.CompletedAtUtc, limit, capture.Rows.Length, nextCursor, Array.AsReadOnly(rows),
+            capture.Filters.ResolutionStates.Count == 0 ? null : capture.Filters.ResolutionStates);
     }
 
     private void Expire(Capture capture)
@@ -176,11 +177,11 @@ internal sealed class SavedAlertFinds
 
     private sealed class Capture
     {
-        public Capture(string managementGroup, int? resolutionState, DateTime startedAtUtc,
+        public Capture(string managementGroup, AlertSearchFilters filters, DateTime startedAtUtc,
             DateTime completedAtUtc, long startedTimestamp, RecentAlert[] rows)
         {
             ManagementGroup = managementGroup;
-            ResolutionState = resolutionState;
+            Filters = filters;
             StartedAtUtc = startedAtUtc;
             CompletedAtUtc = completedAtUtc;
             StartedTimestamp = startedTimestamp;
@@ -188,7 +189,7 @@ internal sealed class SavedAlertFinds
         }
 
         public string ManagementGroup { get; }
-        public int? ResolutionState { get; }
+        public AlertSearchFilters Filters { get; }
         public DateTime StartedAtUtc { get; }
         public DateTime CompletedAtUtc { get; }
         public long StartedTimestamp { get; }

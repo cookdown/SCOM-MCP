@@ -33,7 +33,7 @@ $target = 'cookdown-scom-codex'
 
 Check that setup reports the expected group and account. `-Client None` lets setup check the connection while you register Codex in the next step. Credentials stay in the Windows user's vault.
 
-For **integrated Windows sign-in**, run setup with `-UseWindowsIdentity` in place of `-Credential (Get-Credential) -CredentialTarget $target`. This uses the default credential target and removes any saved entry there. Check whether another client uses it before choosing integrated sign-in. When registering Codex below, omit the whole `--env "SCOM_CREDENTIAL_TARGET=$target"` argument so Cookdown can use the Windows identity. [Credential selection](https://github.com/squaredup/cookdown-mcp-for-scom/blob/f60e901ea2527e186280296404f008771804de09/docs/025-credential-manager-connection.md)
+For **integrated Windows sign-in**, run setup with `-UseWindowsIdentity` in place of `-Credential (Get-Credential) -CredentialTarget $target`. This uses the default credential target and removes any saved entry there. Check whether another client uses it before choosing integrated sign-in. When registering Codex below, omit the whole `--env "SCOM_CREDENTIAL_TARGET=$target"` argument so Cookdown can use the Windows identity. [Credential selection](https://github.com/cookdown/SCOM-MCP/blob/main/docs/configuration.md#management-server-and-scom-credentials)
 
 ## Register Cookdown
 
@@ -47,6 +47,8 @@ codex mcp add cookdown-scom-mcp `
     -- $exePath
 codex mcp get cookdown-scom-mcp
 ```
+
+For a different mode, append `--disable-data-warehouse` or `--enable-writes` after `$exePath` when registering the server. [Host options](Getting-Started.md#choose-host-options)
 
 Open a fresh Codex session. Type `/mcp` to inspect the connected server and its tools. If your organization manages Codex configuration, your administrator may need to allow the local server. [Codex MCP configuration](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)
 

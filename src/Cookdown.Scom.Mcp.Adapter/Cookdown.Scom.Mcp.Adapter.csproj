@@ -8,10 +8,12 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.12" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Cookdown.Scom.Mcp.Core\Cookdown.Scom.Mcp.Core.csproj" />
+    <ProjectReference Include="..\CookdownCommunity.Scom.Mcp.Core\CookdownCommunity.Scom.Mcp.Core.csproj" />
   </ItemGroup>
 
   <!--
@@ -23,6 +25,7 @@
   -->
   <ItemGroup>
     <Reference Include="System.Runtime.Caching" />
+    <Reference Include="System.Data" />
     <Reference Include="Microsoft.EnterpriseManagement.Core">
       <HintPath>$(ScomSdkPath)\Microsoft.EnterpriseManagement.Core.dll</HintPath>
       <Private>false</Private>
@@ -42,6 +45,8 @@
            Text="SCOM_SDK_PATH is not set. Set it (or pass -p:ScomSdkPath=...) to a folder containing Microsoft.EnterpriseManagement.Core.dll." />
     <Error Condition="!Exists('$(ScomSdkPath)\Microsoft.EnterpriseManagement.Core.dll')"
            Text="ScomSdkPath '$(ScomSdkPath)' does not contain Microsoft.EnterpriseManagement.Core.dll." />
+    <Error Condition="!Exists('$(ScomSdkPath)\Microsoft.EnterpriseManagement.OperationsManager.dll') Or !Exists('$(ScomSdkPath)\Microsoft.EnterpriseManagement.Runtime.dll')"
+           Text="The SCOM SDK directory must also contain Microsoft.EnterpriseManagement.OperationsManager.dll and Microsoft.EnterpriseManagement.Runtime.dll." />
   </Target>
 
 </Project>

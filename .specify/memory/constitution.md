@@ -1,5 +1,10 @@
 # SCOM MCP Constitution
 
+For the first-release migration, the integration target for every story is
+`feat/implement-additional-functionality`. The combined candidate is tested and
+reviewed there before the promotion PR to `main`. This migration-specific branch
+policy applies to the sequencing and proof procedures below.
+
 ## Core Principles
 
 ### I. Lean proof first

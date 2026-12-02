@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using Cookdown.Scom.Mcp.Core.Objects;
 
 namespace Cookdown.Scom.Mcp.Core.Alerts;
 
@@ -30,8 +32,19 @@ public sealed class AlertDetail
         int repeatCount,
         AlertSource source,
         AlertWorkflow raisedBy,
-        AlertContext context,
-        string? owner = null)
+        AlertContext? context = null,
+        string? owner = null,
+        string? category = null,
+        DateTime? timeAdded = null,
+        DateTime? timeResolved = null,
+        string? resolvedBy = null,
+        string? lastModifiedBy = null,
+        string? ticketId = null,
+        IReadOnlyDictionary<string, string>? customFields = null,
+        AlertKnowledge? knowledge = null,
+        IReadOnlyList<AlertHistoryEntry>? history = null,
+        bool? historyTruncated = null,
+        IReadOnlyList<UnavailablePart>? unavailable = null)
     {
         Id = id;
         Name = name;
@@ -46,6 +59,17 @@ public sealed class AlertDetail
         Source = source;
         RaisedBy = raisedBy;
         Context = context;
+        Category = category;
+        TimeAdded = timeAdded;
+        TimeResolved = timeResolved;
+        ResolvedBy = resolvedBy;
+        LastModifiedBy = lastModifiedBy;
+        TicketId = ticketId;
+        CustomFields = customFields;
+        Knowledge = knowledge;
+        History = history;
+        HistoryTruncated = historyTruncated;
+        Unavailable = unavailable;
     }
 
     /// <summary>The alert's ID.</summary>
@@ -85,5 +109,23 @@ public sealed class AlertDetail
     public AlertWorkflow RaisedBy { get; }
 
     /// <summary>The data that triggered the alert, capped at <see cref="AlertContext.MaximumLength"/>.</summary>
-    public AlertContext Context { get; }
+    public AlertContext? Context { get; }
+
+    public string? Category { get; }
+    public DateTime? TimeAdded { get; }
+    public DateTime? TimeResolved { get; }
+    public string? ResolvedBy { get; }
+    public string? LastModifiedBy { get; }
+    public string? TicketId { get; }
+
+    /// <summary>Only populated custom fields, when requested.</summary>
+    public IReadOnlyDictionary<string, string>? CustomFields { get; }
+
+    /// <summary>The rendered article, when requested and available.</summary>
+    public AlertKnowledge? Knowledge { get; }
+
+    /// <summary>At most 200 audit rows, newest first, when requested.</summary>
+    public IReadOnlyList<AlertHistoryEntry>? History { get; }
+    public bool? HistoryTruncated { get; }
+    public IReadOnlyList<UnavailablePart>? Unavailable { get; }
 }

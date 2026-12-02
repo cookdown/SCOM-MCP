@@ -2,6 +2,8 @@
 
 [Implementation plan](plan.md) · [Rerun instructions](proof.md)
 
+The [first-release operator read contracts](../../docs/operator-read-contracts.md#alert-discovery-and-detail) extend this donor baseline.
+
 ## Goal
 
 An operator can find visible alerts through bounded pages without a raised-time cutoff, getting all active alerts by default or one explicitly selected resolution state, including Closed.

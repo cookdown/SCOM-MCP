@@ -36,6 +36,9 @@ The folder for the zip. Defaults to artifacts\ at the repository root.
 .PARAMETER Force
 Replace an existing zip of the same name.
 
+.PARAMETER PayloadDirectory
+Stage the verified flat package contents in a new directory for the release bundle builder.
+
 .EXAMPLE
 .\New-CookdownScomMcpPackage.ps1 -SdkPath 'C:\SCOM\SDK Binaries'
 #>
@@ -45,6 +48,7 @@ param(
     [switch] $NoBuild,
     [string] $BuildOutput,
     [string] $OutputPath,
+    [string] $PayloadDirectory,
     [switch] $Force
 )
 
@@ -236,10 +240,10 @@ try {
 
     # Version, from the exe (the SDK appends +<commit> to the product version).
     $version = ((Get-Item -LiteralPath $exe).VersionInfo.ProductVersion -split '\+', 2)[0].Trim()
-    if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "The exe's product version '$version' is not in major.minor.patch form." }
+    if ($version -notmatch '^\d+\.\d+\.\d+(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?$') { throw "The exe's product version '$version' is invalid." }
     $root = "$product-$version"
     $zipPath = Join-Path $OutputPath "$root.zip"
-    if ((Test-Path -LiteralPath $zipPath) -and -not $Force) { throw "$zipPath already exists. Give -Force to replace it." }
+    if (-not $PayloadDirectory -and (Test-Path -LiteralPath $zipPath) -and -not $Force) { throw "$zipPath already exists. Give -Force to replace it." }
 
     # Every DLL must be Cookdown's own or come from a NuGet package with a known license.
     $owners = Read-Assets
@@ -269,6 +273,15 @@ try {
     Copy-Item -LiteralPath (Join-Path $setupFolder 'Install-CookdownScomMcp.ps1'), (Join-Path $setupFolder 'README.md') -Destination $stage -WhatIf:$false
     [IO.File]::WriteAllText((Join-Path $stage 'THIRD-PARTY-NOTICES.txt'), (New-NoticesText $version $notices), (New-Object Text.UTF8Encoding $true))
     $staged = @(Get-ChildItem -LiteralPath $stage -File | Sort-Object Name)
+
+    if ($PayloadDirectory) {
+        if (Test-Path -LiteralPath $PayloadDirectory) { throw "The payload directory already exists: $PayloadDirectory" }
+        if ($PSCmdlet.ShouldProcess($PayloadDirectory, "Stage verified package files")) {
+            [void][IO.Directory]::CreateDirectory($PayloadDirectory)
+            foreach ($file in $staged) { Copy-Item -LiteralPath $file.FullName -Destination $PayloadDirectory }
+        }
+        return
+    }
 
     if (-not $PSCmdlet.ShouldProcess($zipPath, "Write $($staged.Count) files under $root\")) {
         Write-Step "Checked $($staged.Count) files for $root ($($notices.Count) NuGet packages). No zip was written."

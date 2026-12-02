@@ -5,9 +5,9 @@ a right to redistribute them, so this project **ships none of them** — not in 
 and not in any release artifact. Compiling against them is a separate matter, and needs only a
 licensed copy on the build machine.
 
-That is enforced in three places: `<Private>false</Private>` on the `Reference` items, a check
-in `packaging/build-bundle.ps1` that **fails the build** if one reaches the output, and `*.dll`
-in `.gitignore` as a backstop.
+The Adapter's SDK references use `<Private>false</Private>`. The Host build and release bundler
+both fail if `Microsoft.EnterpriseManagement.*.dll` appears in their output. The repository also
+ignores `*.dll` files.
 
 Every third-party SCOM integration works this way, which is why the machine running the server
 needs its own copy.
@@ -29,9 +29,12 @@ the executable. The server logs which copy it loaded, and warns at startup if it
 2. `$SCOM_SDK_PATH`
 3. `%ProgramFiles%\Microsoft System Center\Operations Manager\Server\SDK Binaries`
 4. `%ProgramFiles%\Microsoft System Center\Operations Manager\Console\SDK Binaries`
+5. The matching `Server` and `Console` folders under `%ProgramFiles%\Microsoft System Center 2016`
 
-CI builds only `Core` on public runners, since the server project has nothing to compile
-against there.
+The build validates `Microsoft.EnterpriseManagement.Core.dll`,
+`Microsoft.EnterpriseManagement.OperationsManager.dll` and `Microsoft.EnterpriseManagement.Runtime.dll`.
+Core tests run without the SDK. Windows server builds and packaging use a licensed SDK provided
+to the runner. [Building the host](../CONTRIBUTING.md#build-against-the-scom-2016-sdk)
 
 ## SCOM versions
 

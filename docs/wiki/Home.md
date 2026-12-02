@@ -1,6 +1,6 @@
 # Cookdown MCP for SCOM
 
-Use an AI assistant to work with Microsoft System Center Operations Manager (SCOM). Cookdown connects the assistant to your management group through the Model Context Protocol (MCP). Your SCOM account's role and scope determine what you can read or change.
+Use an AI assistant to work with Microsoft System Center Operations Manager (SCOM). Cookdown connects the assistant to your management group through the Model Context Protocol (MCP). The default host provides read access. Your SCOM account's role and scope govern SDK operations. SQL warehouse history uses the effective SQL login. Both warehouse access and write tools have independent launch settings. [Host options](Getting-Started.md#choose-host-options)
 
 | I want to… | Start here |
 | --- | --- |

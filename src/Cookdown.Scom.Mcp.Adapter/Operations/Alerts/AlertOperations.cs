@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Linq;
+using System.Threading;
 using Cookdown.Scom.Mcp.Adapter.Connection;
 using Cookdown.Scom.Mcp.Adapter.Operations.Objects;
 using Cookdown.Scom.Mcp.Core.Alerts;
@@ -79,7 +80,7 @@ internal sealed partial class AlertOperations : BaseManagementGroupOperation, IA
         // Rounding a later value up would pass DateTime.MaxValue and throw.
         if (sinceUtc > SqlDateTimeMaxUtc)
         {
-            return new RecentAlertList(sinceUtc, limit, false, new ReadOnlyCollection<RecentAlert>(new RecentAlert[0]));
+            return new RecentAlertList(sinceUtc, limit, false, new ReadOnlyCollection<RecentAlert>(Array.Empty<RecentAlert>()));
         }
 
         var since = CeilingToSqlDateTime(sinceUtc);
@@ -87,7 +88,7 @@ internal sealed partial class AlertOperations : BaseManagementGroupOperation, IA
 
         if (total == 0)
         {
-            return new RecentAlertList(since, limit, false, new ReadOnlyCollection<RecentAlert>(new RecentAlert[0]));
+            return new RecentAlertList(since, limit, false, new ReadOnlyCollection<RecentAlert>(Array.Empty<RecentAlert>()));
         }
 
         var cutoff = total > limit ? FindCutoff(since, limit) : since;
@@ -149,18 +150,18 @@ internal sealed partial class AlertOperations : BaseManagementGroupOperation, IA
         return null;
     }
 
-    public AlertDetail? GetAlert(Guid id)
+    public AlertDetail? GetAlert(Guid id, bool includeContext = true, bool includeHistory = false,
+        bool includeKnowledge = false, bool includeCustomFields = false, CancellationToken cancellationToken = default)
     {
         // Research R1: the partial reader filtered on Id. LastModified is required or the server
         // refuses the query; Parameters makes Name and Description the formatted text and is not
         // read; the lastModified argument is a changed-since filter and stays null.
-        var properties = new[]
+        var properties = new List<MonitoringAlertProperty>
         {
             MonitoringAlertProperty.Id,
             MonitoringAlertProperty.Name,
             MonitoringAlertProperty.Parameters,
             MonitoringAlertProperty.Description,
-            MonitoringAlertProperty.Context,
             MonitoringAlertProperty.Severity,
             MonitoringAlertProperty.Priority,
             MonitoringAlertProperty.ResolutionState,
@@ -176,12 +177,28 @@ internal sealed partial class AlertOperations : BaseManagementGroupOperation, IA
             MonitoringAlertProperty.MonitoringObjectDisplayName,
             MonitoringAlertProperty.MonitoringObjectPath,
             MonitoringAlertProperty.PrincipalName,
+            MonitoringAlertProperty.Category,
+            MonitoringAlertProperty.TimeAdded,
+            MonitoringAlertProperty.TimeResolved,
+            MonitoringAlertProperty.ResolvedBy,
+            MonitoringAlertProperty.LastModifiedBy,
+            MonitoringAlertProperty.TicketId,
         };
+        if (includeContext)
+        {
+            properties.Add(MonitoringAlertProperty.Context);
+        }
+
+        if (includeCustomFields)
+        {
+            properties.AddRange(DetailCustomFields);
+        }
 
         IDictionary<MonitoringAlertProperty, object>? row = null;
 
+        cancellationToken.ThrowIfCancellationRequested();
         using (var reader = Connection.Group.OperationalData.GetPartialMonitoringAlertReader(
-            new MonitoringAlertCriteria(IdEquals(id)), null, properties))
+            new MonitoringAlertCriteria(IdEquals(id)), null, properties.ToArray()))
         {
             if (reader.Read())
             {
@@ -203,21 +220,23 @@ internal sealed partial class AlertOperations : BaseManagementGroupOperation, IA
         var classId = (Guid)Required(row, MonitoringAlertProperty.ClassId, nameof(MonitoringAlertProperty.ClassId));
         var code = Convert.ToInt32(Required(row, MonitoringAlertProperty.ResolutionState, nameof(MonitoringAlertProperty.ResolutionState)), CultureInfo.InvariantCulture);
 
-        string? stateName = null;
-        foreach (var state in GetResolutionStates())
-        {
-            if (state.Code == code)
-            {
-                stateName = state.Name;
-                break;
-            }
-        }
+        var names = GetResolutionStates().ToDictionary(state => state.Code, state => state.Name);
+        var stateName = NameFromCatalogue(names, code);
 
-        if (stateName is null)
-        {
-            // Story 010 research R3: the cached catalogue may be out of date; nothing refreshes it.
-            MarkCacheDirty();
-        }
+        string? Text(MonitoringAlertProperty property) => NullIfEmpty(Required(row, property, property.ToString())?.ToString());
+        DateTime? Time(MonitoringAlertProperty property) =>
+            Required(row, property, property.ToString()) is DateTime time ? AsScomUtc(time) : null;
+
+        var source = new AlertSource(
+            (Guid)Required(row, MonitoringAlertProperty.MonitoringObjectId, nameof(MonitoringAlertProperty.MonitoringObjectId)),
+            Text(MonitoringAlertProperty.MonitoringObjectDisplayName) ?? string.Empty,
+            ReadClass(classId),
+            path: Text(MonitoringAlertProperty.MonitoringObjectPath),
+            computer: Text(MonitoringAlertProperty.PrincipalName));
+        var workflow = isMonitorAlert ? ReadMonitor(workflowId) : ReadRule(workflowId);
+        var unavailable = new List<UnavailablePart>();
+        var audit = includeHistory ? ReadAlertAudit(id, names, unavailable, cancellationToken) : null;
+        var knowledge = includeKnowledge ? ReadAlertKnowledge(workflow, unavailable, cancellationToken) : null;
 
         return new AlertDetail(
             (Guid)Required(row, MonitoringAlertProperty.Id, nameof(MonitoringAlertProperty.Id)),
@@ -229,21 +248,27 @@ internal sealed partial class AlertOperations : BaseManagementGroupOperation, IA
             AsScomUtc((DateTime)Required(row, MonitoringAlertProperty.TimeRaised, nameof(MonitoringAlertProperty.TimeRaised))),
             AsScomUtc((DateTime)Required(row, MonitoringAlertProperty.LastModified, nameof(MonitoringAlertProperty.LastModified))),
             Convert.ToInt32(Required(row, MonitoringAlertProperty.RepeatCount, nameof(MonitoringAlertProperty.RepeatCount)), CultureInfo.InvariantCulture),
-            new AlertSource(
-                (Guid)Required(row, MonitoringAlertProperty.MonitoringObjectId, nameof(MonitoringAlertProperty.MonitoringObjectId)),
-                (string?)Required(row, MonitoringAlertProperty.MonitoringObjectDisplayName, nameof(MonitoringAlertProperty.MonitoringObjectDisplayName)) ?? string.Empty,
-                ReadClass(classId),
-                path: NullIfEmpty((string?)Required(row, MonitoringAlertProperty.MonitoringObjectPath, nameof(MonitoringAlertProperty.MonitoringObjectPath))),
-                computer: NullIfEmpty((string?)Required(row, MonitoringAlertProperty.PrincipalName, nameof(MonitoringAlertProperty.PrincipalName)))),
-            isMonitorAlert ? ReadMonitor(workflowId) : ReadRule(workflowId),
-            CapContext((string?)Required(row, MonitoringAlertProperty.Context, nameof(MonitoringAlertProperty.Context))),
-            owner: NullIfEmpty((string?)Required(row, MonitoringAlertProperty.Owner, nameof(MonitoringAlertProperty.Owner))));
+            source,
+            workflow,
+            context: includeContext ? CapContext(Text(MonitoringAlertProperty.Context)) : null,
+            owner: Text(MonitoringAlertProperty.Owner),
+            category: Text(MonitoringAlertProperty.Category),
+            timeAdded: Time(MonitoringAlertProperty.TimeAdded),
+            timeResolved: Time(MonitoringAlertProperty.TimeResolved),
+            resolvedBy: Text(MonitoringAlertProperty.ResolvedBy),
+            lastModifiedBy: Text(MonitoringAlertProperty.LastModifiedBy),
+            ticketId: Text(MonitoringAlertProperty.TicketId),
+            customFields: includeCustomFields ? ReadAlertCustomFields(Text) : null,
+            knowledge: knowledge,
+            history: audit?.Entries,
+            historyTruncated: audit?.Truncated,
+            unavailable: NoneIfEmpty(unavailable));
     }
 
-    public AlertActions? GetAlertActions(Guid alertId, int limit)
+    public AlertActions? GetAlertActions(Guid alertId, int limit, bool writes)
     {
         // 1. Story 005's read. Null gives the not-found error.
-        var detail = GetAlert(alertId);
+        var detail = GetAlert(alertId, includeContext: false);
         if (detail is null)
         {
             return null;
@@ -251,7 +276,10 @@ internal sealed partial class AlertOperations : BaseManagementGroupOperation, IA
 
         // alert and update are always returned once the alert is read (research R8).
         var alert = new AlertActionsAlert(detail.Id, detail.Name, detail.ResolutionState, detail.RaisedBy, detail.Source);
-        var update = new AlertUpdateOption(AlertActions.UpdateToolName, AlertUpdateRequest.ChangeInputs);
+        var update = writes
+            ? new AlertUpdateOption(AlertActions.UpdateToolName, AlertUpdateRequest.ChangeInputs)
+            : new AlertUpdateOption(AlertActions.ConsoleRunWith, AlertUpdateRequest.ChangeInputs,
+                "In the Operations console, open the alert to review or change its properties and add a history comment.");
         var unavailable = new List<UnavailablePart>();
 
         // 2. The object, as story 007 reads it.
@@ -278,7 +306,7 @@ internal sealed partial class AlertOperations : BaseManagementGroupOperation, IA
         AlertTaskList? tasks = null;
         try
         {
-            tasks = AlertActionReads.Tasks(Connection.Group, @object, limit);
+            tasks = AlertActionReads.Tasks(Connection.Group, @object, limit, writes);
         }
         catch (Exception ex)
         {
@@ -361,7 +389,7 @@ internal sealed partial class AlertOperations : BaseManagementGroupOperation, IA
         AlertDiagnosticList? diagnostics = null;
         try
         {
-            diagnostics = AlertActionReads.Diagnostics(Connection.Group, @object, monitorId, limit);
+            diagnostics = AlertActionReads.Diagnostics(Connection.Group, @object, monitorId, limit, writes);
         }
         catch (Exception ex)
         {
@@ -371,7 +399,7 @@ internal sealed partial class AlertOperations : BaseManagementGroupOperation, IA
         AlertRecoveryList? recoveries = null;
         try
         {
-            recoveries = AlertActionReads.Recoveries(Connection.Group, @object, monitorId, limit);
+            recoveries = AlertActionReads.Recoveries(Connection.Group, @object, monitorId, limit, writes);
         }
         catch (Exception ex)
         {
@@ -1028,7 +1056,7 @@ internal sealed partial class AlertOperations : BaseManagementGroupOperation, IA
 
         if (states is null)
         {
-            return new ReadOnlyCollection<ResolutionState>(new ResolutionState[0]);
+            return new ReadOnlyCollection<ResolutionState>(Array.Empty<ResolutionState>());
         }
 
         var array = states
@@ -1092,7 +1120,9 @@ internal sealed partial class AlertOperations : BaseManagementGroupOperation, IA
             AsScomUtc((DateTime)Required(row, MonitoringAlertProperty.TimeRaised, nameof(MonitoringAlertProperty.TimeRaised))),
             AsScomUtc((DateTime)Required(row, MonitoringAlertProperty.LastModified, nameof(MonitoringAlertProperty.LastModified))),
             (string?)Required(row, MonitoringAlertProperty.MonitoringObjectDisplayName, nameof(MonitoringAlertProperty.MonitoringObjectDisplayName)) ?? string.Empty,
-            (bool)Required(row, MonitoringAlertProperty.IsMonitorAlert, nameof(MonitoringAlertProperty.IsMonitorAlert)));
+            (bool)Required(row, MonitoringAlertProperty.IsMonitorAlert, nameof(MonitoringAlertProperty.IsMonitorAlert)),
+            sourcePath: row.TryGetValue(MonitoringAlertProperty.MonitoringObjectPath, out var path) ? NullIfEmpty(path as string) : null,
+            owner: row.TryGetValue(MonitoringAlertProperty.Owner, out var owner) ? NullIfEmpty(owner as string) : null);
     }
 
     /// <summary>
@@ -1180,7 +1210,9 @@ internal sealed partial class AlertOperations : BaseManagementGroupOperation, IA
             DateTime timeRaised,
             DateTime lastModified,
             string source,
-            bool isMonitorAlert)
+            bool isMonitorAlert,
+            string? sourcePath,
+            string? owner)
         {
             Id = id;
             Name = name;
@@ -1191,6 +1223,8 @@ internal sealed partial class AlertOperations : BaseManagementGroupOperation, IA
             LastModified = lastModified;
             Source = source;
             IsMonitorAlert = isMonitorAlert;
+            SourcePath = sourcePath;
+            Owner = owner;
         }
 
         public Guid Id { get; }
@@ -1210,5 +1244,7 @@ internal sealed partial class AlertOperations : BaseManagementGroupOperation, IA
         public string Source { get; }
 
         public bool IsMonitorAlert { get; }
+        public string? SourcePath { get; }
+        public string? Owner { get; }
     }
 }

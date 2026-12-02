@@ -81,6 +81,7 @@ internal static class ScomValues
             AsScomUtc(window.LastModified),
             window.Reason.ToString(),
             window.User ?? string.Empty,
-            comments: NullIfEmpty(window.Comments));
+            comments: NullIfEmpty(window.Comments),
+            monitoringObjectId: window.MonitoringObjectId);
     }
 }

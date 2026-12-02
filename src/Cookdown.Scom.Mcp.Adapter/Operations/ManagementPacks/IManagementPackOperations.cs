@@ -8,5 +8,5 @@ namespace Cookdown.Scom.Mcp.Adapter.Operations.ManagementPacks;
 public interface IManagementPackOperations : IOperations
 {
     ManagementPackPage Find(string query, int limit, long startedTimestamp, CancellationToken cancellationToken);
-    ManagementPackPage Resume(Guid cursor, string query, int limit, CancellationToken cancellationToken);
+    ManagementPackPage ContinuePage(Guid cursor, string query, int limit, CancellationToken cancellationToken);
 }

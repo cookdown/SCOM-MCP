@@ -1,6 +1,6 @@
 # `scom_get_help`
 
-List the tools in the installed build or read one tool’s argument schema and guide. Help works without a SCOM connection.
+List the tools in the running host or read one tool’s argument schema and guide. Help works without a SCOM or SQL connection. Write and warehouse entries follow the host's launch settings. [Host options](Getting-Started.md#choose-host-options)
 
 ## Inputs
 

@@ -5,6 +5,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
+using System.Threading;
 using Cookdown.Scom.Mcp.Adapter.Connection;
 using Cookdown.Scom.Mcp.Adapter.Operations.Alerts;
 using Cookdown.Scom.Mcp.Core.Alerts;
@@ -228,21 +229,27 @@ public sealed partial class AlertTools
         Idempotent = true,
         OpenWorld = false,
         UseStructuredContent = true)]
-    [Description("Read one alert by alert GUID for its source object, raising monitor or rule, and captured trigger context. " +
+    [Description("Read one alert by alert GUID for its source object, raising monitor or rule, and captured trigger context. Request audit history, rendered management-pack knowledge or populated custom fields as needed. " +
         "When explaining a hosted alert, read alert.source.id with scom_get_object, then read object.host.id when present. " +
         "Report the host's observed health and qualify any link to the trigger. lastModified dates an alert edit. " +
-        "Flapping requires repeated changes in the raising monitor's state. Object history covers top-level health." + HelpTools.DetailHint)]
+        "Use scom_get_state_changes with the source object and raising monitor IDs to investigate flapping." + HelpTools.DetailHint)]
     public AlertDetailResult GetAlert(
-        [Description("Required. The alert's GUID, for example 9d1c7b0e-1f5a-4c39-9b0d-2a6e3f4c5d6e.")] string id)
+        [Description("Required. The alert's GUID, for example 9d1c7b0e-1f5a-4c39-9b0d-2a6e3f4c5d6e.")] string id,
+        CancellationToken cancellationToken,
+        [Description("Include captured trigger context. Defaults to true.")] bool includeContext = true,
+        [Description("Include the latest 200 audit entries. Defaults to false. Requires separate SCOM reads.")] bool includeHistory = false,
+        [Description("Include the raising workflow's knowledge as Markdown, when available. Defaults to false. Requires separate SCOM reads.")] bool includeKnowledge = false,
+        [Description("Include populated custom alert fields. Defaults to false.")] bool includeCustomFields = false)
     {
-        if (!Guid.TryParse(id, out var guid))
+        if (!Guid.TryParse(id, out var guid) || guid == Guid.Empty)
         {
             return new AlertDetailResult { Error = "id must be an alert GUID, for example 9d1c7b0e-1f5a-4c39-9b0d-2a6e3f4c5d6e." };
         }
 
         try
         {
-            var alert = _connection.UseManagementGroup(c => c.Alerts.GetAlert(guid));
+            var alert = _connection.UseManagementGroup(c => c.Alerts.GetAlert(guid, includeContext,
+                includeHistory, includeKnowledge, includeCustomFields, cancellationToken));
 
             return alert is null
                 ? new AlertDetailResult { Error = "No alert has ID " + guid.ToString("D") + "." }
@@ -251,6 +258,10 @@ public sealed partial class AlertTools
         catch (Exception ex) when (ScomSdkResolver.IsMissingSdk(ex))
         {
             return new AlertDetailResult { Error = ScomSdkResolver.NotFoundMessage };
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
         }
         catch (Exception ex)
         {
@@ -270,6 +281,7 @@ public sealed partial class AlertTools
         UseStructuredContent = true)]
     [Description("Discover possible actions for an alert GUID. Returns server or console routes and pack settings. Runs nothing." + HelpTools.DetailHint)]
     public AlertActionsResult GetAlertActions(
+        McpServer server,
         [Description("Required. The alert's GUID, for example 9d1c7b0e-1f5a-4c39-9b0d-2a6e3f4c5d6e. An object's ID is not an alert ID.")] string alertId,
         [Description("Optional. Most rows in each of the task, diagnostic and recovery lists, 1 to 200. Default: 50.")] int? limit = null)
     {
@@ -287,7 +299,8 @@ public sealed partial class AlertTools
 
         try
         {
-            var actions = _connection.UseManagementGroup(c => c.Alerts.GetAlertActions(guid, limitValue));
+            var writes = HelpTools.HasTool(server, AlertActions.UpdateToolName) && HelpTools.HasTool(server, ExecuteActionTools.ToolName);
+            var actions = _connection.UseManagementGroup(c => c.Alerts.GetAlertActions(guid, limitValue, writes));
 
             return actions is null
                 ? new AlertActionsResult { Error = "No alert has ID " + guid.ToString("D") + "." }
@@ -394,7 +407,7 @@ public sealed partial class AlertTools
 
         // 5. Every clear entry names a field that can be cleared, and no field is both set and cleared.
         var cleared = new List<string>();
-        foreach (var entry in clear ?? new string[0])
+        foreach (var entry in clear ?? Array.Empty<string>())
         {
             var match = values.Select(v => v.Field).FirstOrDefault(f => string.Equals(f, entry, StringComparison.OrdinalIgnoreCase));
             if (match is null)

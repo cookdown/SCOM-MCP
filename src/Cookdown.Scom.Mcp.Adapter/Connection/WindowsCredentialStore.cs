@@ -23,6 +23,7 @@ internal static class WindowsCredentialStore
     /// Returns the stored username and password, or null when no entry has this target name.
     /// Any other failure throws, naming the target but never the entry's contents.
     /// </summary>
+    /// <param name="target">The Windows Credential Manager entry name.</param>
     /// <param name="noVaultMeansAbsent">
     /// A network or S4U logon (WinRM, some scheduled tasks) has no credential vault, and Windows
     /// reports that as error 1312. True treats it like a missing entry; false throws.

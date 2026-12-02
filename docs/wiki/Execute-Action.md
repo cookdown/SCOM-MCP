@@ -2,6 +2,8 @@
 
 Preview a discovered task, diagnostic or recovery on its target. A confirmed call can run it under the connected SCOM account. [Preview an alert action](Preview-an-Alert-Action.md)
 
+The host exposes this tool with `--enable-writes`. The connected SCOM account must also have permission to run the action. [Host options](Getting-Started.md#choose-host-options)
+
 ## Inputs
 
 | Argument | Required or default | Meaning |

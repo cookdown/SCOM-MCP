@@ -2,8 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Threading;
 using Cookdown.Scom.Mcp.Adapter.Connection;
 using Cookdown.Scom.Mcp.Core.Maintenance;
+using CookdownCommunity.Scom.Mcp.Core.Entities;
 using Microsoft.EnterpriseManagement.Common;
 using Microsoft.EnterpriseManagement.Configuration;
 using Microsoft.EnterpriseManagement.Monitoring;
@@ -27,7 +29,8 @@ internal sealed class MaintenanceOperations : BaseManagementGroupOperation, IMai
     {
     }
 
-    public MaintenanceObjectList GetObjectsInMaintenance(int limit)
+    public MaintenanceObjectList GetObjectsInMaintenance(int limit, string? nameContains = null, int? endingWithinHours = null,
+        CancellationToken cancellationToken = default)
     {
         if (limit < 1 || limit > MaintenanceObjectList.MaximumLimit)
         {
@@ -36,14 +39,31 @@ internal sealed class MaintenanceOperations : BaseManagementGroupOperation, IMai
 
         // Scan (R1): every flagged object, none that is clear. Default options load no
         // class-specific properties. The lab reader is not IDisposable; dispose it if a later SDK's is.
-        var flagged = new List<PartialMonitoringObject>();
+        var criteria = EntityCriteria.All(InMaintenanceCriteria, string.IsNullOrWhiteSpace(nameContains)
+            ? null : EntityCriteria.NameContains(nameContains!.Trim()));
+        var now = DateTime.UtcNow;
+        var endsBefore = endingWithinHours.HasValue ? now.AddHours(endingWithinHours.Value) : (DateTime?)null;
+        var matched = new List<(PartialMonitoringObject Item, MaintenanceWindowInfo? Window)>();
+        cancellationToken.ThrowIfCancellationRequested();
         var reader = Connection.Group.EntityObjects.GetObjectReader<PartialMonitoringObject>(
-            new MonitoringObjectGenericCriteria(InMaintenanceCriteria), new ObjectQueryOptions());
+            new MonitoringObjectGenericCriteria(criteria), new ObjectQueryOptions());
         try
         {
             foreach (var item in reader)
             {
-                flagged.Add(item);
+                cancellationToken.ThrowIfCancellationRequested();
+                if (endsBefore.HasValue)
+                {
+                    var window = ReadWindow(item);
+                    if (window is not null && window.ScheduledEndTime >= now && window.ScheduledEndTime <= endsBefore.Value)
+                    {
+                        matched.Add((item, window));
+                    }
+                }
+                else
+                {
+                    matched.Add((item, null));
+                }
             }
         }
         finally
@@ -54,11 +74,11 @@ internal sealed class MaintenanceOperations : BaseManagementGroupOperation, IMai
         // Order and cut (R2): newest maintenance change first, null last, then display name
         // (ordinal), then ID. A Recursive start gives its whole tree one timestamp, so the
         // tie-breaks decide the order within it.
-        var rows = flagged
-            .OrderByDescending(o => o.MaintenanceModeLastModified.HasValue)
-            .ThenByDescending(o => o.MaintenanceModeLastModified)
-            .ThenBy(o => o.DisplayName ?? string.Empty, StringComparer.Ordinal)
-            .ThenBy(o => o.Id)
+        var ordered = endsBefore.HasValue
+            ? matched.OrderBy(row => row.Window!.ScheduledEndTime)
+            : matched.OrderByDescending(row => row.Item.MaintenanceModeLastModified);
+        var rows = ordered.ThenBy(row => row.Item.DisplayName ?? string.Empty, StringComparer.Ordinal)
+            .ThenBy(row => row.Item.Id)
             .Take(limit)
             .ToList();
 
@@ -66,8 +86,9 @@ internal sealed class MaintenanceOperations : BaseManagementGroupOperation, IMai
         var classNames = new Dictionary<Guid, string?>();
         var objects = new List<MaintenanceObject>(rows.Count);
 
-        foreach (var row in rows)
+        foreach (var (row, matchedWindow) in rows)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             var classId = row.LeastDerivedNonAbstractManagementPackClassId;
             if (!classNames.TryGetValue(classId, out var className))
             {
@@ -76,7 +97,7 @@ internal sealed class MaintenanceOperations : BaseManagementGroupOperation, IMai
             }
 
             // Window (R3): one read per returned row. None means maintenance ended since the scan.
-            var window = ReadWindow(row);
+            var window = endsBefore.HasValue ? matchedWindow : ReadWindow(row);
 
             objects.Add(new MaintenanceObject(
                 row.Id,
@@ -90,8 +111,8 @@ internal sealed class MaintenanceOperations : BaseManagementGroupOperation, IMai
 
         return new MaintenanceObjectList(
             limit,
-            flagged.Count,
-            flagged.Count > objects.Count,
+            matched.Count,
+            matched.Count > objects.Count,
             new ReadOnlyCollection<MaintenanceObject>(objects));
     }
 

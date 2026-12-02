@@ -23,8 +23,8 @@ public interface IAlertOperations : IOperations
     /// <summary>Three fresh open-alert counts, with each failed count reported independently.</summary>
     ScomOverview ReadOverview(int hours);
 
-    /// <summary>Capture all visible alerts within one state predicate, or serve one saved page.</summary>
-    FindAlertPage FindAlerts(int? resolutionState, int limit, Guid? cursor, DateTime startedAtUtc,
+    /// <summary>Capture all visible alerts matching the filters, or serve one saved page.</summary>
+    FindAlertPage FindAlerts(AlertSearchFilters filters, int limit, Guid? cursor, DateTime startedAtUtc,
         long startedTimestamp, CancellationToken cancellationToken);
 
     /// <summary>
@@ -32,7 +32,8 @@ public interface IAlertOperations : IOperations
     /// pack and the source object's class. State, never cached; null when SCOM has no alert with
     /// this ID.
     /// </summary>
-    AlertDetail? GetAlert(Guid id);
+    AlertDetail? GetAlert(Guid id, bool includeContext = true, bool includeHistory = false,
+        bool includeKnowledge = false, bool includeCustomFields = false, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// What an operator can do next about one alert (story 011): the alert, the update option, the
@@ -46,7 +47,7 @@ public interface IAlertOperations : IOperations
     /// never cached; the monitor and its type are, as configuration. Null when SCOM has no alert
     /// with this ID.
     /// </summary>
-    AlertActions? GetAlertActions(Guid alertId, int limit);
+    AlertActions? GetAlertActions(Guid alertId, int limit, bool writes);
 
     /// <summary>Preview, submit one confirmed action, or read one result.</summary>
     object ExecuteAction(ExecuteActionRequest request, Func<Guid?, ActionPreviewToken>? issuePreview, ActionExecutionTiming timing);

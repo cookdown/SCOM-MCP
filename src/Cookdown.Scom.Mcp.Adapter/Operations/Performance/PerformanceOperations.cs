@@ -125,7 +125,7 @@ internal sealed class PerformanceOperations : BaseManagementGroupOperation, IPer
             unavailable.Add(new UnavailablePart(UnavailablePart.Series, ex.Message));
         }
 
-        IReadOnlyList<PerformanceCounterOwner> owners = new ReadOnlyCollection<PerformanceCounterOwner>(new PerformanceCounterOwner[0]);
+        IReadOnlyList<PerformanceCounterOwner> owners = new ReadOnlyCollection<PerformanceCounterOwner>(Array.Empty<PerformanceCounterOwner>());
         var matched = 0;
         var returned = 0;
         PerformanceCounterEmpty? empty = null;

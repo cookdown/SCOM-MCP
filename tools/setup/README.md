@@ -24,6 +24,9 @@ Enter the management server and choose the SDK location. Check that the connecti
 
 If setup detects `SCOM_USERNAME` or `SCOM_PASSWORD`, check the location it reports. These variables take precedence over both sign-in choices. Keep passwords out of client configuration files.
 
+The sign-in choice applies to the SDK. Integrated SQL warehouse reads use the launching Windows
+account. [Host configuration and SQL permissions](../../docs/configuration.md)
+
 ## Script options
 
 This example configures Claude Code with integrated authentication and supplies every required input for unattended setup.
@@ -33,6 +36,15 @@ This example configures Claude Code with integrated authentication and supplies 
 ```
 
 For a separate SCOM account, pass a `PSCredential` with `-Credential`. Use `-WhatIf` to preview changes or `Get-Help .\Install-CookdownScomMcp.ps1 -Full` for all options.
+
+The default registration provides SDK and SQL reads. Add `-DisableDataWarehouse` to prevent
+warehouse discovery and SQL calls. Add `-EnableWrites` to expose alert updates and supported
+action execution under the SCOM account's permissions. Both switches can be used together.
+Rerun setup with the chosen switches and restart the client to update the tool catalogue.
+
+For `-Client None`, configure the executable in your client and pass the corresponding
+`--disable-data-warehouse` or `--enable-writes` launch arguments there.
+[Manual registration](../../docs/wiki/Getting-Started.md#register-the-host-manually)
 
 ## Remove or move the host
 

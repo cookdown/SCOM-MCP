@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/implement-additional-functionality]
   pull_request:
-    branches: [main]
+    branches: [main, feat/implement-additional-functionality]
 
 jobs:
   # No SCOM dependency by design, so it runs anywhere. Most of the coverage lives here.
@@ -17,6 +17,7 @@ jobs:
         with:
           dotnet-version: '10.0.x'
       - run: dotnet build src/CookdownCommunity.Scom.Mcp.Core/CookdownCommunity.Scom.Mcp.Core.csproj -c Release
+      - run: dotnet build src/Cookdown.Scom.Mcp.Core/Cookdown.Scom.Mcp.Core.csproj -c Release
       - run: dotnet test tests/CookdownCommunity.Scom.Mcp.Core.Tests/CookdownCommunity.Scom.Mcp.Core.Tests.csproj -c Release
       # Formatting and code style, from .editorconfig. Scoped to the projects that load without
       # the SCOM SDK; the server project is checked in the `server` job below.
@@ -37,11 +38,16 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.x'
-      - run: dotnet build src/CookdownCommunity.Scom.Mcp/CookdownCommunity.Scom.Mcp.csproj -c Release
+      - run: dotnet build src/Cookdown.Scom.Mcp.Host/Cookdown.Scom.Mcp.Host.csproj -c Release
         env:
           SCOM_SDK_PATH: ${{ vars.SCOM_SDK_PATH }}
       - name: Format check
-        run: dotnet format src/CookdownCommunity.Scom.Mcp/CookdownCommunity.Scom.Mcp.csproj --verify-no-changes
+        run: dotnet format src/Cookdown.Scom.Mcp.Host/Cookdown.Scom.Mcp.Host.csproj --verify-no-changes
+        env:
+          SCOM_SDK_PATH: ${{ vars.SCOM_SDK_PATH }}
+      - name: Verify stdio host modes
+        shell: pwsh
+        run: ./tests/Test-HostModes.ps1 -HostExecutable src/Cookdown.Scom.Mcp.Host/bin/Release/net48/cookdown-scom-mcp.exe
         env:
           SCOM_SDK_PATH: ${{ vars.SCOM_SDK_PATH }}
 

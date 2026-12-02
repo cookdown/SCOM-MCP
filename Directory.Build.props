@@ -24,6 +24,7 @@
          signing certificate subject, or the assembly metadata and the Authenticode publisher
          contradict each other — see THIRD-PARTY-NOTICES.md. -->
     <Product>Cookdown SCOM MCP</Product>
+    <Version>0.2.0</Version>
     <Authors>Cookdown</Authors>
     <Company>Squared Up Ltd</Company>
     <Copyright>Copyright (c) Squared Up Ltd</Copyright>
@@ -32,7 +33,7 @@
 
   <!--
     Where to compile against Microsoft's SCOM SDK. Never shipped — see the Reference items in
-    src/CookdownCommunity.Scom.Mcp/CookdownCommunity.Scom.Mcp.csproj. Order: -p:ScomSdkPath, $(SCOM_SDK_PATH),
+    src/Cookdown.Scom.Mcp.Adapter/Cookdown.Scom.Mcp.Adapter.csproj. Order: -p:ScomSdkPath, $(SCOM_SDK_PATH),
     then the management server and console installs.
 
     Both layouts are listed because SCOM 2019+ install under "Microsoft System Center" and

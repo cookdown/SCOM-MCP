@@ -3,6 +3,8 @@ using System.ComponentModel;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using System.Text.Json.Nodes;
+using Cookdown.Scom.Mcp.Core.Alerts;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 
@@ -41,8 +43,13 @@ public static class HelpTools
 
         if (!Guides.TryGetProperty(toolName, out var guide))
         {
-            return ToolResults.Structured(new { error = "Installed tool is missing bundled guidance.", requestedName = toolName,
-                recovery = "Report the missing guidance for this server version.", serverVersion = version }, isError: true);
+            return ToolResults.Structured(new
+            {
+                error = "Installed tool is missing bundled guidance.",
+                requestedName = toolName,
+                recovery = "Report the missing guidance for this server version.",
+                serverVersion = version
+            }, isError: true);
         }
 
         return ToolResults.Structured(new
@@ -52,8 +59,28 @@ public static class HelpTools
             purpose = Purpose(selected),
             changesScom = selected.Annotations?.ReadOnlyHint != true,
             inputSchema = selected.InputSchema,
-            guide,
+            guide = RenderGuide(guide, HasTool(server, AlertActions.UpdateToolName)),
         });
+    }
+
+    internal static bool HasTool(McpServer server, string name) =>
+        server.ServerOptions.ToolCollection?.Any(tool => tool.ProtocolTool.Name == name) == true;
+
+    private static JsonElement RenderGuide(JsonElement guide, bool writes)
+    {
+        if (!guide.TryGetProperty("nextStepWithWrites", out var writeNextStep))
+        {
+            return guide;
+        }
+
+        var rendered = JsonObject.Create(guide)!;
+        rendered.Remove("nextStepWithWrites");
+        if (writes)
+        {
+            rendered["nextStep"] = writeNextStep.GetString();
+        }
+
+        return JsonSerializer.SerializeToElement(rendered);
     }
 
     private static string Purpose(Tool tool)

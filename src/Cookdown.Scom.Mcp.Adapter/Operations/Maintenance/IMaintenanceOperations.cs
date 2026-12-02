@@ -1,4 +1,5 @@
 using Cookdown.Scom.Mcp.Core.Maintenance;
+using System.Threading;
 
 namespace Cookdown.Scom.Mcp.Adapter.Operations.Maintenance;
 
@@ -10,5 +11,6 @@ public interface IMaintenanceOperations : IOperations
     /// <paramref name="limit"/> (1 to <see cref="MaintenanceObjectList.MaximumLimit"/>), each with
     /// its current window. State, so never cached.
     /// </summary>
-    MaintenanceObjectList GetObjectsInMaintenance(int limit);
+    MaintenanceObjectList GetObjectsInMaintenance(int limit, string? nameContains = null, int? endingWithinHours = null,
+        CancellationToken cancellationToken = default);
 }

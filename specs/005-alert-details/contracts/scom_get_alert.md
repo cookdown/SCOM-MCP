@@ -1,5 +1,7 @@
 # Contract: `scom_get_alert`
 
+The [first-release operator read contracts](../../../docs/operator-read-contracts.md#alert-discovery-and-detail) extend this donor baseline.
+
 **Reader**: the implementer and the test-script author. Requirements are in the [spec](../spec.md); this page fixes the listing, the shapes and the read.
 
 ## Listing

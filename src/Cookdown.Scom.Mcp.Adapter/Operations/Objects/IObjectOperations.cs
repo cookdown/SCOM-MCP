@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Threading;
 using Cookdown.Scom.Mcp.Core.Objects;
 
 namespace Cookdown.Scom.Mcp.Adapter.Operations.Objects;
@@ -27,4 +29,15 @@ public interface IObjectOperations : IOperations
 
     /// <summary>Find selectable object IDs in a fresh inventory or resume a connection-local capture.</summary>
     InventoryPage FindMonitoringInventory(InventoryCriteria criteria, int limit, Guid? cursor);
+
+    /// <summary>Search visible objects across the management group.</summary>
+    MonitoredObjectSearch FindObjects(string? nameContains, string? pathContains, string? className,
+        IReadOnlyCollection<int>? healthStates, bool? inMaintenanceMode, bool includeDerived, int limit, CancellationToken cancellationToken);
+
+    /// <summary>The selected object's stored local Health Explorer hierarchy.</summary>
+    LocalMonitorTree GetLocalMonitorTree(string entity, bool includeHealthy, int maxDepth, int limit, CancellationToken cancellationToken);
+
+    /// <summary>Recorded transitions for specific or currently non-Success monitors on one object.</summary>
+    MonitorStateHistory GetMonitorStateHistory(string entity, Guid? monitorId, string? monitorNameContains,
+        int hours, int limit, CancellationToken cancellationToken);
 }

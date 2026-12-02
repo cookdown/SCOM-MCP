@@ -15,7 +15,7 @@ Discover actions for an alert and where to perform each one. This call only read
 {"name":"scom_get_alert_actions","arguments":{"alertId":"11111111-1111-4111-8111-111111111111","limit":5}}
 ```
 
-Read each action’s `runWith`. For a supported action, preview the discovered action ID against `actions.alert.source.id`. Follow `consoleHint` for console actions. SCOM checks permissions when the action runs. [Execute action](Execute-Action.md)
+Read `runWith` and follow `consoleHint` for the Operations console. With writes enabled, the update route points to `scom_update_alert`, and eligible action hints explain how to preview the ID against `actions.alert.source.id`. SCOM checks permissions when the action runs. [Execute action](Execute-Action.md) · [Host options](Getting-Started.md#choose-host-options)
 
 Check list totals, `truncated` and `unavailable` before concluding an action is absent. Monitor alerts can include `actions.reset.currentState` and `stateLastModified` for the raising monitor. Rule alerts omit the monitor sections.
 

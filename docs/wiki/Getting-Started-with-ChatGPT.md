@@ -10,7 +10,7 @@ Extract the package to a permanent folder. Open PowerShell there as the Windows 
 .\Install-CookdownScomMcp.ps1 -Client None -CredentialTarget cookdown-chatgpt
 ```
 
-Enter the management server and select the SDK folder. For a saved account, pick **Saved account** and use an account scoped to the SCOM data you need. The installer saves its credential in this Windows user’s vault. For **Integrated**, the installer removes any credential at the selected target. To use the Windows identity, omit the explicit target in your client settings and ensure the default Cookdown vault entry and environment credential overrides are absent. Check the identity reported by setup. [How Cookdown chooses an account](https://github.com/squaredup/cookdown-mcp-for-scom/blob/f60e901ea2527e186280296404f008771804de09/docs/025-credential-manager-connection.md)
+Enter the management server and select the SDK folder. For a saved account, pick **Saved account** and use an account scoped to the SCOM data you need. The installer saves its credential in this Windows user’s vault. For **Integrated**, the installer removes any credential at the selected target. To use the Windows identity, omit the explicit target in your client settings and ensure the default Cookdown vault entry and environment credential overrides are absent. Check the identity reported by setup. [How Cookdown chooses an account](https://github.com/cookdown/SCOM-MCP/blob/main/docs/configuration.md#management-server-and-scom-credentials)
 
 ## ChatGPT desktop with local computer access
 

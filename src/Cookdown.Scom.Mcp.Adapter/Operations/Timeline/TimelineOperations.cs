@@ -401,11 +401,11 @@ internal sealed class TimelineOperations : BaseManagementGroupOperation, ITimeli
             else if (status == TaskStatus.Faulted)
             {
                 var reason = task.Exception?.GetBaseException().Message ?? "The read failed.";
-                results[name] = (new TimelineCandidate[0], new TimelineSourceSummary(name, TimelineSourceSummary.Failed, 0, reason: reason));
+                results[name] = (Array.Empty<TimelineCandidate>(), new TimelineSourceSummary(name, TimelineSourceSummary.Failed, 0, reason: reason));
             }
             else
             {
-                results[name] = (new TimelineCandidate[0], new TimelineSourceSummary(
+                results[name] = (Array.Empty<TimelineCandidate>(), new TimelineSourceSummary(
                     name,
                     TimelineSourceSummary.TimedOut,
                     0,

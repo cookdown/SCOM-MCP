@@ -677,7 +677,7 @@ internal sealed class AuthorisedScomConnection : IAuthorisedScomConnection
         {
             throw new InvalidOperationException(
                 "The SCOM management server is not set. Set Scom:ManagementServer in appsettings.json beside the exe, " +
-                "the SCOM_Scom__ManagementServer environment variable, or the --Scom:ManagementServer=<name> launch argument.");
+                "the SCOM_SERVER or SCOM_Scom__ManagementServer environment variable, or the --Scom:ManagementServer=<name> launch argument.");
         }
 
         var userName = Environment.GetEnvironmentVariable(UserNameVariable);

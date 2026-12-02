@@ -2,17 +2,17 @@
 
 Thanks for considering a contribution. Issues, discussion and pull requests are all welcome.
 
-## The one thing that will surprise you
+## Projects and prerequisites
 
 The repository is split so that most of it builds anywhere, and only a small part needs SCOM:
 
 | Project                                   | Needs SCOM to build? | Needs SCOM to test?              |
 | ----------------------------------------- | -------------------- | -------------------------------- |
-| `CookdownCommunity.Scom.Mcp.Core`         | No                   | No                               |
+| `Cookdown.Scom.Mcp.Core` and `CookdownCommunity.Scom.Mcp.Core` | No | No |
 | `CookdownCommunity.Scom.Mcp.Core.Tests`   | No                   | No                               |
-| `CookdownCommunity.Scom.Mcp` (the server) | **Yes**              | Yes, and a live management group |
+| `Cookdown.Scom.Mcp.Adapter` and `Cookdown.Scom.Mcp.Host` | SCOM SDK | Windows for stdio checks, plus a management group for live tests |
 
-The server project references Microsoft's `Microsoft.EnterpriseManagement.*` assemblies. They
+The Adapter references Microsoft's `Microsoft.EnterpriseManagement.*` assemblies. They
 are Microsoft's to license, so they are not in this repository and a build cannot fetch them
 from anywhere public. Building that project needs a copy — most easily a machine with the
 **SCOM operations console** installed, which supplies them under `Program Files`.
@@ -24,6 +24,7 @@ where it runs. See [SCOM SDK assemblies](docs/scom-sdk.md).
 If you don't have SCOM, you can still work productively:
 
 ```bash
+dotnet build src/Cookdown.Scom.Mcp.Core/Cookdown.Scom.Mcp.Core.csproj
 dotnet build src/CookdownCommunity.Scom.Mcp.Core/CookdownCommunity.Scom.Mcp.Core.csproj
 dotnet test  tests/CookdownCommunity.Scom.Mcp.Core.Tests/CookdownCommunity.Scom.Mcp.Core.Tests.csproj
 ```
@@ -56,7 +57,7 @@ all live in `Core`, deliberately, so that they are reviewable and testable witho
 estate. Please put new logic there whenever it does not strictly need the SDK — it keeps the
 project contributable.
 
-### Build against the oldest SDK, not the newest you have
+### Build against the SCOM 2016 SDK
 
 The generation you compile against sets the **minimum SCOM version the binary supports**, since
 the server loads the user's own copy at runtime: build against a 2022 console's SDK and every
@@ -66,12 +67,19 @@ which is what release builds use. Point the build at it explicitly:
 
 ```bash
 export SCOM_SDK_PATH=/path/to/SDK\ Binaries   # or $env:SCOM_SDK_PATH on Windows
-dotnet build
+dotnet build src/Cookdown.Scom.Mcp.Host/Cookdown.Scom.Mcp.Host.csproj -c Release
 ```
 
-This works on macOS and Linux too — the server compiles anywhere, it just cannot run outside
-Windows. An old SDK compiled against a newer one installed is also the case `ScomSdkResolver`
-exists for, so it is the more useful thing to test.
+Run the stdio mode and help checks on Windows with PowerShell 7.4 or later. They exercise the
+production executable without contacting a live management group or warehouse.
+
+```powershell
+./tests/Test-HostModes.ps1 -HostExecutable src/Cookdown.Scom.Mcp.Host/bin/Release/net48/cookdown-scom-mcp.exe
+./tests/Test-OperatorToolHelp.ps1 -HostExecutable src/Cookdown.Scom.Mcp.Host/bin/Release/net48/cookdown-scom-mcp.exe
+```
+
+For live acceptance, use an authorized lab and the packaged executable.
+[Migration acceptance matrix](docs/migration-plan.md#scomlab-acceptance-matrix)
 
 ## Standards
 

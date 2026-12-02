@@ -2,50 +2,43 @@
 
 ## SDK or data warehouse
 
-The tools read from two different places, and that split is the main thing to understand
-about SCOM. The **SDK** answers "what is true right now" and is the only route to writes. The
-**data warehouse** answers "what happened over time" and pre-aggregates it, so a month of CPU
-data is a few hundred rows rather than a few million.
+The **SDK** supplies alerts, current state, operational performance samples and retained events.
+Alert updates and SCOM action execution also use the SDK. The **SQL data warehouse** extends
+performance history with raw, hourly and daily data. Its coverage and freshness depend on
+grooming, collection and aggregation.
 
-Alerts must come from the SDK because the warehouse lags by an aggregation cycle; trends must
-come from the warehouse because the operational database grooms history away.
+## Identity and capabilities
 
-## No authorization layer, by design
+The local stdio host uses a Windows or configured SCOM account. SCOM applies that account's role
+and scope. SQL applies independent permissions and integrated SQL uses the launching Windows
+identity. An empty SDK result is limited to what SCOM lets the account see.
 
-The server connects to SCOM as the Windows user that launched it and lets SCOM apply that
-user's role scoping server-side. A user querying through this server sees exactly what they
-would see in the operations console — no more. We never take a credential, never cache one, and
-never make an access decision of our own.
-
-This is the strongest argument for running as a local stdio process rather than a remote
-service: identity is already correct, with nothing to plumb and nothing to get wrong. Note the
-corollary when reading results: an empty result may mean "not visible to you" rather than
-"does not exist".
+Before the MCP server starts, the launcher registers only the methods allowed by its startup
+options. One tool collection serves dispatch, discovery and offline help. With the warehouse off,
+the locator and repository are absent. With writes off, action discovery gives console routes.
+[Launch options and credential precedence](configuration.md)
 
 ## Warehouse discovery
 
-The server finds the data warehouse through the management group rather than through
-`Administration.Settings.GetDefaultValue`, because the latter requires SCOM administrator rights
-and would fail for exactly the read-only operator this server expects to run as. See
-[Configuration](configuration.md#data-warehouse-discovery).
+The first warehouse call resolves any configured connection override or reads the warehouse
+instance through the management group. An ordinary SCOM operator can read that instance within
+role scope. A SQL permission denial pauses warehouse attempts for five minutes, independently of
+the SDK connection lifecycle. [Warehouse discovery](configuration.md#data-warehouse-discovery)
 
 ## Repository layout
 
 ```
-src/CookdownCommunity.Scom.Mcp/                net48 — the MCP server: stdio host, SCOM SDK, warehouse access
-src/CookdownCommunity.Scom.Mcp.Core/           netstandard2.0 + net10.0 — logic with no SCOM dependency
-tests/CookdownCommunity.Scom.Mcp.Core.Tests/   net10.0 — runs on any OS
+src/Cookdown.Scom.Mcp.Host/                     net48, x64 — stdio executable and tool contracts
+src/Cookdown.Scom.Mcp.Adapter/                  net48, x64 — SCOM SDK and warehouse access
+src/Cookdown.Scom.Mcp.Core/                     netstandard2.0 — domain models, limits and policy
+src/CookdownCommunity.Scom.Mcp.Core/            netstandard2.0 + net10.0 — criteria, rendering and warehouse query logic
+tests/CookdownCommunity.Scom.Mcp.Core.Tests/    net10.0 — cross-platform Core tests
+tests/Test-HostModes.ps1                       Windows — offline tests of the built host
 ```
 
-The `Core` boundary is load-bearing rather than cosmetic. Criteria building, warehouse
-resolution selection, SQL construction, knowledge article rendering and result limits all live
-there, with no reference to the SCOM SDK, which means most of the codebase builds and tests on
-any machine. Only the thin `ScomConnection` / `EntityResolver` / `DataWarehouseLocator` /
-repository seam needs Windows and a live management group.
-
-That boundary is also why the MAML renderer lives in `Core` rather than beside the SDK call
-that fetches the article: it is the fiddliest logic in the server and the part most in need of
-tests, and putting it there is what makes those tests runnable without SCOM.
+The Adapter owns the SDK connection, reconnection, credentials and warehouse I/O. The Core
+projects keep criteria, SQL construction, data shaping and MAML rendering testable without an SDK
+or live management group. The Host fixes the installed catalogue for the life of the process.
 
 ## Why .NET Framework
 
@@ -70,10 +63,8 @@ ships a `netstandard2.0` target, so net48 gets the latest protocol with no compr
 
 ## Naming an object
 
-Everything below the alert layer acts on "an object", and the name a person has is not the id
-the SDK wants. Resolution therefore lives in one place, `EntityResolver`, rather than in each
-tool: if `scom_get_health` and `scom_get_state_changes` each decided what counted as a match,
-the same phrasing would mean two different things.
+SDK operations use monitored object IDs. The Adapter shares one resolver between `scom_get_health`
+and `scom_get_state_changes` for callers that supply an object name or path.
 
 A name that matches several objects is reported, not guessed at. This is the common case
 rather than an edge one — a computer, its operating system, its health service and several of
@@ -88,12 +79,11 @@ Two of these tools read structures with no natural size. A health tree can hold 
 monitors, and state change history is stored per monitor, so reading "the object's history"
 means one round trip per monitor.
 
-Both are bounded by what the question is actually for. `scom_get_health` prunes healthy
-subtrees rather than walking and filtering them, which is sound because a healthy monitor rolls
-up healthy children — so the pruning costs no answers and usually reduces hundreds of monitors
-to the handful that are failing. `scom_get_state_changes` reads the currently unhealthy
-monitors unless told which one to read, and caps how many it will examine, reporting which ones
-it covered.
+`scom_get_health` reads the local object hierarchy and can include healthy monitors. The canonical
+`scom_get_object_health_tree` follows Warning and Error branches across dependency roll-ups to
+member objects. Some healthy roll-ups can hide unhealthy descendants, so pruning defines the
+coverage of the default view. `scom_get_state_changes` reads retained history for selected monitors
+and reports the scope and whether the result reached a cap.
 
 ## Knowledge articles
 
@@ -110,17 +100,7 @@ article at all.
 
 ## Roadmap
 
-Seven tools cover triage: find the alert, read what it means, identify the object, find the
-failing monitor, and check it is not simply in maintenance. The rest is planned, read-first:
-
-- **Estate health** — agents by state and version, management servers, group membership
-- **Configuration** — installed management packs, rules and monitors, overrides
-- **Reporting** — alert statistics for tuning, availability over a window
-- **Topology** — classes, relationships, containment hierarchy
-- **Writes**, gated behind tool annotations and a confirmation round trip: update alert
-  resolution state and owner, set maintenance mode, and run SCOM tasks. Task execution is
-  arbitrary remote code execution by design, so it will ship disabled with an opt-in allow-list
-  of task IDs.
-
-Also planned: the class hierarchy and installed management pack list exposed as MCP resources
-with a cache TTL, so a model can orient itself without spending tool calls.
+The [tool catalogue](wiki/Tools.md) covers triage, group and estate health, monitoring configuration,
+SDK and optional SQL performance, and opt-in alert updates and actions. Proposals for maintenance
+management, management pack authoring and network-hosted deployments are tracked in the
+[roadmap](wiki/Roadmap.md).
