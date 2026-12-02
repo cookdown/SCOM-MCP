@@ -9,6 +9,7 @@ internal sealed class HostLaunchOptions
     private const string ManagementServerKey = "Scom:ManagementServer";
     private const string ManagementServerSwitch = "--" + ManagementServerKey;
     private const string EnableWritesSwitch = "--enable-writes";
+    private const string DisableWarehouseSwitch = "--disable-data-warehouse";
     private const string DisableWarehouseVariable = "SCOM_DISABLE_DATA_WAREHOUSE";
 
     private HostLaunchOptions(HostCapabilities capabilities, string? managementServer)
@@ -34,7 +35,7 @@ internal sealed class HostLaunchOptions
                 case EnableWritesSwitch:
                     enableWrites = true;
                     break;
-                case "--disable-data-warehouse":
+                case DisableWarehouseSwitch:
                     disableDataWarehouse = true;
                     break;
                 case var _ when arg.StartsWith(EnableWritesSwitch + "=", StringComparison.Ordinal):
@@ -42,6 +43,13 @@ internal sealed class HostLaunchOptions
                     {
                         throw new ArgumentException(EnableWritesSwitch + " must be true or false when a value is provided.");
                     }
+                    break;
+                case var _ when arg.StartsWith(DisableWarehouseSwitch + "=", StringComparison.Ordinal):
+                    if (!bool.TryParse(arg.Substring(DisableWarehouseSwitch.Length + 1), out var disableWarehouseArgument))
+                    {
+                        throw new ArgumentException(DisableWarehouseSwitch + " must be true or false when a value is provided.");
+                    }
+                    disableDataWarehouse |= disableWarehouseArgument;
                     break;
                 default:
                     if (arg.StartsWith(ManagementServerSwitch + "=", StringComparison.OrdinalIgnoreCase))

@@ -12,7 +12,8 @@ $ErrorActionPreference = 'Stop'
 $exe = (Resolve-Path -LiteralPath $HostExecutable).Path
 $sha = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash
 if ($sha -ine $ExpectedSha256) { throw 'The executable does not match the supplied candidate hash.' }
-$setup = Get-Content -LiteralPath $LabSettingsPath -Raw | ConvertFrom-Json -AsHashtable
+try { $setup = Get-Content -LiteralPath $LabSettingsPath -Raw | ConvertFrom-Json -AsHashtable }
+catch { throw 'The private lab settings file could not be read as JSON.' }
 if (-not $setup.managementServer -or -not $SdkPath) { throw 'Provide the lab management server and SDK directory.' }
 if ($setup.runAsUser -and -not $env:SCOM_MG_PASSWORD) { throw 'The configured lab account requires SCOM_MG_PASSWORD.' }
 $checks = [Collections.Generic.List[object]]::new()
@@ -102,7 +103,8 @@ try {
         $diagnostic = $nativeDiagnostics.GetAwaiter().GetResult() -split '\r?\n' | Where-Object { $_ -match '^((native|SDK) [a-zA-Z ]+ failed \([a-zA-Z]+, line [0-9]+\)\.)$' } | Select-Object -Last 1
         throw "The native SDK fixture probe failed. $diagnostic"
     }
-    $fixture = $nativeOutput.GetAwaiter().GetResult() | ConvertFrom-Json -AsHashtable
+    try { $fixture = $nativeOutput.GetAwaiter().GetResult() | ConvertFrom-Json -AsHashtable }
+    catch { throw 'The native SDK fixture probe returned invalid data.' }
 } finally {
     $native.Dispose()
 }
@@ -129,8 +131,8 @@ try {
         $old = $fixture.active | Where-Object { [datetimeoffset]$_.raised -lt [datetimeoffset]$fixture.since -and [datetimeoffset]$_.modified -ge [datetimeoffset]$fixture.since } | Select-Object -First 1
         if (-not $old) { return 'gap' }
         $recent = Invoke-LabTool 'scom_list_recent_alerts' @{ since = ([datetimeoffset]$fixture.since).ToString('o'); limit = 200 }
-        $active = Invoke-LabTool 'scom_find_alerts' @{ limit = 200 }
-        Assert-That ($old.id -cnotin $recent.alerts.id -and ($old.id -cin $active.alerts.id -or -not $active.complete)) 'Check raised-time search included an old alert or active search missed it.'
+        $active = Invoke-LabTool 'scom_find_alerts' @{ nameContains = $old.name; entityDisplayName = $old.source; limit = 200 }
+        Assert-That ($old.id -cnotin $recent.alerts.id -and $old.id -cin $active.alerts.id) 'Check raised-time search included an old alert or active search missed it.'
     }
 
     Record-Check 'recent Closed selected by raised window and state' {
@@ -141,42 +143,51 @@ try {
         Assert-That ($closed.id -cin $query.alerts.id) 'Check recent Closed alert is absent from the exact-state raised window.'
     }
 
+    Record-Check 'exact Closed discovery with a wider raised window' {
+        $query = Invoke-LabTool 'scom_find_alerts' @{ resolutionState = 255; raisedWithinHours = $fixture.sampledHours; limit = 200 }
+        $end = [datetimeoffset]$query.captureStartedAtUtc
+        $from = $end.AddHours(-$fixture.sampledHours)
+        $expected = @($fixture.sampledAlerts | Where-Object { $_.state -eq 255 -and [datetimeoffset]$_.raised -ge $from -and [datetimeoffset]$_.raised -lt $end } |
+            Sort-Object @{ Expression = { [datetimeoffset]$_.raised }; Descending = $true }, @{ Expression = { [guid]$_.id } })
+        Assert-That ($query.total -eq $expected.Count -and ($query.alerts.id -join ',') -ceq (($expected | Select-Object -First 200).id -join ',')) 'Check explicit Closed capture differs from native SDK.'
+        if (-not $expected.Count) { return 'gap' }
+    }
+
     Record-Check 'combined alert filters and saved cursor scope' {
-        $groups = @($fixture.sampledAlerts | Where-Object { [datetimeoffset]$_.raised -ge [datetimeoffset]$fixture.since -and $_.source -and $_.name } |
-            Group-Object source, name | Sort-Object @{ Expression = { @($_.Group.state | Sort-Object -Unique).Count }; Descending = $true }, @{ Expression = 'Count'; Descending = $true }, Name)
-        if (-not $groups -or $groups[0].Count -lt 2) {
-            $groups = @($fixture.sampledAlerts | Where-Object { $_.source -and $_.name -and [datetimeoffset]$_.raised -gt [datetimeoffset]::UtcNow.AddHours(-167) } |
-                Group-Object source, name | Sort-Object @{ Expression = 'Count'; Descending = $true }, Name)
+        $hours = $fixture.sampledHours
+        $safeBegin = [datetimeoffset]::UtcNow.AddHours(1 - $hours)
+        $sources = @($fixture.sampledAlerts | Where-Object { $_.source -and $_.name -and [datetimeoffset]$_.raised -gt $safeBegin } |
+            Group-Object source | Sort-Object @{ Expression = 'Count'; Descending = $true }, Name)
+        if (-not $sources) { return 'gap' }
+        $selected = $null
+        foreach ($source in ($sources | Select-Object -First 10)) {
+            $words = $source.Group | ForEach-Object { [regex]::Matches($_.name, '[A-Za-z0-9]{2,}').Value } | Sort-Object -Unique
+            foreach ($word in $words) {
+                $matchesForWord = @($source.Group | Where-Object { $_.name.Contains($word, [StringComparison]::OrdinalIgnoreCase) })
+                if (-not $selected -or $matchesForWord.Count -gt $selected.rows.Count) {
+                    $selected = @{ source = $source.Name; word = $word; rows = $matchesForWord }
+                }
+            }
         }
-        if (-not $groups) { return 'gap' }
-        $chosen = $groups[0].Group[0]
-        $codes = @($groups[0].Group.state | Sort-Object -Unique)
+        if (-not $selected) { return 'gap' }
+        $codes = @($selected.rows.state | Sort-Object -Unique)
         if ($codes.Count -eq 1) { $codes += $fixture.configuredStates | Where-Object { $_ -ne $codes[0] } | Select-Object -First 1 }
-        $hours = 168
-        $args = @{ resolutionStates = $codes; severities = @($groups[0].Group.severity | Sort-Object -Unique); raisedWithinHours = $hours
-            nameContains = $chosen.name; entityDisplayName = $chosen.source; limit = 1 }
-        $page = Invoke-LabTool 'scom_find_alerts' $args
+        $queryArguments = @{ resolutionStates = $codes; severities = @($selected.rows.severity | Sort-Object -Unique); raisedWithinHours = $hours
+            nameContains = $selected.word; entityDisplayName = $selected.source; limit = 1 }
+        $page = Invoke-LabTool 'scom_find_alerts' $queryArguments
         $end = [datetimeoffset]$page.captureStartedAtUtc
         $begin = $end.AddHours(-$hours)
-        $expected = @($fixture.sampledAlerts | Where-Object { $_.source -ieq $args.entityDisplayName -and $_.name.Contains($args.nameContains, [StringComparison]::OrdinalIgnoreCase) -and
-            $_.state -in $args.resolutionStates -and $_.severity -in $args.severities -and [datetimeoffset]$_.raised -ge $begin -and [datetimeoffset]$_.raised -lt $end } |
+        $expected = @($fixture.sampledAlerts | Where-Object { $_.source -ieq $queryArguments.entityDisplayName -and $_.name -and $_.name.Contains($queryArguments.nameContains, [StringComparison]::OrdinalIgnoreCase) -and
+            $_.state -in $queryArguments.resolutionStates -and $_.severity -in $queryArguments.severities -and [datetimeoffset]$_.raised -ge $begin -and [datetimeoffset]$_.raised -lt $end } |
             Sort-Object @{ Expression = { [datetimeoffset]$_.raised }; Descending = $true }, @{ Expression = { [guid]$_.id } })
-        if ($page.total -ne $expected.Count) {
-            foreach ($key in 'nameContains', 'entityDisplayName', 'raisedWithinHours', 'severities', 'resolutionStates') {
-                $trial = $args.Clone()
-                $trial.Remove($key)
-                $trialPage = Invoke-LabTool 'scom_find_alerts' $trial
-                Write-Host "Omitting $key yields $($trialPage.total) rows."
-            }
-            throw "Check combined filter capture returned $($page.total) rows with $($expected.Count) native matches."
-        }
+        Assert-That ($page.total -eq $expected.Count) "Check combined filter capture returned $($page.total) rows with $($expected.Count) native matches."
         Assert-That ($page.predicate -ceq 'selected' -and $page.alerts[0].id -ceq $expected[0].id) 'Check combined filter capture differs from native matching alerts.'
         if ($expected.Count -lt 2) { return 'gap' }
-        $args.cursor = $page.nextCursor
-        $next = Invoke-LabTool 'scom_find_alerts' $args
+        $queryArguments.cursor = $page.nextCursor
+        $next = Invoke-LabTool 'scom_find_alerts' $queryArguments
         Assert-That ($next.alerts[0].id -ceq $expected[1].id -and $next.captureStartedAtUtc -eq $page.captureStartedAtUtc) 'Check paging changed the original alert capture.'
-        $args.raisedWithinHours = $hours - 1
-        [void] (Invoke-LabTool 'scom_find_alerts' $args -ErrorCode 'cursor_scope_mismatch')
+        $queryArguments.raisedWithinHours = $hours - 1
+        [void] (Invoke-LabTool 'scom_find_alerts' $queryArguments -ErrorCode 'cursor_scope_mismatch')
     }
 
     Record-Check 'alert details and requested SDK parts' {
@@ -226,11 +237,11 @@ try {
         if (-not $fixture.estate) { return 'gap' }
         $estate = $fixture.estate; $object = $estate.computer
         $health = @('Uninitialized', 'Success', 'Warning', 'Error').IndexOf($object.health)
-        $args = @{ nameContains = $object.displayName; className = $estate.className; includeDerived = $true; healthStates = @($health); inMaintenanceMode = $object.maintenance }
-        $derived = Invoke-LabTool 'scom_find_objects' $args
+        $queryArguments = @{ nameContains = $object.displayName; className = $estate.className; includeDerived = $true; healthStates = @($health); inMaintenanceMode = $object.maintenance }
+        $derived = Invoke-LabTool 'scom_find_objects' $queryArguments
         Assert-That ($object.id -cin $derived.objects.id -and $estate.className -cin $derived.matchedClasses.name) 'Check estate query excluded a visible class member.'
-        $args.includeDerived = $false
-        $exact = Invoke-LabTool 'scom_find_objects' $args
+        $queryArguments.includeDerived = $false
+        $exact = Invoke-LabTool 'scom_find_objects' $queryArguments
         Assert-That (($object.id -cin $exact.objects.id) -eq $estate.classIsMostDerived) 'Check estate derived toggle differs from native most-derived class.'
         if ($estate.classIsMostDerived) { return 'gap' }
     }
@@ -253,6 +264,12 @@ try {
             $nodeCut.count -eq 1 -and $nodeCut.nodeLimitReached) 'Check health hierarchy cutoffs did not report which budget was reached.'
     }
 
+    Record-Check 'dependency-aware tree follows an unhealthy member' {
+        if (-not $fixture.dependency) { return 'gap' }
+        $trace = (Invoke-LabTool 'scom_get_object_health_tree' @{ objectId = $fixture.dependency.objectId; limit = 200 }).objectHealthTree
+        Assert-That ([bool]($trace.memberObjects | Where-Object { $_.id -cin $fixture.dependency.memberIds })) 'Check dependency tree omitted independently known unhealthy member objects.'
+    }
+
     Record-Check 'per-monitor transition order and event limit' {
         if (-not $fixture.transition) { return 'gap' }
         $expected = $fixture.transition
@@ -268,6 +285,18 @@ try {
         if ($expectedEvents.Count -lt 2) { return 'gap' }
         $cut = Invoke-LabTool 'scom_get_state_changes' @{ entity = $expected.objectId; monitorId = $expected.monitorId; withinHours = 168; limit = 1 }
         Assert-That ($cut.eventLimitReached -and -not $cut.monitorLimitReached -and $cut.stateChanges[0].id -ceq $expectedEvents[0].id) 'Check event limit omitted the latest transition or reported the wrong coverage.'
+    }
+
+    foreach ($scenario in @(
+        @{ name = 'flapping monitor with static top-level health'; fixture = $fixture.flapping }
+        @{ name = 'recovered monitor selected by ID'; fixture = $fixture.recovered }
+    )) {
+        Record-Check $scenario.name {
+            $expected = $scenario.fixture
+            if (-not $expected) { return 'gap' }
+            $actual = Invoke-LabTool 'scom_get_state_changes' @{ entity = $expected.objectId; monitorId = $expected.monitorId; withinHours = 168; limit = 50 }
+            Assert-That ($actual.monitorsExamined[0].id -ceq $expected.monitorId -and $actual.stateChanges[0].id -ceq $expected.events[0].id) 'Check the selected leaf monitor or its latest transition differed from native history.'
+        }
     }
 
     Record-Check 'maintenance ending window and details' {

@@ -6,6 +6,10 @@ param(
     [string] $Profile,
 
     [string] $WinRmDeployment,
+    [string] $HostExecutable,
+    [string] $ExpectedSha256,
+    [switch] $EnableWrites,
+    [switch] $DisableDataWarehouse,
 
     # A story may supply its published local host's launcher (for example a network-isolated child).
     [Diagnostics.ProcessStartInfo] $LocalLauncher,
@@ -28,13 +32,19 @@ param(
 
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/ScomMcpLabProfile.ps1"
-if ($LocalLauncher -and $WinRmDeployment) { throw 'Choose one host launcher.' }
+if ($LocalLauncher -and ($WinRmDeployment -or $HostExecutable -or $ExpectedSha256 -or $EnableWrites -or $DisableDataWarehouse)) {
+    throw 'Set the executable and mode arguments on the supplied -LocalLauncher.'
+}
+$launchOptions = @{
+    HostExecutable = $HostExecutable; ExpectedSha256 = $ExpectedSha256
+    EnableWrites = $EnableWrites; DisableDataWarehouse = $DisableDataWarehouse
+}
 $start = if ($LocalLauncher) {
     $LocalLauncher
 } elseif ($WinRmDeployment) {
-    New-ScomMcpLabLauncherStartInfo $Profile $WinRmDeployment $TimeoutSeconds
+    New-ScomMcpLabLauncherStartInfo $Profile $WinRmDeployment $TimeoutSeconds @launchOptions
 } else {
-    New-ScomMcpLabProcessStartInfo $Profile
+    New-ScomMcpLabProcessStartInfo $Profile @launchOptions
 }
 $start.RedirectStandardInput = $true
 $start.RedirectStandardOutput = $true

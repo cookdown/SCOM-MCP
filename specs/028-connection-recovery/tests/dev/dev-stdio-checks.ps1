@@ -12,12 +12,20 @@
 param(
     [Parameter(Mandatory)][ValidatePattern('^[a-zA-Z0-9_-]+$')][string] $Profile,
     [Parameter(Mandatory)][string] $ResultPath,
+    [string] $HostExecutable,
+    [string] $ExpectedSha256,
+    [switch] $EnableWrites,
+    [switch] $DisableDataWarehouse,
     [switch] $SweepOnly
 )
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/../ConnectionRecoveryLab.ps1"
 $lab = Get-ConnectionRecoveryLab $Profile
-$start = New-ScomMcpLabProcessStartInfo $Profile
+$start = New-ScomMcpLabProcessStartInfo $Profile $HostExecutable $ExpectedSha256 `
+    -EnableWrites:$EnableWrites -DisableDataWarehouse:$DisableDataWarehouse
+if (-not $SweepOnly -and -not (Test-ScomMcpLabWritesEnabled @($start.ArgumentList))) {
+    throw 'The service-stop write-path check requires explicit write opt-in. Use -SweepOnly for the read-only checks.'
+}
 $start.RedirectStandardInput = $true; $start.RedirectStandardOutput = $true; $start.RedirectStandardError = $true
 $process = [Diagnostics.Process]::Start($start)
 $stderr = $process.StandardError.ReadToEndAsync()
@@ -86,7 +94,7 @@ try {
     [void](Receive 0)
     Send @{ jsonrpc = '2.0'; method = 'notifications/initialized' }
 
-    # 1. Healthy sweep: every read tool, with IDs found along the way.
+    # 1. Healthy sweep of the SDK stories, with IDs found along the way.
     $p = 'sweep'
     [void](Call scom_test_connection @{} $p)
     [void](Call scom_list_resolution_states @{} $p)
@@ -146,7 +154,7 @@ $lines = @($stderr.Result -split "`r?`n" | Where-Object { $_ -like 'cookdown-sco
 $record = [ordered]@{
     check = 'story 028 development checks over direct stdio'; profile = $Profile; identity = $lab.Identity
     revision = (git -C $root rev-parse HEAD); srcDirty = [bool](git -C $root status --porcelain -- src)
-    adapterSha256 = (Get-FileHash "$root/src/Cookdown.Scom.Mcp.Host/bin/Release/net48/Cookdown.Scom.Mcp.Adapter.dll").Hash
+    adapterSha256 = (Get-FileHash -LiteralPath (Join-Path (Split-Path -Parent $start.FileName) 'Cookdown.Scom.Mcp.Adapter.dll')).Hash
     sweep = [ordered]@{ tools = @($calls | Where-Object phase -eq 'sweep' | ForEach-Object tool | Sort-Object -Unique)
         errors = @($calls | Where-Object { $_.phase -eq 'sweep' -and $_.error } | ForEach-Object { "$($_.tool): $($_.error)" })
         reconnectsAfter = $afterSweep.reconnects

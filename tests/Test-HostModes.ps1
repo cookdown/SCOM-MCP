@@ -187,18 +187,22 @@ $modes = @(
         environment = @{ SCOM_Scom__ManagementServer = ' ' }; connectionError = 'The SCOM management server is not set' }
     @{ name = 'writes enabled, warehouse off'; flags = @('--enable-writes', '--disable-data-warehouse', '--Scom:ManagementServer=127.0.0.1'); packagedDisable = 'false'; writes = $true; warehouse = $false
         environment = @{ SCOM_Scom__ManagementServer = ' ' } }
-    @{ name = 'MCPB opt-in'; flags = @('--enable-writes=TRUE'); packagedDisable = 'false'; writes = $true; warehouse = $true }
-    @{ name = 'MCPB opt-out'; flags = @('--enable-writes=false'); packagedDisable = 'true'; writes = $false; warehouse = $false }
+    @{ name = 'MCPB defaults'; flags = @('--enable-writes=false', '--disable-data-warehouse=false'); packagedDisable = 'false'; writes = $false; warehouse = $true }
+    @{ name = 'MCPB both switches'; flags = @('--enable-writes=TRUE', '--disable-data-warehouse=TRUE'); packagedDisable = 'false'; writes = $true; warehouse = $false }
+    @{ name = 'MCPB warehouse default preserves environment opt-out'; flags = @('--enable-writes=false', '--disable-data-warehouse=false'); packagedDisable = 'true'; writes = $false; warehouse = $false }
+    @{ name = 'standalone warehouse opt-out wins over explicit false'; flags = @('--disable-data-warehouse', '--disable-data-warehouse=false'); packagedDisable = 'false'; writes = $false; warehouse = $false }
 )
 foreach ($mode in $modes) { Invoke-Mode $mode }
 
-$invalid = [Diagnostics.Process]::Start((New-Launcher @('--enable-writes=invalid')))
-try {
-    $invalid.StandardInput.Close()
-    if (-not $invalid.WaitForExit(5000)) { $invalid.Kill($true); $invalid.WaitForExit() }
-    if ($invalid.ExitCode -eq 0 -or $invalid.StandardError.ReadToEnd() -notmatch 'must be true or false') {
-        throw 'The launcher accepted an invalid permission switch value.'
+foreach ($option in '--enable-writes', '--disable-data-warehouse') {
+    $invalid = [Diagnostics.Process]::Start((New-Launcher @("$option=invalid")))
+    try {
+        $invalid.StandardInput.Close()
+        if (-not $invalid.WaitForExit(5000)) { $invalid.Kill($true); $invalid.WaitForExit() }
+        if ($invalid.ExitCode -eq 0 -or $invalid.StandardError.ReadToEnd() -notmatch ([regex]::Escape($option) + ' must be true or false')) {
+            throw "The launcher accepted an invalid $option value."
+        }
+    } finally {
+        $invalid.Dispose()
     }
-} finally {
-    $invalid.Dispose()
 }

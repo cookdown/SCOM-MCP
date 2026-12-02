@@ -5,7 +5,12 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)]
-    [string] $Profile
+    [string] $Profile,
+    [string] $HostExecutable,
+    [string] $ExpectedSha256,
+    [string] $WinRmDeployment,
+    [switch] $EnableWrites,
+    [switch] $DisableDataWarehouse
 )
 
 $ErrorActionPreference = 'Stop'
@@ -48,7 +53,11 @@ if ($null -eq $fixture -or $fixture -isnot [hashtable] -or $fixture['objectId'] 
 $objectId = $objectGuid.ToString('D')
 
 # --- Run.
-$out = & "$root/tests/Invoke-McpTest.ps1" -Profile $Profile -Tool scom_get_alert_actions `
+$launch = @{
+    Profile = $Profile; HostExecutable = $HostExecutable; ExpectedSha256 = $ExpectedSha256
+    WinRmDeployment = $WinRmDeployment; EnableWrites = $EnableWrites; DisableDataWarehouse = $DisableDataWarehouse
+}
+$out = & "$root/tests/Invoke-McpTest.ps1" @launch -Tool scom_get_alert_actions `
     -Prompt "Call scom_get_alert_actions once with alertId set to $objectId, then report its result."
 $harnessExit = $LASTEXITCODE
 $json = $out -join "`n"

@@ -649,7 +649,10 @@ internal sealed partial class AlertOperations : BaseManagementGroupOperation, IA
             {
                 return AlertUpdateOutcome.NotFound();
             }
-            catch (AlertMonitorUnhealthyException)
+            // Later SDKs expose a distinct refusal for closing an unhealthy monitor alert.
+            // The 2016 reference assemblies contain its base type only.
+            catch (EnterpriseManagementException ex) when (
+                ex.GetType().FullName == "Microsoft.EnterpriseManagement.Common.AlertMonitorUnhealthyException")
             {
                 return AlertUpdateOutcome.Refused(
                     "SCOM refused to close alert " + id.ToString("D") + " because the monitor that raised it is still unhealthy. Reset the monitor's health, or fix the problem, so the alert can close. SCOM recorded the refused attempt in the alert's history; the comment was not stored. Check the alert with scom_get_alert.");

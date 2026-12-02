@@ -6,6 +6,10 @@ param(
     [string] $FixturePath,
     [string] $ResultPath,
     [string] $ProgressPath,
+    [string] $HostExecutable,
+    [string] $ExpectedSha256,
+    [switch] $EnableWrites,
+    [switch] $DisableDataWarehouse,
     [switch] $ApproveExactFixtureActions
 )
 $ErrorActionPreference = 'Stop'

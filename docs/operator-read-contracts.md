@@ -45,7 +45,7 @@ The `unavailable` field reports missing or inaccessible requested parts when the
 
 Run `tests/Test-ReconciledOperatorReads.ps1 -HostExecutable <candidate-exe>` to check read-only exposure, input schemas, alert detail defaults and validation offline.
 
-Run against the packaged candidate. Use the console or native SDK under the same SCOM principal to select fixture objects and establish expected values. Record missing fixtures as gaps.
+Run `tests/Test-ScomLabOperatorReads.ps1 -HostExecutable <candidate-exe> -ExpectedSha256 <verified-executable-hash> -OutputPath <local-results-file>` for the live read checks. The default environment uses `SCOM_LAB_SETTINGS` as the path to private JSON with `managementServer` and optional `runAsUser`, `SCOM_MG_PASSWORD` for that account and `SCOM_SDK_PATH` for native SDK binaries. The script uses the same SCOM identity to gather native evidence and to query the candidate. It reports only the executable digest, timestamp and named check results. Record absent fixtures as gaps. Run the console and tracing checks below separately where needed.
 
 | Capability | Fixture and check |
 | --- | --- |

@@ -15,10 +15,11 @@ changing its configuration so it discovers the new tool list.
 ZIP clients can put the switches in their `args` array. The ZIP setup script accepts
 `-DisableDataWarehouse` and `-EnableWrites` and registers the corresponding launch arguments.
 The MCPB extension offers **Disable SQL warehouse history** and **Enable SCOM write operations**.
-It passes the first choice as `SCOM_DISABLE_DATA_WAREHOUSE=true` or `false` and the second as
-`--enable-writes=true` or `false`. An explicit `--disable-data-warehouse` wins over the package
-setting and any SQL connection override. Write permission comes from process arguments and SCOM
-roles. Tool arguments cannot change host capabilities.
+It passes the choices as `--disable-data-warehouse=true` or `false` and `--enable-writes=true`
+or `false`. Either form of the warehouse opt-out takes precedence over a SQL connection override.
+`SCOM_DISABLE_DATA_WAREHOUSE=true` also disables warehouse access for standalone clients. A
+`false` checkbox value preserves any existing warehouse opt-out. Write permission comes from
+process arguments and SCOM roles. Tool arguments cannot change host capabilities.
 
 ## Management server and SCOM credentials
 

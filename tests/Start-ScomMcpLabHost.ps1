@@ -3,14 +3,19 @@
 param(
     [Parameter(Mandatory)]
     [ValidatePattern('^[a-zA-Z0-9_-]+$')]
-    [string] $Profile
+    [string] $Profile,
+    [string] $HostExecutable,
+    [string] $ExpectedSha256,
+    [switch] $EnableWrites,
+    [switch] $DisableDataWarehouse
 )
 
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/ScomMcpLabProfile.ps1"
 
 # Forward MCP stdio explicitly because the host is a Windows grandchild process.
-$start = New-ScomMcpLabProcessStartInfo $Profile
+$start = New-ScomMcpLabProcessStartInfo $Profile $HostExecutable $ExpectedSha256 `
+    -EnableWrites:$EnableWrites -DisableDataWarehouse:$DisableDataWarehouse
 $start.RedirectStandardInput = $true
 $start.RedirectStandardOutput = $true
 $start.RedirectStandardError = $true

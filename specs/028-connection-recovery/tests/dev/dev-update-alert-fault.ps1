@@ -10,6 +10,10 @@
 # Unknown run's one comment; the NotSent run's comment must never be stored.
 param(
     [Parameter(Mandatory)][string] $Profile,
+    [string] $HostExecutable,
+    [string] $ExpectedSha256,
+    [switch] $EnableWrites,
+    [switch] $DisableDataWarehouse,
     [Parameter(Mandatory)][guid] $AlertId
 )
 $ErrorActionPreference = 'Stop'

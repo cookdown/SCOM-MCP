@@ -22,13 +22,21 @@ param(
     # DisposeAtUpdate and DisposeAtReadBack serve the development write check (tests/dev): the group
     # is disposed at an alert update's entry, or at its read-back after Update was sent.
     [Parameter(Mandatory)][ValidateSet('Restart', 'Stop', 'Dispose', 'DisposeAtUpdate', 'DisposeAtReadBack')][string] $Fault,
-    [Parameter(Mandatory)][ValidateRange(1, 10)][int] $FaultBefore
+    [Parameter(Mandatory)][ValidateRange(1, 10)][int] $FaultBefore,
+    [string] $HostExecutable,
+    [string] $ExpectedSha256,
+    [switch] $EnableWrites,
+    [switch] $DisableDataWarehouse
 )
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/ConnectionRecoveryLab.ps1"
 if (!(Test-Path -LiteralPath $Scratch)) { [void](New-Item -ItemType Directory -Path $Scratch) }
 $lab = Get-ConnectionRecoveryLab $Profile
-$start = New-ScomMcpLabProcessStartInfo $Profile
+$start = New-ScomMcpLabProcessStartInfo $Profile $HostExecutable $ExpectedSha256 `
+    -EnableWrites:$EnableWrites -DisableDataWarehouse:$DisableDataWarehouse
+if ($Fault -like 'DisposeAt*' -and -not (Test-ScomMcpLabWritesEnabled @($start.ArgumentList))) {
+    throw 'The alert-update recovery fault requires explicit write opt-in.'
+}
 Assert-FrozenRuntime (Split-Path -Parent $start.FileName) $FrozenManifest
 
 $start.RedirectStandardInput = $true

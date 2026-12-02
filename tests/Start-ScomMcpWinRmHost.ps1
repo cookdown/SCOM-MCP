@@ -10,7 +10,9 @@ param(
 
     # How long one relayed request may wait for its response before the relay fails.
     [ValidateRange(1, 900)]
-    [int] $RequestTimeoutSeconds = 120
+    [int] $RequestTimeoutSeconds = 120,
+    [switch] $EnableWrites,
+    [switch] $DisableDataWarehouse
 )
 
 $ErrorActionPreference = 'Stop'
@@ -24,7 +26,12 @@ if ($computerName -notmatch '^[a-zA-Z0-9-]+\.[a-zA-Z0-9.-]+$' -or
     throw 'The WinRM deployment must specify a host FQDN, an absolute MCP executable path, and its SHA-256 hash.'
 }
 $shortName, $realm = $computerName -split '\.', 2
-$settings = (Get-ScomMcpLabProfile $Profile).env
+$profileServer = Get-ScomMcpLabProfile $Profile
+$hostArguments = @(Get-ScomMcpLabHostArguments $profileServer -EnableWrites:$EnableWrites -DisableDataWarehouse:$DisableDataWarehouse)
+$allowWrites = Test-ScomMcpLabWritesEnabled $hostArguments
+$settings = $profileServer.env
+$warehouseOff = Test-ScomMcpLabWarehouseDisabled $hostArguments $settings.SCOM_DISABLE_DATA_WAREHOUSE
+$hasWarehouseSetting = $null -ne $settings -and $settings.Contains('SCOM_DISABLE_DATA_WAREHOUSE')
 if ($settings.SCOM_USERNAME -notmatch '^[^\\]+\\([^\\@]+)$' -or -not $settings.SCOM_PASSWORD) {
     throw 'The WinRM launcher requires SCOM_USERNAME (DOMAIN\user) and SCOM_PASSWORD in the lab profile.'
 }
@@ -38,9 +45,10 @@ try {
     $session = New-PSSession -ComputerName $computerName -Authentication Kerberos `
         -Credential ([pscredential]::new("$account@$realm", $secret))
 
-    $launchArguments = @($computerName, $shortName, $deployment.Executable, $deployment.Sha256, $deployment.SdkPath, $scomCredential)
+    $launchArguments = @($computerName, $shortName, $deployment.Executable, $deployment.Sha256, $deployment.SdkPath,
+        $scomCredential, $allowWrites, $warehouseOff, $hasWarehouseSetting)
     $launched = Invoke-Command -Session $session -ArgumentList $launchArguments -ScriptBlock {
-        param($server, $expectedComputer, $exe, $expectedHash, $sdk, $credential)
+        param($server, $expectedComputer, $exe, $expectedHash, $sdk, $credential, [bool] $allowWrites, [bool] $warehouseOff, [bool] $hasWarehouseSetting)
         # Compare DNS host names: COMPUTERNAME is the NetBIOS name, which is cut to 15 characters.
         $remoteHost = ([Net.Dns]::GetHostName() -split '\.', 2)[0]
         if ($remoteHost -ine $expectedComputer) {
@@ -57,6 +65,12 @@ try {
         $start.RedirectStandardOutput = $true
         $start.RedirectStandardError = $true
         $start.StandardOutputEncoding = [Text.UTF8Encoding]::new($false)
+        # The remote Windows PowerShell endpoint uses .NET Framework and has no ArgumentList.
+        $flags = @()
+        if ($allowWrites) { $flags += '--enable-writes' }
+        if ($warehouseOff) { $flags += '--disable-data-warehouse' }
+        elseif ($hasWarehouseSetting) { $start.EnvironmentVariables['SCOM_DISABLE_DATA_WAREHOUSE'] = 'false' }
+        $start.Arguments = $flags -join ' '
         if ($sdk) { $start.EnvironmentVariables['SCOM_SDK_PATH'] = $sdk }
         $start.EnvironmentVariables['SCOM_Scom__ManagementServer'] = $server
         $start.EnvironmentVariables['SCOM_USERNAME'] = $credential.UserName

@@ -2,18 +2,23 @@
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../../..')).Path
 . "$root/tests/ScomMcpLabProfile.ps1"
 
-function Get-OfflineHelpFixture([string] $Profile, [string] $Deployment) {
+function Get-OfflineHelpFixture([string] $Profile, [string] $Deployment, [string] $ExpectedSha256,
+    [switch] $EnableWrites, [switch] $DisableDataWarehouse) {
     $directory = (Resolve-Path -LiteralPath $Deployment).Path
     $exe = Join-Path $directory 'cookdown-scom-mcp.exe'
     if ($directory -eq $root -or $directory.StartsWith($root + '\', [StringComparison]::OrdinalIgnoreCase)) {
         throw 'Publish to a unique directory outside the checkout.'
     }
-    $build = New-ScomMcpLabProcessStartInfo $Profile
+    $build = if ($ExpectedSha256) {
+        New-ScomMcpLabProcessStartInfo $Profile $exe $ExpectedSha256
+    } else {
+        New-ScomMcpLabProcessStartInfo $Profile
+    }
     $hash = (Get-FileHash -LiteralPath $exe).Hash
     if ($hash -ne (Get-FileHash -LiteralPath $build.FileName).Hash) {
         throw 'The published executable differs from this worktree build.'
     }
-    $server = $build.Environment['SCOM_Scom__ManagementServer']
+    $server = $build.Environment['SCOM_Scom__ManagementServer'] ?? $build.Environment['SCOM_SERVER']
     if (-not $server) { throw 'The profile needs a configured SCOM management server.' }
     $codex = (Get-Command codex -CommandType Application | Select-Object -First 1).Source
     $policy = @('sandbox', '-P', ':read-only', '-C', $directory, '--')
@@ -44,6 +49,8 @@ function Get-OfflineHelpFixture([string] $Profile, [string] $Deployment) {
     $settings = @{ SCOM_Scom__ManagementServer = $server }
     if ($env:SCOM_SDK_PATH) { $settings.SCOM_SDK_PATH = $env:SCOM_SDK_PATH }
     $arguments = $policy + $exe
+    if ($EnableWrites) { $arguments += '--enable-writes' }
+    if ($DisableDataWarehouse) { $arguments += '--disable-data-warehouse' }
     $launcher = [Diagnostics.ProcessStartInfo]::new($codex)
     $launcher.UseShellExecute = $false
     $launcher.CreateNoWindow = $true

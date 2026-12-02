@@ -5,7 +5,12 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)]
-    [string] $Profile
+    [string] $Profile,
+    [string] $HostExecutable,
+    [string] $ExpectedSha256,
+    [string] $WinRmDeployment,
+    [switch] $EnableWrites,
+    [switch] $DisableDataWarehouse
 )
 
 $ErrorActionPreference = 'Stop'
@@ -115,7 +120,11 @@ if ($username -isnot [string] -or [string]::IsNullOrWhiteSpace($username)) {
 
 # --- Run.
 $alertId = $alertGuid.ToString('D')
-$out = & "$root/tests/Invoke-McpTest.ps1" -Profile $Profile -Tool scom_update_alert `
+$launch = @{
+    Profile = $Profile; HostExecutable = $HostExecutable; ExpectedSha256 = $ExpectedSha256
+    WinRmDeployment = $WinRmDeployment; EnableWrites = $EnableWrites; DisableDataWarehouse = $DisableDataWarehouse
+}
+$out = & "$root/tests/Invoke-McpTest.ps1" @launch -Tool scom_update_alert `
     -Prompt "Call the scom_update_alert tool once with alertId set to $alertId, resolutionState $closedCode, comment `"$comment`", owner `"$owner`", ticketId `"$ticketId`" and customField1 `"$customField1`", then report its result. The user has approved the comment text exactly as given."
 $harnessExit = $LASTEXITCODE
 $json = $out -join "`n"

@@ -10,6 +10,10 @@ param(
     [string] $GuidancePath,
     [string] $ExpectedManagementGroup,
     [string] $WinRmDeployment,
+    [string] $HostExecutable,
+    [string] $ExpectedSha256,
+    [switch] $EnableWrites,
+    [switch] $DisableDataWarehouse,
 
     # sonnet, opus, haiku, or a full model ID such as claude-opus-5-5. The case checks that the
     # session reports this model, so aliases that resolve to another name are not accepted.
@@ -64,7 +68,11 @@ if ($GuidancePath) {
     $instructions += "`n`n" + (Get-Content -Raw -LiteralPath $GuidancePath).Trim()
 }
 $claude = (Get-Command claude -CommandType Application | Select-Object -First 1).Source
-$stdio = @{ Profile = $Profile; WinRmDeployment = $WinRmDeployment }
+$launchOptions = @{
+    HostExecutable = $HostExecutable; ExpectedSha256 = $ExpectedSha256
+    EnableWrites = $EnableWrites; DisableDataWarehouse = $DisableDataWarehouse
+}
+$stdio = @{ Profile = $Profile; WinRmDeployment = $WinRmDeployment } + $launchOptions
 $catalog = & "$PSScriptRoot/Invoke-McpStdio.ps1" @stdio -ListTools |
     Out-String | ConvertFrom-Json -AsHashtable
 foreach ($name in $allowedTools) {
@@ -83,7 +91,7 @@ $connection = if ($ExpectedManagementGroup) {
 $runId = [DateTime]::UtcNow.ToString('yyyyMMdd-HHmmss') + '-' + [guid]::NewGuid().ToString('N').Substring(0, 8)
 $run = New-Item -ItemType Directory -Force -Path (Join-Path $PSScriptRoot ".out/conversations/$runId")
 $configPath = Join-Path $run.FullName 'mcp-config.json'
-$launcher = New-ScomMcpLabLauncherStartInfo $Profile $WinRmDeployment $TimeoutSeconds
+$launcher = New-ScomMcpLabLauncherStartInfo $Profile $WinRmDeployment $TimeoutSeconds @launchOptions
 $launcherEnvironment = @{}
 if (-not $WinRmDeployment -and $env:SCOM_SDK_PATH) { $launcherEnvironment.SCOM_SDK_PATH = $env:SCOM_SDK_PATH }
 if ($WinRmDeployment) {
@@ -103,7 +111,7 @@ $remote = if ($WinRmDeployment) { Get-Content -Raw -LiteralPath $WinRmDeployment
 $hostHash = if ($remote) {
     $remote.Sha256
 } else {
-    $hostStart = New-ScomMcpLabProcessStartInfo $Profile
+    $hostStart = New-ScomMcpLabProcessStartInfo $Profile @launchOptions
     (Get-FileHash -LiteralPath $hostStart.FileName).Hash
 }
 $manifest = [ordered]@{

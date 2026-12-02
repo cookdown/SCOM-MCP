@@ -75,6 +75,8 @@ the Actions artifact `release-artifacts`. Access follows the repository's visibi
 GitHub Release and registry jobs skip
 candidate versions. The build extracts both packages, checks the publisher and timestamp,
 compares executable hashes and tests the installed tool catalogue in every host mode.
+The separate `lab-recovery-symbols` artifact holds the matching Adapter PDB for the
+disposable-connection test. Download it from the same run when running that check.
 Download the specific run's artifact to the lab with `gh run download <run-id> --repo cookdown/SCOM-MCP --name release-artifacts --dir <local-directory>`. Record the commit,
 run ID and hashes with the acceptance results. Public packages and the wiki have their own
 release decision.

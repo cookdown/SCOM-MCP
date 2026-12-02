@@ -1,6 +1,12 @@
 #Requires -Version 7.5
 # Check 1 (happy path, SC-001): a Data Access service restart that a call meets heals in place on that call.
-param([Parameter(Mandatory)][string] $Profile)
+param(
+    [Parameter(Mandatory)][string] $Profile,
+    [string] $HostExecutable,
+    [string] $ExpectedSha256,
+    [switch] $EnableWrites,
+    [switch] $DisableDataWarehouse
+)
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/ConnectionRecoveryCheck.ps1"
 $trace = Invoke-RecoveryCheck $Profile 'Restart' 3 @(

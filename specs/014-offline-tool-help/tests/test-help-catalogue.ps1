@@ -1,8 +1,10 @@
 #Requires -Version 7.5
-param([Parameter(Mandatory)][string] $Profile, [Parameter(Mandatory)][string] $Deployment)
+param([Parameter(Mandatory)][string] $Profile, [Parameter(Mandatory)][string] $Deployment,
+    [string] $ExpectedSha256, [switch] $EnableWrites, [switch] $DisableDataWarehouse)
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/OfflineHelpFixture.ps1"
-$fixture = Get-OfflineHelpFixture $Profile $Deployment
+$fixture = Get-OfflineHelpFixture $Profile $Deployment $ExpectedSha256 `
+    -EnableWrites:$EnableWrites -DisableDataWarehouse:$DisableDataWarehouse
 $run = Invoke-HelpClient $fixture 'Call scom_get_help with {}. Wait for the catalogue. If scom_list_recent_alerts is listed, call scom_get_help with that exact toolName. Only make those two help calls, in order.'
 $trace = Get-HelpTrace $run
 $selected = 'scom_list_recent_alerts'

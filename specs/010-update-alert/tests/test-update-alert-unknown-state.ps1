@@ -5,7 +5,12 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)]
-    [string] $Profile
+    [string] $Profile,
+    [string] $HostExecutable,
+    [string] $ExpectedSha256,
+    [string] $WinRmDeployment,
+    [switch] $EnableWrites,
+    [switch] $DisableDataWarehouse
 )
 
 $ErrorActionPreference = 'Stop'
@@ -59,7 +64,11 @@ $code = [int]$code
 $alertId = $alertGuid.ToString('D')
 
 # --- Run.
-$out = & "$root/tests/Invoke-McpTest.ps1" -Profile $Profile -Tool scom_update_alert `
+$launch = @{
+    Profile = $Profile; HostExecutable = $HostExecutable; ExpectedSha256 = $ExpectedSha256
+    WinRmDeployment = $WinRmDeployment; EnableWrites = $EnableWrites; DisableDataWarehouse = $DisableDataWarehouse
+}
+$out = & "$root/tests/Invoke-McpTest.ps1" @launch -Tool scom_update_alert `
     -Prompt "Call the scom_update_alert tool once with alertId set to $alertId and resolutionState $code, then report its result."
 $harnessExit = $LASTEXITCODE
 $json = $out -join "`n"

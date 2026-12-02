@@ -153,6 +153,15 @@ jobs:
             artifacts/cookdown-scom-mcp.zip
             artifacts/SHA256SUMS.txt
 
+      - name: Retain matching Adapter symbols for candidate recovery tests
+        if: ${{ steps.version.outputs.candidate == 'true' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: lab-recovery-symbols
+          path: artifacts/publish/Cookdown.Scom.Mcp.Adapter.pdb
+          if-no-files-found: error
+          retention-days: 14
+
   release:
     name: Publish GitHub release
     needs: build

@@ -1,5 +1,6 @@
 # Shared by the two retained story 022 checks. These scripts require PowerShell 7.5.
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../../..')).Path
+. "$root/tests/ScomMcpLabProfile.ps1"
 $tool = 'scom_execute_action'
 $profileFile = Join-Path $root ".claude/scom-$Profile.json"
 if (!$FixturePath) { $FixturePath = Join-Path $root 'tests/fixtures/local/expected-execute-action.json' }
@@ -14,13 +15,19 @@ try {
     $profileServer = $sourceProfile.mcpServers[$mcpServerKey]
     $expectedIdentity = $profileServer.env.SCOM_USERNAME
     if (!$expectedIdentity -or $expectedIdentity -ine $fixture.identity) { throw }
+} catch {
+    throw 'The profile must name the recorded SCOM account.'
+}
+if ($HostExecutable -or $ExpectedSha256) {
+    $hostPath = Resolve-ScomMcpLabHostExecutable $HostExecutable $ExpectedSha256
+} else {
     $launchPath = $profileServer.command
     if (![IO.Path]::IsPathRooted($launchPath)) { $launchPath = Join-Path $root $launchPath }
     $hostPath = (Resolve-Path -LiteralPath $launchPath).Path
-    if ((Split-Path -Leaf $hostPath) -cne 'cookdown-scom-mcp.exe') { throw }
-} catch {
-    throw 'The profile must launch the reviewed Release host under the recorded SCOM account.'
+    if ((Split-Path -Leaf $hostPath) -cne 'cookdown-scom-mcp.exe') { throw 'The profile must launch the reviewed Release host.' }
 }
+$profileArguments = @(Get-ScomMcpLabHostArguments $profileServer -EnableWrites:$EnableWrites -DisableDataWarehouse:$DisableDataWarehouse)
+if (-not (Test-ScomMcpLabWritesEnabled $profileArguments)) { throw 'Use -EnableWrites or explicitly enable writes in the profile for story 022.' }
 $revision = ((Get-Item -LiteralPath $hostPath).VersionInfo.ProductVersion -split '\+', 2)[1]
 if ($revision -cnotmatch '^[a-f0-9]{40}$') { throw 'The Release host must identify its source revision.' }
 
@@ -96,7 +103,7 @@ function Invoke-ActionCheck([string] $Name, [System.Collections.IDictionary] $Ar
         [void][IO.Directory]::CreateDirectory((Join-Path $temp 'tests'))
         [void][IO.Directory]::CreateDirectory((Join-Path $temp '.claude'))
         Copy-Item -LiteralPath "$root/tests/Invoke-McpTest.ps1" -Destination "$temp/tests/Invoke-McpTest.ps1"
-        $actualProfile = @{ command=$hostPath; args=$profileServer.args; env=$profileServer.env; expectedTool=$Name }
+        $actualProfile = @{ command=$hostPath; args=$profileArguments; env=$profileServer.env; expectedTool=$Name }
         $actualProfile | ConvertTo-Json -Depth 15 | Set-Content -LiteralPath "$temp/server.json" -Encoding utf8
         $wire = ConvertTo-Json -InputObject $Arguments -Compress
         ConvertTo-SecureString $wire -AsPlainText -Force | Export-Clixml -LiteralPath "$temp/expected.xml"

@@ -1,7 +1,13 @@
 #Requires -Version 7.5
 # Check 3 (second success path, SC-003): a client SDK group disposed during a read heals with a full
 # reconnect, and the read runs again on the restored connection.
-param([Parameter(Mandatory)][string] $Profile)
+param(
+    [Parameter(Mandatory)][string] $Profile,
+    [string] $HostExecutable,
+    [string] $ExpectedSha256,
+    [switch] $EnableWrites,
+    [switch] $DisableDataWarehouse
+)
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/ConnectionRecoveryCheck.ps1"
 $trace = Invoke-RecoveryCheck $Profile 'Dispose' 2 @(

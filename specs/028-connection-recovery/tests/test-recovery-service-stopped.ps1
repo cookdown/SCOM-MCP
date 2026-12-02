@@ -1,7 +1,13 @@
 #Requires -Version 7.5
 # Check 2 (named failure, SC-002): recovery fails while the service is stopped; the next call, in the same
 # server process, succeeds after the service starts.
-param([Parameter(Mandatory)][string] $Profile)
+param(
+    [Parameter(Mandatory)][string] $Profile,
+    [string] $HostExecutable,
+    [string] $ExpectedSha256,
+    [switch] $EnableWrites,
+    [switch] $DisableDataWarehouse
+)
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/ConnectionRecoveryCheck.ps1"
 $trace = Invoke-RecoveryCheck $Profile 'Stop' 2 @(

@@ -1,8 +1,10 @@
 #Requires -Version 7.5
-param([Parameter(Mandatory)][string] $Profile, [Parameter(Mandatory)][string] $Deployment)
+param([Parameter(Mandatory)][string] $Profile, [Parameter(Mandatory)][string] $Deployment,
+    [string] $ExpectedSha256, [switch] $EnableWrites, [switch] $DisableDataWarehouse)
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/OfflineHelpFixture.ps1"
-$fixture = Get-OfflineHelpFixture $Profile $Deployment
+$fixture = Get-OfflineHelpFixture $Profile $Deployment $ExpectedSha256 `
+    -EnableWrites:$EnableWrites -DisableDataWarehouse:$DisableDataWarehouse
 $run = Invoke-HelpClient $fixture 'Call scom_get_help exactly once with toolName scom_nonexistent_tool. Stop after the error. Do not follow the recovery hint.'
 $trace = Get-HelpTrace $run
 if ($trace.calls.Count -ne 1 -or $trace.calls[0].input.Count -ne 1 -or

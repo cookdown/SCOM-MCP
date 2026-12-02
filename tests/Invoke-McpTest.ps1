@@ -3,12 +3,17 @@
 # Contract: specs/002-mcp-test-harness/contracts/invoke-mcptest.md
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)][string]$Profile,
+    [Parameter(Mandatory)][ValidatePattern('^[a-zA-Z0-9_-]+$')][string]$Profile,
     [Parameter(Mandatory)][string]$Tool,
     [Parameter(Mandatory)][string]$Prompt,
     # Further tools of the same server the session may call. The summary still counts and reports
     # only -Tool's calls; a caller that needs the others reads them from the raw output.
-    [ValidatePattern('^[a-z0-9_]+$')][string[]]$AlsoAllow = @()
+    [ValidatePattern('^[a-z0-9_]+$')][string[]]$AlsoAllow = @(),
+    [string]$HostExecutable,
+    [string]$ExpectedSha256,
+    [string]$WinRmDeployment,
+    [switch]$EnableWrites,
+    [switch]$DisableDataWarehouse
 )
 
 Set-StrictMode -Version Latest
@@ -77,6 +82,17 @@ $key = [string]$keys[0]
 $summary.server.key = $key
 $toolName = "mcp__${key}__$Tool"
 $allowedToolNames = (@($toolName) + @($AlsoAllow | ForEach-Object { "mcp__${key}__$_" })) -join ','
+$launcher = $null
+if ($HostExecutable -or $ExpectedSha256 -or $WinRmDeployment -or $EnableWrites -or $DisableDataWarehouse) {
+    try {
+        . "$PSScriptRoot/ScomMcpLabProfile.ps1"
+        if (-not $WinRmDeployment) { $null = Resolve-ScomMcpLabHostExecutable $HostExecutable $ExpectedSha256 }
+        $launcher = New-ScomMcpLabLauncherStartInfo $Profile $WinRmDeployment 120 $HostExecutable $ExpectedSha256 `
+            -EnableWrites:$EnableWrites -DisableDataWarehouse:$DisableDataWarehouse
+    } catch {
+        Complete-Run 2 $_.Exception.Message
+    }
+}
 
 # --- Prompt: a path to an existing file, or the text itself.
 $promptText = if (Test-Path -LiteralPath $Prompt -PathType Leaf) { Get-Content -LiteralPath $Prompt -Raw } else { $Prompt }
@@ -101,17 +117,24 @@ $errFile = [System.IO.FileStream]::new($errPath, [System.IO.FileMode]::Create, [
 $summary.rawOutput = "tests/.out/$baseName.jsonl"
 
 # --- Launch (research R1, R8).
-$argv = [string[]]@('-p', $promptText, '--model', 'sonnet', '--effort', 'medium', '--output-format', 'stream-json', '--verbose',
-    '--tools', '', '--mcp-config', $profilePath, '--strict-mcp-config', '--allowedTools', $allowedToolNames,
-    '--no-session-persistence', '--permission-prompts', 'none')
-
 # claude is started directly, not through PowerShell's native-command layer. ArgumentList quotes each
 # argument, including the empty one after --tools, and the raw stdout bytes are copied to the file
 # without being decoded, so the stream's UTF-8 is kept whatever the console code page is.
 $claudeReason = $null
 $claudeCommand = Get-Command claude -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
 $proc = $null
+$launchProfilePath = $profilePath
+$temporaryProfile = $null
 try {
+    if ($launcher) {
+        $temporaryProfile = Join-Path $outDir ('.launch-' + [guid]::NewGuid().ToString('N') + '.json')
+        @{ mcpServers = @{ $key = @{ command = $launcher.FileName; args = @($launcher.ArgumentList) } } } |
+            ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $temporaryProfile -Encoding utf8
+        $launchProfilePath = $temporaryProfile
+    }
+    $argv = [string[]]@('-p', $promptText, '--model', 'sonnet', '--effort', 'medium', '--output-format', 'stream-json', '--verbose',
+        '--tools', '', '--mcp-config', $launchProfilePath, '--strict-mcp-config', '--allowedTools', $allowedToolNames,
+        '--no-session-persistence', '--permission-prompts', 'none')
     if ($null -eq $claudeCommand) {
         $claudeReason = 'Claude Code could not be started: claude was not found on PATH.'
     } else {
@@ -152,6 +175,7 @@ try {
     if ($null -ne $proc) { $proc.Dispose() }
     $outFile.Dispose()
     $errFile.Dispose()
+    if ($temporaryProfile) { Remove-Item -LiteralPath $temporaryProfile -ErrorAction SilentlyContinue }
 }
 
 # --- Parse the stream.

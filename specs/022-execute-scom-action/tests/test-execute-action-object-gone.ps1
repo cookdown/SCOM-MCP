@@ -8,6 +8,10 @@ param(
     [Parameter(Mandatory)][string] $PhaseStatePath,
     [string] $FixturePath,
     [string] $ResultPath,
+    [string] $HostExecutable,
+    [string] $ExpectedSha256,
+    [switch] $EnableWrites,
+    [switch] $DisableDataWarehouse,
     [switch] $ApproveExactFixtureDiagnostic
 )
 $ErrorActionPreference = 'Stop'

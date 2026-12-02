@@ -85,6 +85,16 @@ Run the SCOM steps from the repository root on the test machine, inside the SCOM
 
 ## Scripts
 
+### Representative read-only candidate check
+
+Use [Test-ScomLabSourceReads.ps1](../../Test-ScomLabSourceReads.ps1) with an absolute path to the extracted host and its verified executable SHA-256. It reads `SCOM_LAB_SETTINGS` and `SCOM_SDK_PATH` and uses the protected `SCOM_MG_PASSWORD` when the settings name an SDK account.
+
+```powershell
+pwsh -NoProfile -File tests/Test-ScomLabSourceReads.ps1 -HostExecutable <absolute-exe-path> -ExpectedSha256 <exe-sha256>
+```
+
+The check compares one representative live case per imported read area with native SDK observations, including early management pack pages and the enabled settings of one object. It writes a sanitized JSON summary and reports missing fixtures as gaps. The story proofs still apply for descendant inventory, unavailable agent data, scoped permission and override precedence, knowledge articles, other timeline sources, and recovery. This check performs no lab writes.
+
 | Script | Runs on | Writes |
 |---|---|---|
 | [`Install-LabFixturePacks.ps1`](scripts/Install-LabFixturePacks.ps1) | test machine | imports the packs in `management-packs/` |

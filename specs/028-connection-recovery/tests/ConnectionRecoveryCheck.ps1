@@ -2,18 +2,25 @@
 # listed calls through the fault host, so all of them reach one server process. Pass or fail comes
 # from the structured results only.
 . "$PSScriptRoot/ConnectionRecoveryLab.ps1"
-$runtime = (Resolve-Path "$root/src/Cookdown.Scom.Mcp.Host/bin/Release/net48").Path
-$hostPath = Join-Path $runtime 'cookdown-scom-mcp.exe'
+$hostPath = Resolve-ScomMcpLabHostExecutable $HostExecutable $ExpectedSha256
+$runtime = Split-Path -Parent $hostPath
 $hostSha256 = (Get-FileHash -LiteralPath $hostPath).Hash
 $buildRevision = (((Get-Item -LiteralPath $hostPath).VersionInfo.ProductVersion) -split '\+', 2)[1]
 if ($buildRevision -cnotmatch '^[0-9a-f]{40}$') { throw 'The Release host must identify its source commit.' }
 # The recovery code is in the Adapter, so its bytes are identified too, with the Core library they share.
 $runtimeSha256 = [ordered]@{}
-foreach ($file in 'cookdown-scom-mcp.exe', 'Cookdown.Scom.Mcp.Adapter.dll', 'Cookdown.Scom.Mcp.Adapter.pdb', 'Cookdown.Scom.Mcp.Core.dll') {
+foreach ($file in 'cookdown-scom-mcp.exe', 'Cookdown.Scom.Mcp.Adapter.dll', 'Cookdown.Scom.Mcp.Core.dll') {
     $runtimeSha256[$file] = (Get-FileHash -LiteralPath (Join-Path $runtime $file)).Hash
+}
+$adapterSymbols = Join-Path $runtime 'Cookdown.Scom.Mcp.Adapter.pdb'
+if (Test-Path -LiteralPath $adapterSymbols -PathType Leaf) {
+    $runtimeSha256['Cookdown.Scom.Mcp.Adapter.pdb'] = (Get-FileHash -LiteralPath $adapterSymbols).Hash
 }
 
 function Invoke-RecoveryCheck([string] $Profile, [string] $Fault, [int] $FaultBefore, [string[]] $Calls, [string] $Tool = 'scom_find_management_packs') {
+    if ($Fault -like 'Dispose*' -and -not (Test-Path -LiteralPath $adapterSymbols -PathType Leaf)) {
+        throw 'Debugger fault injection requires the Adapter PDB from the same build as the selected host.'
+    }
     $lab = Get-ConnectionRecoveryLab $Profile
     $name = 'connection-recovery-' + [guid]::NewGuid().ToString('N')
     $scratch = "$root/tests/.out/$name"
@@ -21,10 +28,14 @@ function Invoke-RecoveryCheck([string] $Profile, [string] $Fault, [int] $FaultBe
     $manifest = "$scratch/frozen-runtime.json"
     New-FrozenRuntimeManifest $runtime $manifest
     $checkStarted = Get-Date
+    $launcherArguments = @('-NoProfile', '-NonInteractive', '-File', "$PSScriptRoot/Start-ConnectionRecoveryFaultHost.ps1",
+        '-Profile', $Profile, '-FrozenManifest', $manifest, '-Scratch', $scratch, '-Fault', $Fault, '-FaultBefore', [string]$FaultBefore,
+        '-HostExecutable', $hostPath, '-ExpectedSha256', $hostSha256)
+    if ($EnableWrites) { $launcherArguments += '-EnableWrites' }
+    if ($DisableDataWarehouse) { $launcherArguments += '-DisableDataWarehouse' }
     $config = @{ mcpServers = @{ 'cookdown-scom-mcp' = @{
         command = (Get-Process -Id $PID).Path
-        args = @('-NoProfile', '-NonInteractive', '-File', "$PSScriptRoot/Start-ConnectionRecoveryFaultHost.ps1",
-            '-Profile', $Profile, '-FrozenManifest', $manifest, '-Scratch', $scratch, '-Fault', $Fault, '-FaultBefore', [string]$FaultBefore)
+        args = $launcherArguments
     } } }
     $configPath = "$root/.claude/scom-$name.json"
     $numbered = for ($i = 0; $i -lt $Calls.Count; $i++) { "$($i + 1). $($Calls[$i])" }

@@ -28,6 +28,67 @@ foreach ($name in 'expected-resolution-state.json', 'expected-recent-alerts.json
 
 Each checkout reads its own local values. For a second worktree using the same lab, copy the fixture JSON to the same relative path. Tools that honor `.worktreeinclude` can copy these inputs when creating a worktree. Story scripts live under `specs/<story>/tests/`. A passing run writes its summary to the ignored results directory.
 
+## Run against the signed ZIP candidate
+
+Verify the archive checksum and publisher, then extract the ZIP to a permanent lab directory.
+Use the executable SHA-256 recorded when the signed release workflow verified both archives.
+Use a local profile for the intended lab account and group. Keep the profile and logs out of
+source control.
+
+```powershell
+$candidate = @{
+    Profile = 'lab'
+    HostExecutable = 'C:\ScomLab\candidate\cookdown-scom-mcp.exe'
+    ExpectedSha256 = '<verified executable SHA-256>'
+}
+./tests/Invoke-McpStdio.ps1 @candidate -ListTools -DisableDataWarehouse
+./tests/Invoke-McpStdio.ps1 @candidate -ExpectedManagementGroup '<expected group>' -DisableDataWarehouse
+./specs/011-alert-actions/tests/test-alert-actions-happy.ps1 @candidate -DisableDataWarehouse
+```
+
+The local launcher checks the executable hash before starting it. Add `-EnableWrites` explicitly
+for the alert update and action execution stories. The enabled discovery test checks the write
+route and the default discovery test checks the console route. The production permissions of the
+profile's SCOM account still apply.
+
+```powershell
+./specs/011-alert-actions/tests/test-alert-actions-happy.ps1 @candidate -EnableWrites -DisableDataWarehouse
+./specs/010-update-alert/tests/test-update-alert-unknown-state.ps1 @candidate -EnableWrites -DisableDataWarehouse
+./specs/010-update-alert/tests/test-update-alert-happy.ps1 @candidate -EnableWrites -DisableDataWarehouse
+```
+
+The happy update closes the disposable fixture alert. Run the action execution story only with
+the documented fixture and the existing approval switch for the exact marker actions. Create its
+frozen inventory from the verified extraction before the first run.
+
+```powershell
+$runtime = Split-Path -Parent $candidate.HostExecutable
+$frozenManifest = 'C:\ScomLab\candidate.manifest.json'
+$inventory = @(Get-ChildItem -LiteralPath $runtime -File -Recurse | ForEach-Object {
+    @{ path = [IO.Path]::GetRelativePath($runtime, $_.FullName).Replace('\', '/'); sha256 = (Get-FileHash -LiteralPath $_.FullName).Hash }
+})
+ConvertTo-Json -InputObject $inventory | Set-Content -LiteralPath $frozenManifest -Encoding utf8
+./specs/022-execute-scom-action/tests/test-execute-action-run.ps1 @candidate -FrozenManifest $frozenManifest `
+    -EnableWrites -DisableDataWarehouse -ApproveExactFixtureActions
+```
+
+For remote stdio, stage the ZIP on the named lab server. Put `WinRmComputerName`, `Executable`,
+`Sha256` and optional `SdkPath` in an ignored deployment JSON file. Pass that file with
+`-WinRmDeployment` in place of the local executable and hash parameters. The WinRM relay verifies
+the host and executable hash remotely. It applies the requested capability flags and keeps the
+deployment's management server authoritative.
+
+```powershell
+./tests/Invoke-McpStdio.ps1 -Profile lab -WinRmDeployment 'tests/.out/candidate-deployment.json' `
+    -ListTools -EnableWrites -DisableDataWarehouse
+```
+
+The two story 014 offline-help checks take `-Deployment $runtime -ExpectedSha256 $candidate.ExpectedSha256`.
+The story 028 service-stop and service-restart checks accept the same local candidate parameters as
+the examples above. Use the designated lab window. Debugger-injected disposal checks need the
+matching Adapter PDB and debugger setup. The distribution ZIP omits debug symbols.
+[SCOMLab acceptance matrix](../../docs/migration-plan.md#scomlab-acceptance-matrix)
+
 ## Custom resolution state
 
 Stories 003 and 004 use `tests/fixtures/local/expected-resolution-state.json`. Select a custom state from the lab catalogue and record its integer code and exact display name. The code is between 1 and 254 and must be available for custom use. When asked to list resolution states, the tool should return this entry with `isSystem: false`.

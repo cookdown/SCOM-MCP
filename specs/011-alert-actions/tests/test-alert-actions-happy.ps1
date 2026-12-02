@@ -5,7 +5,12 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)]
-    [string] $Profile
+    [string] $Profile,
+    [string] $HostExecutable,
+    [string] $ExpectedSha256,
+    [string] $WinRmDeployment,
+    [switch] $EnableWrites,
+    [switch] $DisableDataWarehouse
 )
 
 $ErrorActionPreference = 'Stop'
@@ -105,7 +110,11 @@ $monitorState = $fixture['monitorState']
 
 # --- Run.
 $alertId = $ids['alertId'].ToString('D')
-$out = & "$root/tests/Invoke-McpTest.ps1" -Profile $Profile -Tool scom_get_alert_actions `
+$launch = @{
+    Profile = $Profile; HostExecutable = $HostExecutable; ExpectedSha256 = $ExpectedSha256
+    WinRmDeployment = $WinRmDeployment; EnableWrites = $EnableWrites; DisableDataWarehouse = $DisableDataWarehouse
+}
+$out = & "$root/tests/Invoke-McpTest.ps1" @launch -Tool scom_get_alert_actions `
     -Prompt "Call scom_get_alert_actions once with alertId set to $alertId, then report its result."
 $harnessExit = $LASTEXITCODE
 $json = $out -join "`n"
@@ -168,9 +177,17 @@ $lines += if ($actual -ceq $monitorName) { "PASS $label" }
           else { "FAIL ${label}: it is '$actual'" }
 
 # 5
+. "$root/tests/ScomMcpLabProfile.ps1"
+$profileServer = Get-ScomMcpLabProfile $Profile
+$hostArguments = @(Get-ScomMcpLabHostArguments $profileServer -EnableWrites:$EnableWrites)
+$expectedRoute = if (Test-ScomMcpLabWritesEnabled $hostArguments) { 'scom_update_alert' } else { 'console' }
 $actual = Get-Field $update 'runWith'
-$lines += if ($actual -ceq 'scom_update_alert') { 'PASS update.runWith is scom_update_alert' }
-          else { "FAIL update.runWith is scom_update_alert: it is '$actual'" }
+$lines += if ($actual -ceq $expectedRoute) { "PASS update.runWith is $expectedRoute" }
+          else { "FAIL update.runWith should be ${expectedRoute}: it is '$actual'" }
+if ($expectedRoute -ceq 'console') {
+    $lines += if ((Get-Field $update 'consoleHint') -match 'Operations console') { 'PASS update has console guidance' }
+              else { 'FAIL update has no console guidance' }
+}
 $fields = @(Get-Field $update 'fields' | Where-Object { $null -ne $_ })
 $label = "update.fields is exactly the $($expectedFields.Count) change inputs, in order"
 $lines += if ($fields.Count -eq $expectedFields.Count -and -not (Compare-Object $fields $expectedFields -SyncWindow 0 -CaseSensitive)) { "PASS $label" }

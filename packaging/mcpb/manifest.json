@@ -29,11 +29,11 @@
         "SCOM_SERVER": "${user_config.management_server}",
         "SCOM_SDK_PATH": "${user_config.sdk_path}",
         "SCOM_RAW_RETENTION": "${user_config.raw_retention}",
-        "SCOM_HOURLY_RETENTION": "${user_config.hourly_retention}",
-        "SCOM_DISABLE_DATA_WAREHOUSE": "${user_config.disable_data_warehouse}"
+        "SCOM_HOURLY_RETENTION": "${user_config.hourly_retention}"
       },
       "args": [
-        "--enable-writes=${user_config.enable_writes}"
+        "--enable-writes=${user_config.enable_writes}",
+        "--disable-data-warehouse=${user_config.disable_data_warehouse}"
       ]
     }
   },
