@@ -55,3 +55,11 @@ Run `tests/Test-ScomLabOperatorReads.ps1 -HostExecutable <candidate-exe> -Expect
 | Local and dependency trees | Compare an unhealthy monitor ID, state and depth with Health Explorer. Check Success branches with `includeHealthy: true` and pruning by default. Force a budget cutoff with `limit: 1` or `maxDepth: 0`. On a dependency roll-up, verify a member appears in the canonical tree beyond the selected object's local hierarchy. |
 | Monitor transitions | Use a flapping monitor whose object's top-level health stays constant. Compare its ID, UTC timestamps and old/new states with Health Explorer. Repeat after it recovers using its monitor ID, and force the event limit. |
 | Ending maintenance | Compare recursive and one-level coverage, reason, user and scheduled end with the console. Use a shared name fragment for a window ending inside the requested interval and one ending outside it. Require the nearer window only, with accurate matching total and truncation at the selected limit. |
+
+### PR 21 fixture verification
+
+On 2 December 2026 a synthetic computer's hosted operating system held its root in Error. The computer's own SDK event monitor then changed from Success to Error at 21:29:38.977 UTC and back to Success at 21:30:08.990 UTC. Native SDK history placed the root in Error before both events and recorded zero root transitions between them. The first cycle on the newly discovered monitor had an Uninitialized departure, so the test used the subsequent full reversal.
+
+Pass the synthetic computer's GUID as `-FlappingObjectId` to [Test-ScomLabOperatorReads.ps1](../tests/Test-ScomLabOperatorReads.ps1) to verify a particular setup. With that option the check requires a qualifying native leaf and root history on that object. Both the merged host and PR 21 matched the native leaf event IDs, UTC timestamps and states. Both passed all 19 operator checks, including the positive ending-soon maintenance case. [Populated maintenance results](../specs/006-maintenance-overview/research.md#populated-scomlab-timing)
+
+At handback the seven maintenance targets had regained their recorded Healthy state. SCOM showed zero active maintenance windows and zero open alerts on the two disposable objects. Both disposable objects were removed after their monitors recovered.

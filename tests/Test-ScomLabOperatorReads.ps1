@@ -5,7 +5,8 @@ param(
     [Parameter(Mandatory)][ValidatePattern('^[0-9a-fA-F]{64}$')][string] $ExpectedSha256,
     [string] $LabSettingsPath = $env:SCOM_LAB_SETTINGS,
     [string] $SdkPath = $env:SCOM_SDK_PATH,
-    [string] $OutputPath
+    [string] $OutputPath,
+    [Nullable[guid]] $FlappingObjectId
 )
 
 $ErrorActionPreference = 'Stop'
@@ -93,6 +94,10 @@ $nativeStart = New-Launcher (Get-Command powershell.exe).Source
 [void] $nativeStart.Environment.Remove('PSModulePath')
 foreach ($arg in '-NoProfile', '-NonInteractive', '-File', (Join-Path $PSScriptRoot 'fixtures/lab/scripts/Get-ReconciledOperatorReadFixtures.ps1')) {
     [void] $nativeStart.ArgumentList.Add($arg)
+}
+if ($null -ne $FlappingObjectId) {
+    $nativeStart.ArgumentList.Add('-FlappingObjectId')
+    $nativeStart.ArgumentList.Add($FlappingObjectId.ToString('D'))
 }
 $native = [Diagnostics.Process]::Start($nativeStart)
 try {
@@ -322,6 +327,9 @@ try {
 
     Record-Check 'flapping monitor with static top-level health' {
         $expected = $fixture.flapping
+        if ($null -ne $FlappingObjectId) {
+            Assert-That ($expected.objectId -eq $FlappingObjectId.ToString('D')) 'Check the selected fixture object has a native flapping unit monitor and stable root.'
+        }
         if (-not $expected.Count) { return 'gap' }
         Assert-That ($expected.objectId -and $expected.monitorId -and $expected.rootId -and
             $expected.topLevelState -cin 'Success', 'Warning', 'Error') 'Check the native unit-monitor fixture is incomplete.'

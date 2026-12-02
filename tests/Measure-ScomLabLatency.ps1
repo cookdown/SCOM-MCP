@@ -4,6 +4,8 @@ param(
     [Parameter(Mandatory)][string] $HostExecutable,
     [Parameter(Mandatory)][datetimeoffset] $Since,
     [ValidateRange(1, 50)][int] $WarmSamples = 5,
+    [ValidateRange(1, 200)][int] $MaintenanceLimit = 5,
+    [ValidateRange(1, 87600)][int] $EndingWithinHours = 24,
     [guid] $FirstAlertId,
     [string] $LabSettingsPath = $env:SCOM_LAB_SETTINGS,
     [switch] $SourceHost
@@ -64,8 +66,15 @@ function Invoke-Sample([string] $Name, [string] $Method, [hashtable] $Parameters
             { $_ -in 'maintenance','ending-soon' } { foreach ($item in $value.objects) { $item.id } }
         }
         $digest = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes(($ids -join ','))))
-        $samples.Add([ordered]@{operation = $Name; iteration = $Iteration; ms = [math]::Round($elapsed, 2);
-            alerts = $value.alerts.Count; objects = $value.objects.Count; truncated = $value.truncated; orderedIdsSha256 = $digest})
+        $sample = [ordered]@{operation = $Name; iteration = $Iteration; ms = [math]::Round($elapsed, 2);
+            alerts = $value.alerts.Count; objects = $value.objects.Count; truncated = $value.truncated; orderedIdsSha256 = $digest}
+        if ($Name -in 'maintenance','ending-soon') {
+            $sample.total = $value.total
+            $sample.distinctClasses = @($value.objects | ForEach-Object { $_.class.id } | Sort-Object -Unique).Count
+            $details = ConvertTo-Json -InputObject $value.objects -Depth 10 -Compress
+            $sample.objectsSha256 = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($details)))
+        }
+        $samples.Add($sample)
         return $value
     } finally { $deadline.Dispose() }
 }
@@ -89,12 +98,13 @@ try {
         if ($alertId) {
             $null = Invoke-Sample 'alert-detail' 'tools/call' @{name = 'scom_get_alert'; arguments = @{id = $alertId}} $iteration
         }
-        $null = Invoke-Sample 'maintenance' 'tools/call' @{name = 'scom_list_maintenance'; arguments = @{limit = 5}} $iteration
+        $null = Invoke-Sample 'maintenance' 'tools/call' @{name = 'scom_list_maintenance'; arguments = @{limit = $MaintenanceLimit}} $iteration
         if (-not $SourceHost) {
-            $null = Invoke-Sample 'ending-soon' 'tools/call' @{name = 'scom_list_maintenance'; arguments = @{limit = 5; endingWithinHours = 24}} $iteration
+            $null = Invoke-Sample 'ending-soon' 'tools/call' @{name = 'scom_list_maintenance'; arguments = @{limit = $MaintenanceLimit; endingWithinHours = $EndingWithinHours}} $iteration
         }
     }
-    [ordered]@{sha256 = (Get-FileHash -LiteralPath $exe).Hash; since = $cutoff; samples = $samples} | ConvertTo-Json -Depth 5
+    [ordered]@{sha256 = (Get-FileHash -LiteralPath $exe).Hash; since = $cutoff; maintenanceLimit = $MaintenanceLimit;
+        endingWithinHours = $EndingWithinHours; samples = $samples} | ConvertTo-Json -Depth 5
 } finally {
     $process.StandardInput.Close()
     if (-not $process.WaitForExit(5000)) { $process.Kill($true) }

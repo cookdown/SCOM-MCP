@@ -58,7 +58,7 @@ Then take the first `limit`. `truncated` is `total > rows`.
 
 ## R4 The class name
 
-**PR 21 amendment, 2026-12-02.** Fetch the distinct class IDs on the returned page through a single `EntityTypes.GetClasses(ICollection<Guid>)` call. An empty page skips the lookup. On SCOMLab, a batch of 24 class IDs returned the same display names as 24 individual `GetClass` calls. A batch containing a valid and an unknown ID returned only the valid class, so dictionary misses preserve the ID-only output. This saves SDK calls and keeps labels scoped to the current request. The native probe used already loaded class metadata, and the end-to-end timing run had zero active maintenance objects. It provides no populated-page latency estimate.
+**PR 21 amendment, 2026-12-02.** Fetch the distinct class IDs on the returned page through a single `EntityTypes.GetClasses(ICollection<Guid>)` call. An empty page skips the lookup. On SCOMLab, a batch of 24 class IDs returned the same display names as 24 individual `GetClass` calls. A batch containing a valid and an unknown ID returned only the valid class, so dictionary misses preserve the ID-only output. This saves SDK calls and keeps labels scoped to the current request. The native probe used already loaded class metadata. The populated SCOMLab comparison below measures the whole tool call.
 
 The ending-soon filter still needs the current window for each flagged object matching the name criterion to determine the total and earliest end time. R3 records why that read is per object. The ordinary list continues to read windows only for the returned page.
 
@@ -69,6 +69,21 @@ The ending-soon filter still needs the current window for each flagged object ma
 **Build note (2026-11-18)**: `LeastDerivedNonAbstractMonitoringClassId` is marked `[Obsolete]` in this SDK, with the message "Use this.LeastDerivedNonAbstractManagementPackClassId". Warnings are errors here, so the code reads `LeastDerivedNonAbstractManagementPackClassId`. It is the same class ID.
 
 **Rejected**: a connection-level class cache. The spec allows one (FR-009), but this story has no measured need.
+
+### Populated SCOMLab timing
+
+On 2 December 2026 seven synthetic fixture objects across four classes had active OneLevel windows. Six ended 38–43 minutes after setup and one ended after 90 minutes. The one-hour filter therefore had a known set of six matches among seven candidates. All four query shapes returned identical ordered object and window details on merged main (`997b563`) and the PR host (`206226f`), including class labels, scheduled ends and setters. Each build reported the expected total and truncation flag on every sample.
+
+| Request | Returned / matching | Main median | PR 21 median |
+| --- | ---: | ---: | ---: |
+| Plain list, limit 5 | 5 / 7 | 67.88 ms | 68.78 ms |
+| Ending within one hour, limit 5 | 5 / 6 | 78.40 ms | 82.98 ms |
+| Plain list, limit 200 | 7 / 7 | 79.36 ms | 77.96 ms |
+| Ending within one hour, limit 200 | 6 / 6 | 82.61 ms | 78.71 ms |
+
+Each median uses 16 warm stdio calls from the same workstation, account, SDK and management group. Two fresh processes per build each supplied one first-use observation and eight warm samples. For limit 5 the process order was main–PR–PR–main. Limit 200 reversed the order. First-use observations were excluded from the table. The observed ranges overlapped in all four comparisons. Batching reduces class lookups per populated page, while elapsed time showed no consistent improvement at this fixture size.
+
+To repeat the comparison, run [Measure-ScomLabLatency.ps1](../../tests/Measure-ScomLabLatency.ps1) on both executables with the same `-Since`, `-WarmSamples 8`, `-EndingWithinHours 1` and each `-MaintenanceLimit`. Compare totals, row counts, truncation flags and the full ordered `objectsSha256` digest before comparing timings.
 
 ## R5 Times
 
