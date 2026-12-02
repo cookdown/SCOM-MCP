@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for considering a contribution. Issues, discussion and pull requests are all welcome.
+We welcome feedback from anyone using Cookdown SCOM MCP. Tell us what worked, what got in the way, or which SCOM task you would like help with. [Share feedback](https://github.com/cookdown/SCOM-MCP/issues/new?template=feedback.md) · [Report a bug or request a feature](https://github.com/cookdown/SCOM-MCP/issues/new/choose)
 
 ## Projects and prerequisites
 
@@ -98,6 +98,8 @@ For live acceptance, use an authorized lab and the packaged executable.
   cautious administrators.
 
 ## Pull requests
+
+Documentation fixes and code changes are welcome. GitHub fills in the description when you open a pull request. [Pull request template](.github/PULL_REQUEST_TEMPLATE.md)
 
 - Branch from `main`.
 - Keep the change focused, and say in the description what you verified and how — especially

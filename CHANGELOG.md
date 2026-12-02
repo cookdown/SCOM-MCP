@@ -11,6 +11,7 @@ is alerting, and how a counter has behaved over time.
 
 ### Added
 
+- A community feedback issue template for operator experiences, documentation suggestions and community tools.
 - **MCP server over stdio**, targeting .NET Framework 4.8 because the SCOM SDK's WCF client
   cannot run on .NET 8 or later. Diagnostics go to `stderr`; `stdout` carries only the
   protocol.

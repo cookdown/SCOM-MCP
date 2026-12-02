@@ -4,6 +4,6 @@
 
 [Give a representative operator workflow, the source and freshness of its data, and any actions that can change SCOM. Link to the tool catalogue or describe how to discover the installed tools.]
 
-[Identify the evidence used, the revision or date reviewed and any important unknowns. Link to the provider's sources and support channel.]
+[Link to the community project's SCOM implementation at the revision you checked. Note any important unknowns and where operators can give the maintainers feedback.]
 
-[Back to SCOM MCP options](https://github.com/squaredup/cookdown-mcp-for-scom/wiki/SCOM-MCP-Options)
+[Back to SCOM MCP options](https://github.com/cookdown/SCOM-MCP/blob/main/docs/wiki/SCOM-MCP-Options.md)

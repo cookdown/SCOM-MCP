@@ -1,8 +1,8 @@
 # Getting started with Claude Code on Windows
 
-Use Claude Code from a native Windows terminal on the machine that can reach your SCOM management server. Cookdown’s installer registers the local executable with Claude Code for your Windows user.
+Use Claude Code from a native Windows terminal on the machine that can reach your SCOM management server. Cookdown SCOM MCP’s installer registers the local executable with Claude Code for your Windows user.
 
-## Register Cookdown
+## Register Cookdown SCOM MCP
 
 1. Check that `claude --version` runs and that you can start a Claude Code session. Install the Microsoft SCOM SDK on this machine. Follow the shared instructions to extract the administrator’s ZIP to a permanent folder or build the host in Release. [Install from ZIP](Install-from-ZIP.md) · [Build from source](Getting-Started.md#build-from-source)
 2. Open PowerShell as the Windows user who runs Claude Code. From the extracted folder containing `cookdown-scom-mcp.exe`, run the command below. From a source checkout, run `.\tools\setup\Install-CookdownScomMcp.ps1 -Client Code` at the repository root.
@@ -16,7 +16,7 @@ Use Claude Code from a native Windows terminal on the machine that can reach you
 
 ## Check which account SCOM sees
 
-> Use Cookdown’s `scom_test_connection`. Report the management server, management group and account SCOM sees.
+> Use Cookdown SCOM MCP’s `scom_test_connection`. Report the management server, management group and account SCOM sees.
 
 Look for `isConnected: true` and compare `managementServer`, `managementGroup` and `identity` with the environment you intended to use. Then ask for a small, read-only result.
 
@@ -30,4 +30,4 @@ In the installation folder, run `.\Install-CookdownScomMcp.ps1 -Remove -Client C
 
 ## Verification
 
-On 28 November 2026, Claude Code 2.1.332 called `scom_test_connection` through a registration produced by the extracted ZIP. SCOM returned the expected management group and saved account. On 29 November the same CLI reported **Connected** for a fresh Cookdown 0.1.0 installation. A separate MCP check using that entry returned both the expected identity and five recent alerts. A Claude usage limit interrupted that day’s chat before its first tool call. [Package test](https://github.com/squaredup/cookdown-mcp-for-scom/blob/f60e901ea2527e186280296404f008771804de09/specs/027-package-script/tests/test-package-happy.ps1)
+On 28 November 2026, Claude Code 2.1.332 called `scom_test_connection` through a registration produced by the extracted ZIP. SCOM returned the expected management group and saved account. On 29 November the same CLI reported **Connected** for a fresh Cookdown SCOM MCP 0.1.0 installation. A separate MCP check using that entry returned both the expected identity and five recent alerts. A Claude usage limit interrupted that day’s chat before its first tool call. [Package test](https://github.com/squaredup/cookdown-mcp-for-scom/blob/f60e901ea2527e186280296404f008771804de09/specs/027-package-script/tests/test-package-happy.ps1)

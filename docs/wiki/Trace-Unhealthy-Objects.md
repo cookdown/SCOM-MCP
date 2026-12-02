@@ -8,7 +8,7 @@ DC01 has a yellow icon in Windows Computers. Find out which monitor turned yello
 
 ## Start with the yellow computer
 
-*ScomLabFast · 29 November 2026, 12:05 UTC · Sol 6 with Cookdown MCP*
+*ScomLabFast · 29 November 2026, 12:05 UTC · Sol 6 with Cookdown SCOM MCP*
 
 **Operator**
 

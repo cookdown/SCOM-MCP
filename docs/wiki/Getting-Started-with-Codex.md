@@ -1,6 +1,6 @@
 # Get started with Codex on Windows
 
-Use the native Windows Codex CLI on a machine that can reach your SCOM management server. Codex starts the Cookdown executable locally over standard input and output (stdio). Install the x64 .NET Framework 4.8 runtime and the SCOM SDK on that machine. Your SCOM account controls which alerts and objects you can see. [Install from ZIP](Install-from-ZIP.md) · [Build from source](Getting-Started.md#build-from-source)
+Use the native Windows Codex CLI on a machine that can reach your SCOM management server. Codex starts the Cookdown SCOM MCP executable locally over standard input and output (stdio). Install the x64 .NET Framework 4.8 runtime and the SCOM SDK on that machine. Your SCOM account controls which alerts and objects you can see. [Install from ZIP](Install-from-ZIP.md) · [Build from source](Getting-Started.md#build-from-source)
 
 ## Prepare the host and sign in
 
@@ -33,9 +33,9 @@ $target = 'cookdown-scom-codex'
 
 Check that setup reports the expected group and account. `-Client None` lets setup check the connection while you register Codex in the next step. Credentials stay in the Windows user's vault.
 
-For **integrated Windows sign-in**, run setup with `-UseWindowsIdentity` in place of `-Credential (Get-Credential) -CredentialTarget $target`. This uses the default credential target and removes any saved entry there. Check whether another client uses it before choosing integrated sign-in. When registering Codex below, omit the whole `--env "SCOM_CREDENTIAL_TARGET=$target"` argument so Cookdown can use the Windows identity. [Credential selection](https://github.com/cookdown/SCOM-MCP/blob/main/docs/configuration.md#management-server-and-scom-credentials)
+For **integrated Windows sign-in**, run setup with `-UseWindowsIdentity` in place of `-Credential (Get-Credential) -CredentialTarget $target`. This uses the default credential target and removes any saved entry there. Check whether another client uses it before choosing integrated sign-in. When registering Codex below, omit the whole `--env "SCOM_CREDENTIAL_TARGET=$target"` argument so Cookdown SCOM MCP can use the Windows identity. [Credential selection](https://github.com/cookdown/SCOM-MCP/blob/main/docs/configuration.md#management-server-and-scom-credentials)
 
-## Register Cookdown
+## Register Cookdown SCOM MCP
 
 Run this once from the same PowerShell session. These variables point Codex to the SDK, management server and saved credential. The executable must stay with its companion files.
 
@@ -60,11 +60,11 @@ Check for `isConnected: true` and compare `managementServer`, `managementGroup` 
 
 > Call `scom_list_recent_alerts` with a limit of five. How many visible alerts were raised in the last 24 hours, up to that limit?
 
-An empty list is a valid result for the selected identity and time window. If the client cannot find the host, check the executable path and start a fresh Codex session. If Cookdown loads but SCOM refuses the connection, check the SDK path, credential target and network access from Windows. [Connection tool](Test-Connection.md) · [Troubleshooting](Troubleshooting.md)
+An empty list is a valid result for the selected identity and time window. If the client cannot find the host, check the executable path and start a fresh Codex session. If Cookdown SCOM MCP loads but SCOM refuses the connection, check the SDK path, credential target and network access from Windows. [Connection tool](Test-Connection.md) · [Troubleshooting](Troubleshooting.md)
 
 ## Remove the registration
 
-Exit Codex sessions using Cookdown. Run the following as the Windows user who registered it, setting `$installerPath` as above if you opened a new shell. The installer command removes the dedicated credential created in the saved-account example. Skip that command for integrated sign-in or if another registration still uses the credential.
+Exit Codex sessions using Cookdown SCOM MCP. Run the following as the Windows user who registered it, setting `$installerPath` as above if you opened a new shell. The installer command removes the dedicated credential created in the saved-account example. Skip that command for integrated sign-in or if another registration still uses the credential.
 
 ```powershell
 codex mcp remove cookdown-scom-mcp
@@ -74,4 +74,4 @@ codex mcp list
 
 ## Verification
 
-On 29 November 2026, native Windows Codex CLI 0.170.0 registered the extracted 0.1.0 package and discovered 22 Cookdown tools in a fresh Codex client session. That session and a separate `codex exec` conversation using the same settings both called the connection and recent-alert tools. In each run the saved account matched the expected identity, server and group in Fast Lab, and the alert query returned five rows at the requested limit. The isolated registrations and saved credentials were removed. Integrated sign-in remains a separate verification path.
+On 29 November 2026, native Windows Codex CLI 0.170.0 registered the extracted 0.1.0 package and discovered 22 Cookdown SCOM MCP tools in a fresh Codex client session. That session and a separate `codex exec` conversation using the same settings both called the connection and recent-alert tools. In each run the saved account matched the expected identity, server and group in Fast Lab, and the alert query returned five rows at the requested limit. The isolated registrations and saved credentials were removed. Integrated sign-in remains a separate verification path.

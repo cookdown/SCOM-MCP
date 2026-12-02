@@ -141,7 +141,7 @@ Two things worth knowing when you read the answers:
 | _"matched N monitored objects, so it is ambiguous"_  | Expected, not a fault. A computer, its operating system and its health service all answer to the computer's name, so the assistant is asked to pick one of the ids it was handed.  |
 | A health question comes back with no monitors at all  | Healthy monitors are left out unless asked for, so an object with nothing wrong has nothing to report. Ask for the healthy ones to see the whole tree.                              |
 
-Still stuck? [Open an issue](https://github.com/cookdown/SCOM-MCP/issues) — the startup log,
+Still stuck? [Report a bug](https://github.com/cookdown/SCOM-MCP/issues/new?template=bug_report.yml) — the startup log,
 which names the SDK version it loaded and the management group it reached, is the most useful
 thing to include.
 
@@ -164,7 +164,11 @@ Found a vulnerability? Please report it privately, as described in [SECURITY.md]
 | Verify a download, or build artifacts yourself     | [Releases](docs/releasing.md)                    |
 | Contribute code                                    | [CONTRIBUTING.md](CONTRIBUTING.md)               |
 
-Contributions are very welcome, and you do not need a SCOM estate to make one. Most of the
+## Feedback and contributions
+
+How did Cookdown SCOM MCP work on your last shift? Tell us which tool helped, where a walkthrough was unclear, or what you still had to do in the console. [Share feedback](https://github.com/cookdown/SCOM-MCP/issues/new?template=feedback.md) · [Report a bug or request a feature](https://github.com/cookdown/SCOM-MCP/issues/new/choose)
+
+Documentation and code contributions are welcome. Describe what you changed and how you checked it in the [pull request template](.github/PULL_REQUEST_TEMPLATE.md). You do not need a SCOM estate to contribute. Most of the
 logic lives in `CookdownCommunity.Scom.Mcp.Core`, which builds and tests on any OS.
 
 ```bash
