@@ -51,7 +51,11 @@ function Assert-That([bool] $Condition, [string] $Message) {
 function Record-Check([string] $Name, [scriptblock] $Assertion) {
     try {
         $status = & $Assertion
-        $checks.Add(@{ check = $Name; status = $(if ($status -eq 'gap') { 'fixture gap' } else { 'passed' }) })
+        $record = @{ check = $Name; status = $(if ($status -eq 'gap') { 'fixture gap' } else { 'passed' }) }
+        if ($status -cin '24-hour cutoff', 'explicit cutoff', 'stable Healthy top-level state', 'stable Warning or Error top-level state') {
+            $record.fixture = $status
+        }
+        $checks.Add($record)
     } catch {
         # Error messages from native tools stay in memory. Keep only our own static failure text.
         $reason = if ($_.Exception.Message -match '^(Check|MCP) [a-zA-Z0-9 _.:-]+[.]$') { $_.Exception.Message } else { 'Check failed an unexpected assertion.' }
@@ -128,11 +132,25 @@ try {
     }
 
     Record-Check 'old recently edited alert excluded from recent' {
-        $old = $fixture.active | Where-Object { [datetimeoffset]$_.raised -lt [datetimeoffset]$fixture.since -and [datetimeoffset]$_.modified -ge [datetimeoffset]$fixture.since } | Select-Object -First 1
-        if (-not $old) { return 'gap' }
-        $recent = Invoke-LabTool 'scom_list_recent_alerts' @{ since = ([datetimeoffset]$fixture.since).ToString('o'); limit = 200 }
-        $active = Invoke-LabTool 'scom_find_alerts' @{ nameContains = $old.name; entityDisplayName = $old.source; limit = 200 }
-        Assert-That ($old.id -cnotin $recent.alerts.id -and $old.id -cin $active.alerts.id) 'Check raised-time search included an old alert or active search missed it.'
+        $proof = $fixture.editedAlert
+        if (-not $proof.Count) { return 'gap' }
+        $old = $proof.alert
+        $cutoff = [datetimeoffset] $proof.cutoff
+        $before = [datetimeoffset] $proof.before
+        Assert-That ($before -lt [datetimeoffset] $old.raised -and [datetimeoffset] $old.raised -lt $cutoff -and
+            $cutoff -lt [datetimeoffset] $old.modified -and $old.id -cin $proof.beforeIds -and $old.id -cnotin $proof.raisedIds -and
+            $proof.modifiedCount -ge 1 -and $proof.modifiedCount -lt $proof.limit) 'Check native edited alert timestamps or bounded counts do not distinguish the predicates.'
+        $active = (Invoke-LabTool 'scom_get_alert' @{ id = $old.id; includeContext = $false }).alert
+        Assert-That ($active.id -ceq $old.id -and $active.resolutionState.code -ne 255 -and [datetimeoffset] $active.timeRaised -eq [datetimeoffset] $old.raised -and
+            [datetimeoffset] $active.lastModified -gt $cutoff) 'Check the independently selected alert is still active with the qualifying timestamps.'
+
+        $control = Invoke-LabTool 'scom_list_recent_alerts' @{ since = $before.ToString('o'); limit = $proof.limit }
+        $recent = Invoke-LabTool 'scom_list_recent_alerts' @{ since = $cutoff.ToString('o'); limit = $proof.limit }
+        Assert-That ($control.truncated -eq $false -and $recent.truncated -eq $false -and
+            [datetimeoffset] $control.since -eq $before -and [datetimeoffset] $recent.since -eq $cutoff) 'Check the recent alert control windows were incomplete or had different cutoffs.'
+        Assert-That (($control.alerts.id -join ',') -ceq ($proof.beforeIds -join ',') -and ($recent.alerts.id -join ',') -ceq ($proof.raisedIds -join ',') -and
+            $old.id -cin $control.alerts.id -and $old.id -cnotin $recent.alerts.id) 'Check bounded recent alert membership differs from native raised times.'
+        $proof.mode
     }
 
     Record-Check 'recent Closed selected by raised window and state' {
@@ -287,16 +305,35 @@ try {
         Assert-That ($cut.eventLimitReached -and -not $cut.monitorLimitReached -and $cut.stateChanges[0].id -ceq $expectedEvents[0].id) 'Check event limit omitted the latest transition or reported the wrong coverage.'
     }
 
-    foreach ($scenario in @(
-        @{ name = 'flapping monitor with static top-level health'; fixture = $fixture.flapping }
-        @{ name = 'recovered monitor selected by ID'; fixture = $fixture.recovered }
-    )) {
-        Record-Check $scenario.name {
-            $expected = $scenario.fixture
-            if (-not $expected) { return 'gap' }
-            $actual = Invoke-LabTool 'scom_get_state_changes' @{ entity = $expected.objectId; monitorId = $expected.monitorId; withinHours = 168; limit = 50 }
-            Assert-That ($actual.monitorsExamined[0].id -ceq $expected.monitorId -and $actual.stateChanges[0].id -ceq $expected.events[0].id) 'Check the selected leaf monitor or its latest transition differed from native history.'
+    Record-Check 'flapping monitor with static top-level health' {
+        $expected = $fixture.flapping
+        if (-not $expected.Count) { return 'gap' }
+        Assert-That ($expected.objectId -and $expected.monitorId -and $expected.rootId -and
+            $expected.topLevelState -cin 'Success', 'Warning', 'Error') 'Check the native unit-monitor fixture is incomplete.'
+        $leaf = Invoke-LabTool 'scom_get_state_changes' @{ entity = $expected.objectId; monitorId = $expected.monitorId; withinHours = 168; limit = 500 }
+        Assert-That ($leaf.stateAvailable -and $leaf.monitorsExamined.Count -eq 1 -and $leaf.monitorsExamined[0].id -ceq $expected.monitorId -and
+            -not $leaf.truncated -and $leaf.monitorsWithoutHistory.Count -eq 0) 'Check the selected unit monitor history was incomplete.'
+        foreach ($event in $expected.departed, $expected.recovered) {
+            $actual = $leaf.stateChanges | Where-Object id -CEQ $event.id
+            Assert-That ($actual.oldHealthState -ceq $event.old -and $actual.newHealthState -ceq $event.new -and
+                [datetimeoffset] $actual.timeGenerated -eq [datetimeoffset] $event.time) 'Check the unit monitor did not return both independently observed transitions.'
         }
+        $start = [datetimeoffset] $expected.departed.time
+        $end = [datetimeoffset] $expected.recovered.time
+        $root = Invoke-LabTool 'scom_get_state_changes' @{ entity = $expected.objectId; monitorId = $expected.rootId; withinHours = 168; limit = 500 }
+        Assert-That ($root.stateAvailable -and $root.monitorsExamined.Count -eq 1 -and $root.monitorsExamined[0].id -ceq $expected.rootId -and
+            -not $root.truncated -and $root.monitorsWithoutHistory.Count -eq 0 -and [datetimeoffset] $root.from -le $start -and -not ($root.stateChanges | Where-Object {
+                [datetimeoffset] $_.timeGenerated -ge $start -and [datetimeoffset] $_.timeGenerated -le $end
+            })) 'Check the top-level history is incomplete or changes during the unit-monitor reversal.'
+        if ($expected.topLevelState -ceq 'Success') { return 'stable Healthy top-level state' }
+        'stable Warning or Error top-level state'
+    }
+
+    Record-Check 'recovered monitor selected by ID' {
+        $expected = $fixture.recovered
+        if (-not $expected) { return 'gap' }
+        $actual = Invoke-LabTool 'scom_get_state_changes' @{ entity = $expected.objectId; monitorId = $expected.monitorId; withinHours = 168; limit = 50 }
+        Assert-That ($actual.monitorsExamined[0].id -ceq $expected.monitorId -and $actual.stateChanges[0].id -ceq $expected.events[0].id) 'Check the selected leaf monitor or its latest transition differed from native history.'
     }
 
     Record-Check 'maintenance ending window and details' {
