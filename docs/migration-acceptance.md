@@ -14,7 +14,17 @@ The protected SCOM 2016 build signed and verified the ZIP and MCPB. Each contain
 | MCPB | `8886B76B370BC6118B87EEC765243566164EFD8792DB40BD5DBD99994D664174` |
 | Executable in both archives | `B4FDB1B511F85CE141B9A1EC9E66B194E0C3C260C8DAEAE95F65497A0A691624` |
 
-The workstation verified the signed executable's hash before attempting a fresh read-only SCOMLab comparison. Native SDK preflight returned a socket exception before the first MCP read. The live SQL, writes and restart observations below belong to candidate 2.
+### Restored SCOMLab checks on 2 December 2026
+
+The signed candidate passed **13 of 13 SDK checks** after the lab returned. The runner verified the executable hash and compared identity, management group and overview, pack lookup and paging, inventory, object and group detail, effective monitoring, workflow detail, an alert timeline event and read-only action discovery with independent native observations. [SDK comparison runner](../tests/Test-ScomLabSourceReads.ps1)
+
+The operator runner recorded **17 passed, 0 failed and 1 fixture gap**. It verified the previously missing case of a unit monitor flapping while top-level health stayed at Warning or Error. It also verified that a recently edited alert raised outside the last 24 hours was excluded from recent alerts. The candidate and native SDK agreed that zero maintenance windows ended in the next hour. Positive maintenance details and name filtering still require a matching active window on this build. [Operator comparison runner](../tests/Test-ScomLabOperatorReads.ps1)
+
+The queued and in-flight warehouse cancellation regression passed on this binary using a controlled SQL pre-login. The replacement request reached the listener in 13 ms. The process answered named help and closed normally after two connection attempts and zero SQL commands. [Cancellation runner](../tests/Test-SignedWarehouseCancellation.ps1)
+
+A separate live SDK smoke test started one process per launch mode. Each connected, returned recent alerts, and advertised the expected tools (24 default, 23 warehouse disabled, 26 writes enabled, 25 both switches). All four processes exited normally. SDK calls alone produced zero warehouse discoveries, SQL opens or SQL commands in every mode.
+
+For the live warehouse recheck, the workstation's native SDK successfully discovered the configured SQL server and database. A single integrated SQL connection to that target timed out before authentication. Candidate 3's allowed and denied SQL profiles and native SQL parity therefore require a lab-side run. Candidate 2's 12-run matrix, 49 matched warehouse values and audited write/restart tests are recorded below.
 
 ## Candidate 2 full lab acceptance
 
@@ -75,7 +85,7 @@ The lab host independently verified both archive checksums, both signatures and 
 
 ### Coverage limits
 
-The retained native history contained no example of a unit monitor flapping while its object's top-level state stayed constant. The registration tests exercised the MCPB resolver and actual executable. The native Claude Desktop installation UI remains unverified. WinRM used Negotiate.
+Candidate 2's retained history contained no example of a unit monitor flapping while its object's top-level state stayed constant. The restored-lab candidate 3 run above verified this case. The registration tests exercised the MCPB resolver and actual executable. The native Claude Desktop installation UI remains unverified. WinRM used Negotiate.
 
 Cancellation was verified over MCP against a controlled SQL pre-login, including a second queued request. The live warehouse parity runs completed normally. The restart test exercised read-back after successful submission. A fault between SCOM accepting a write and the SDK returning its acknowledgement remains unverified. A restricted diagnostic returned `submissionUnknown`. No result row appeared. This follows the donor's rule that the SDK may submit before a subsequent read fails. Follow the documented lookup before considering another run. [Action submission contract](../specs/022-execute-scom-action/spec.md) · [Operator guidance](wiki/Execute-Action.md)
 
