@@ -86,11 +86,17 @@ function Invoke-Mode($Mode) {
         if ($serverInfo.name -cne 'cookdown-scom-mcp' -or -not $serverInfo.version) {
             throw 'The launch returned an unexpected MCP server identity.'
         }
+        $expectedMetadata = if ($Mode.writes -and -not $Mode.warehouse) { '+writes.sdk-only' }
+            elseif ($Mode.writes) { '+writes' } elseif (-not $Mode.warehouse) { '+sdk-only' } else { '' }
+        $baseVersion = $serverInfo.version.Split('+')[0]
+        if ($serverInfo.version -cne ($baseVersion + $expectedMetadata)) {
+            throw 'The server identity does not distinguish this catalogue from other launch modes.'
+        }
         $reply = Invoke-Request $process 'tools/list'
         $tools = @($reply.result.tools)
         $names = @($tools.name | Sort-Object -CaseSensitive)
-        if ($reply.result.ttlMs -ne 0 -or $reply.result.cacheScope -cne 'private') {
-            throw 'The list allows a cached catalogue to outlive the current host mode.'
+        if ($reply.result.ttlMs -ne 1800000 -or $reply.result.cacheScope -cne 'private') {
+            throw 'Expected the installed tool catalogue to advertise a private 30-minute cache.'
         }
         $expected = $commonTools + @($writeTools | Where-Object { $Mode.writes })
         if ($Mode.warehouse) { $expected += $warehouseTool }

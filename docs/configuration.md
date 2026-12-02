@@ -5,6 +5,8 @@
 The host reads its capability switches when the process starts. Restart your MCP client after
 changing its configuration so it discovers the new tool list.
 
+Clients can cache the tool catalogue privately for 30 minutes. The default mode reports the package version. Other modes add `+sdk-only`, `+writes` or `+writes.sdk-only` to the MCP version so a client can distinguish their catalogues. If your client persists tools by registration name alone, refresh its tool list when you change modes.
+
 | Launch arguments | SDK reads and recent performance | SQL warehouse history | Alert updates and action execution |
 | --- | --- | --- | --- |
 | None | Available | Available on request | Hidden |

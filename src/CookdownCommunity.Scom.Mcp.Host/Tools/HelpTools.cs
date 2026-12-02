@@ -25,7 +25,7 @@ public static class HelpTools
     {
         var installed = server.ServerOptions.ToolCollection
             ?? throw new InvalidOperationException("The installed tool collection is unavailable.");
-        var version = ThisAssembly.Version;
+        var version = server.ServerOptions.ServerInfo!.Version;
         if (toolName is null)
         {
             var tools = installed.Select(entry => entry.ProtocolTool)

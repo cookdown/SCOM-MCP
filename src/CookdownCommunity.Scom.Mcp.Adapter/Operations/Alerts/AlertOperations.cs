@@ -92,8 +92,7 @@ internal sealed partial class AlertOperations : BaseManagementGroupOperation, IA
             return new RecentAlertList(since, limit, false, new ReadOnlyCollection<RecentAlert>(Array.Empty<RecentAlert>()));
         }
 
-        var cutoff = total > limit ? FindCutoff(since, limit) : since;
-        var expected = cutoff == since ? total : CountRaisedAtOrAfter(cutoff);
+        var (cutoff, expected) = total > limit ? FindCutoff(since, total, limit) : (since, total);
 
         if (expected > MaximumRead)
         {
@@ -1079,11 +1078,11 @@ internal sealed partial class AlertOperations : BaseManagementGroupOperation, IA
     /// </summary>
     /// <remarks>
     /// The alert readers return rows newest <b>last-modified</b> first and cannot be asked for
-    /// another order (research R1), so the first rows read are not the newest raised. Instead,
-    /// find the latest whole second whose count is still at least <paramref name="limit"/>, so
-    /// the sub-window from there holds every one of the newest <paramref name="limit"/>.
+    /// another order (research R1), so the first rows read are not the newest raised.
+    /// Any cutoff with exactly the requested count includes all the newest raised alerts. Allow
+    /// one extra row for truncation. For a dense tie keep narrowing to a one-second interval.
     /// </remarks>
-    private DateTime FindCutoff(DateTime sinceUtc, int limit)
+    private (DateTime Cutoff, int Count) FindCutoff(DateTime sinceUtc, int count, int limit)
     {
         var lo = sinceUtc;
         var hi = CeilingToWholeSecond(DateTime.UtcNow.AddDays(1));
@@ -1093,13 +1092,17 @@ internal sealed partial class AlertOperations : BaseManagementGroupOperation, IA
             throw new InvalidOperationException("At least " + limit + " alerts are dated more than a day in the future, so the newest cannot be found.");
         }
 
-        while (hi - lo > TimeSpan.FromSeconds(1))
+        while (count > limit + 1 && hi - lo > TimeSpan.FromSeconds(1))
         {
-            var mid = FloorToWholeSecond(lo + TimeSpan.FromTicks((hi - lo).Ticks / 2));
+            // hi is a whole second. Bisect backwards so mid is strictly above even a fractional lo.
+            var halfSeconds = (hi - lo).Ticks / TimeSpan.TicksPerSecond / 2;
+            var mid = hi.AddSeconds(-Math.Max(1, halfSeconds));
+            var atMid = CountRaisedAtOrAfter(mid);
 
-            if (CountRaisedAtOrAfter(mid) >= limit)
+            if (atMid >= limit)
             {
                 lo = mid;
+                count = atMid;
             }
             else
             {
@@ -1107,7 +1110,7 @@ internal sealed partial class AlertOperations : BaseManagementGroupOperation, IA
             }
         }
 
-        return lo;
+        return (lo, count);
     }
 
     private static InvalidOperationException TooManyAtCutoff() =>
@@ -1198,9 +1201,6 @@ internal sealed partial class AlertOperations : BaseManagementGroupOperation, IA
         var ticks = remainder == 0 ? value.Ticks : value.Ticks + (TimeSpan.TicksPerSecond - remainder);
         return new DateTime(ticks, DateTimeKind.Utc);
     }
-
-    private static DateTime FloorToWholeSecond(DateTime value) =>
-        new DateTime(value.Ticks - (value.Ticks % TimeSpan.TicksPerSecond), DateTimeKind.Utc);
 
     /// <summary>One alert row as read, before its resolution state is named.</summary>
     private readonly struct AlertRow

@@ -1,5 +1,7 @@
 #Requires -Version 5.1
 # Used by Test-ScomLabOperatorReads.ps1. Stdout carries private fixture data to that caller only.
+param([Nullable[guid]] $FlappingObjectId)
+
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 $stage = 'SDK load'
@@ -245,6 +247,13 @@ try {
     $dependency = $null
     $sourceIds = @($active | Where-Object IsMonitorAlert | Select-Object -ExpandProperty MonitoringObjectId -Unique -First 10)
     $historyFrom = $now.AddHours(-167)
+    if ($null -ne $FlappingObjectId) {
+        $pinnedObject = $group.GetMonitoringObject($FlappingObjectId)
+        $pinnedStates = @(Get-LocalStates $pinnedObject.GetStateHierarchy())
+        if ($pinnedStates.Count -gt 1) {
+            $flapping = Find-FlappingFixture $monitoring $FlappingObjectId $pinnedStates $historyFrom
+        }
+    }
     $closedSources = @($alerts | Where-Object { $_.IsMonitorAlert -and $_.ResolutionState -eq 255 -and $_.LastModified -ge $historyFrom } |
         Sort-Object LastModified -Descending | Select-Object -ExpandProperty MonitoringObjectId -Unique -First 10)
     foreach ($id in @($sourceIds + @($computers | Select-Object -ExpandProperty Id -First 5) + $closedSources | Select-Object -Unique)) {
@@ -289,7 +298,7 @@ try {
                 $transition = @{ objectId = $id.ToString('D'); monitorId = $states[0].state.MonitorId.ToString('D'); events = $topLevelEvents }
             }
         }
-        if ($flapping.topLevelState -cne 'Success') {
+        if ($null -eq $FlappingObjectId -and $flapping.topLevelState -cne 'Success') {
             $witness = Find-FlappingFixture $monitoring $id $states $historyFrom
             if ($witness -and (-not $flapping -or $witness.topLevelState -ceq 'Success')) { $flapping = $witness }
         }
@@ -301,7 +310,10 @@ try {
         try {
             $window = $_.GetMaintenanceWindow()
             if ($window) {
+                $classId = $_.LeastDerivedNonAbstractManagementPackClassId
+                $className = try { $group.EntityTypes.GetClass($classId).DisplayName } catch [Microsoft.EnterpriseManagement.Common.ObjectNotFoundException] { $null }
                 @{ id = $_.Id.ToString('D'); name = $_.DisplayName; windowObject = $window.MonitoringObjectId.ToString('D')
+                    classId = $classId.ToString('D'); className = $className
                     end = Utc $window.ScheduledEndTime; reason = $window.Reason.ToString(); user = $window.User }
             }
         } catch [Microsoft.EnterpriseManagement.Common.ObjectNotFoundException] { }

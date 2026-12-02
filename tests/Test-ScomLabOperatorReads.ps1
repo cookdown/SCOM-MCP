@@ -5,7 +5,8 @@ param(
     [Parameter(Mandatory)][ValidatePattern('^[0-9a-fA-F]{64}$')][string] $ExpectedSha256,
     [string] $LabSettingsPath = $env:SCOM_LAB_SETTINGS,
     [string] $SdkPath = $env:SCOM_SDK_PATH,
-    [string] $OutputPath
+    [string] $OutputPath,
+    [Nullable[guid]] $FlappingObjectId
 )
 
 $ErrorActionPreference = 'Stop'
@@ -94,6 +95,10 @@ $nativeStart = New-Launcher (Get-Command powershell.exe).Source
 foreach ($arg in '-NoProfile', '-NonInteractive', '-File', (Join-Path $PSScriptRoot 'fixtures/lab/scripts/Get-ReconciledOperatorReadFixtures.ps1')) {
     [void] $nativeStart.ArgumentList.Add($arg)
 }
+if ($null -ne $FlappingObjectId) {
+    $nativeStart.ArgumentList.Add('-FlappingObjectId')
+    $nativeStart.ArgumentList.Add($FlappingObjectId.ToString('D'))
+}
 $native = [Diagnostics.Process]::Start($nativeStart)
 try {
     $native.StandardInput.Close()
@@ -129,6 +134,21 @@ try {
         Assert-That ($active.predicate -ceq 'nonClosed' -and $active.total -eq $fixture.active.Count) 'Check active capture total differs from native visible alerts.'
         Assert-That (($active.alerts.id -join ',') -ceq (($fixture.active | Select-Object -First 200).id -join ',')) 'Check active IDs differ from native raised-time order.'
         Assert-That (($recent.alerts.id -join ',') -ceq (($fixture.recent | Select-Object -First 200).id -join ',')) 'Check recent IDs differ from native raised-time order.'
+    }
+
+    Record-Check 'truncated recent alert IDs in native raised-time order' {
+        $since = ([datetimeoffset]$fixture.since).AddDays(-14).AddMilliseconds(3)
+        $rows = @($fixture.sampledAlerts | Where-Object { [datetimeoffset]$_.raised -ge $since } |
+            Sort-Object @{ Expression = { [datetimeoffset]$_.raised }; Descending = $true }, @{ Expression = { [guid]$_.id } })
+        if ($rows.Count -lt 2) { return 'gap' }
+        $limits = @(1, 25)
+        if ($rows.Count -le 201) { $limits += $rows.Count - 1 }
+        foreach ($limit in ($limits | Sort-Object -Unique)) {
+            $page = Invoke-LabTool 'scom_list_recent_alerts' @{ since = $since.ToString('o'); limit = $limit }
+            $expected = @($rows | Select-Object -First $limit)
+            Assert-That (($page.alerts.id -join ',') -ceq ($expected.id -join ',') -and
+                $page.truncated -eq ($rows.Count -gt $limit)) 'Check bounded recent page differs from independent native raised time and ID order.'
+        }
     }
 
     Record-Check 'old recently edited alert excluded from recent' {
@@ -307,6 +327,9 @@ try {
 
     Record-Check 'flapping monitor with static top-level health' {
         $expected = $fixture.flapping
+        if ($null -ne $FlappingObjectId) {
+            Assert-That ($expected.objectId -eq $FlappingObjectId.ToString('D')) 'Check the selected fixture object has a native flapping unit monitor and stable root.'
+        }
         if (-not $expected.Count) { return 'gap' }
         Assert-That ($expected.objectId -and $expected.monitorId -and $expected.rootId -and
             $expected.topLevelState -cin 'Success', 'Warning', 'Error') 'Check the native unit-monitor fixture is incomplete.'
@@ -346,6 +369,7 @@ try {
         if (-not $expected.Count) { return 'gap' }
         foreach ($record in ($expected | Select-Object -First 200)) {
             $actual = $ending.objects | Where-Object id -CEQ $record.id
+            Assert-That ($actual.class.id -ceq $record.classId -and $actual.class.displayName -ceq $record.className) 'Check maintenance class label differs from individual native lookup.'
             Assert-That ($actual.windowFound -and $actual.window.monitoringObjectId -ceq $record.windowObject -and $actual.window.reason -ceq $record.reason -and
                 $actual.window.user -ceq $record.user -and [datetimeoffset]$actual.window.scheduledEndTime -eq [datetimeoffset]$record.end) 'Check current maintenance window differs from native SDK.'
         }

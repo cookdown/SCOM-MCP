@@ -90,7 +90,7 @@ The story stops when both tests have run and one verdict is recorded: `proved`, 
 - **FR-004**: `ServerInfo` MUST set name, title and version (from the assembly version).
 - **FR-005**: Logging MUST be cleared and re-added as console logging with `LogToStandardErrorThreshold = Trace`. Stdout carries MCP traffic only.
 - **FR-006**: The management server name MUST be settable without rebuilding, in any of three places: `appsettings.json` (`Scom:ManagementServer`), an environment variable prefixed `SCOM_` (`SCOM_Scom__ManagementServer`, matching cookdown's `AddEnvironmentVariables("SCOM_")`), or a launch argument to the exe (`--Scom:ManagementServer=<name>`). All three bind through the host's standard configuration; the launch arguments reach it by passing `args` to `Host.CreateApplicationBuilder`. The management server is the only setting in this story.
-- **FR-007**: The tools list response SHOULD carry cache hints (`TimeToLive`, `CacheScope.Private`) as cookdown does, since 2026-07-28 clients warn without them.
+- **FR-007**: `tools/list` advertises a private 30-minute lifetime. Each distinct startup catalogue has a distinct MCP server name/version pair so a client can reuse the schemas across calls and rediscover them after a mode change. See [catalogue cache research](research.md#catalogue-cache-and-launch-modes).
 - **FR-008**: The host MUST expose `scom_test_connection`. This story defines the connection diagnostic.
 
 **SDK loading**
