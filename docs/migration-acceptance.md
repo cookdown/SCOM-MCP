@@ -12,6 +12,13 @@ The candidate under test is `v0.2.0-candidate.2`, commit `ae4e88075df05a4cb3e775
 
 On a separate Windows workstation, both downloads matched the checksums. Authenticode identified a valid timestamped signature from Squared Up Ltd on both copies of the executable. Both archives passed the SDK exclusion check.
 
+With access to the private repository, download `release-artifacts` from the candidate run. GitHub reports retention through 2 March 2027 UTC for the archives and 16 December 2026 UTC for the matching `lab-recovery-symbols`. To repeat the signature and stdio checks from the repository root on Windows, use the following commands.
+
+```powershell
+gh run download 46919977309 --repo cookdown/SCOM-MCP --name release-artifacts --dir artifacts/candidate-2
+./packaging/Test-SignedBundle.ps1 -Version 0.2.0-candidate.2 -ArtifactDirectory artifacts/candidate-2
+```
+
 ## Build and client checks
 
 | Check | Observed result |
@@ -21,6 +28,7 @@ On a separate Windows workstation, both downloads matched the checksums. Authent
 | Tool counts in the signed executable | Default 24, warehouse disabled 23, writes enabled 26, both switches 25. |
 | ZIP installation | On temporary client configurations, the four launch modes each passed for Claude Code and Claude Desktop. A forced registration failure restored the existing Code configuration. The restored Desktop backup successfully launched its previous mode. Missing SDK Runtime, removal and SDK exclusion checks passed. |
 | MCPB client configuration | The published MCPB 2.1.2 resolver produced the expected arguments for the defaults and all four checkbox combinations. The signed server launched successfully with each. ZIP and MCPB registration testing made 15 catalogue launches. The register/rollback tests used a Code CLI substitute and an isolated credential store. They do not exercise a native Desktop UI. |
+| Rollback to the published release | The published v0.1.2 ZIP matched the release checksum and GitHub asset digest. Both versions had valid, timestamped signatures. An isolated client launched the original seven tools, then 25 tools with both candidate switches, then the same seven original tools. Restoring the saved configuration byte for byte restored the original path, arguments and executable SHA-256 `9090C9B3901717898CDFA4BA0E76B40F9D4C8212315944300A4E984DCAFE5684`. [Previous release](https://github.com/cookdown/SCOM-MCP/releases/tag/v0.1.2) |
 
 [Signed archive check](../packaging/Test-SignedBundle.ps1) · [Packaged host modes](../tests/Test-HostModes.ps1) · [Registration test and rerun instructions](027-package-script.md#combined-release-package-checks)
 
@@ -28,7 +36,14 @@ On a separate Windows workstation, both downloads matched the checksums. Authent
 
 The build workstation reached the SCOMLab management service on TCP 5724 and authenticated through the installed SDK. The lab separately established one SDK read-only identity denied warehouse access and a non-sysadmin warehouse reader without independent SDK access. The matrix uses those identities to distinguish the Windows principal used for integrated SQL from the identity used for SDK operations.
 
-Before signing, the local build passed 13 source read checks and 14 operator checks against SCOMLab. Four operator scenarios lacked a matching fixture. On the lab host, the signed ZIP and MCPB both passed eight offline launch configurations and two invalid-flag checks. The lab then lost access to its management server, domain controller and SQL host before the service-restart test started. The signed local read runners verified the executable hash and stopped at native SDK connection preflight. Live results for this candidate are pending restoration of the lab.
+The lab host independently verified both archive checksums, both signatures and identical executable hashes. Each payload passed eight offline launch configurations and two invalid-flag checks. When SCOMLab went to sleep, both workstation runners stopped at native SDK preflight. Once the lab resumed, both runners reached the same signed candidate and completed the following comparisons.
+
+| Signed live check | Observed result |
+| --- | --- |
+| Source SDK reads | 13 passed, 0 failed, 0 fixture gaps. The candidate matched independent SDK observations for identity, management group, counts, management pack lookup and paging, computer inventory and object detail, group membership, effective monitoring, rule and monitor details, alert timeline and read-only action discovery. |
+| Saved SDK credential | A unique, session-only Windows Generic Credential authenticated to SCOMLab. The SDK reported the same identity as the explicit credential control. The candidate refused the missing target before creation and after deletion. Explicit credentials took precedence over the missing target when both were supplied. The test verified the temporary entry was absent after cleanup. |
+| Least-privilege warehouse reader | All four host modes passed using a non-sysadmin warehouse-reader Windows process and a separate SDK read-only account. Both warehouse-enabled modes returned raw, hourly and daily samples and a valid empty result, with one discovery, four SQL opens and four commands per process. Both disabled modes recorded zero discoveries, opens and commands. SDK performance remained available. |
+| Operator reads | 15 passed, 0 failed, 3 fixture gaps on the first signed run. Passing cases included recent closed alerts, enriched alert history, knowledge and custom fields, combined filters and paging, object lookup, both health tree views, monitor selection and ordered transitions. The lab lacked an old active alert edited in the selected window, a flapping monitor with static top-level health, and an active maintenance window ending in the next hour. |
 
 The following runners accept the extracted signed executable and its expected SHA-256. Run the warehouse matrix on the lab host under each designated Windows identity. Use the local fixture and credential settings on the lab machines. Keep secret values, raw alert content and machine-specific profiles out of the repository.
 
