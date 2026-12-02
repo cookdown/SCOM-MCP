@@ -6,12 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Preparing 1.0.0
+
+- The signed build produces a ZIP, a Claude Desktop bundle and matching checksums. Maintainers retrieve them from Actions while the repository is private and from private Azure Blob Storage once the source is public. [Download a signed build](docs/releasing.md#download-a-signed-build)
+- Operators can report bugs, request features and share community feedback through the [Raising an issue guide](docs/wiki/Raising-an-issue.md).
+
+## 0.1.x
+
 First release. An MCP server that reads a SCOM management group: what is alerting now, why it
 is alerting, and how a counter has behaved over time.
 
 ### Added
 
-- A community feedback issue template for operator experiences, documentation suggestions and community tools.
 - **MCP server over stdio**, targeting .NET Framework 4.8 because the SCOM SDK's WCF client
   cannot run on .NET 8 or later. Diagnostics go to `stderr`; `stdout` carries only the
   protocol.

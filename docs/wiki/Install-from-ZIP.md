@@ -1,6 +1,6 @@
 # Install from the ZIP bundle
 
-Download `cookdown-scom-mcp.zip` and `SHA256SUMS.txt` from the same release, or use the verified ZIP supplied by your administrator. The machine running the Cookdown SCOM MCP host needs 64-bit Windows, .NET Framework 4.8, network access to the management server and the Microsoft SCOM SDK. Install the Operations Manager console or obtain its `SDK Binaries` folder separately. [Downloads](https://github.com/cookdown/SCOM-MCP/releases/latest)
+Get the signed `cookdown-scom-mcp.zip` and matching `SHA256SUMS.txt` from your administrator. The machine running the Cookdown SCOM MCP host needs 64-bit Windows, .NET Framework 4.8, network access to the management server and the Microsoft SCOM SDK. Install the Operations Manager console or obtain its `SDK Binaries` folder separately. [Downloads](https://github.com/cookdown/SCOM-MCP/blob/main/docs/releasing.md#getting-the-v1-packages)
 
 1. Compare the supplied hash with `Get-FileHash .\cookdown-scom-mcp.zip -Algorithm SHA256`. Run `Unblock-File .\cookdown-scom-mcp.zip`, then extract the archive to a permanent location such as `%LOCALAPPDATA%\Programs`.
 2. Open PowerShell as the Windows user who will run the host, in the extracted folder containing `cookdown-scom-mcp.exe`. Choose your registration from the [client guides](Getting-Started.md#choose-your-client). The installer accepts `-Client Code` for Claude Code, `-Client Desktop` for Claude Desktop, and `-Client None` for clients you register yourself.

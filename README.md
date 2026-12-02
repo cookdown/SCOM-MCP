@@ -57,8 +57,8 @@ launching the host, even if the SDK uses a separate saved account. [Data warehou
 
 ### Claude Desktop
 
-1. Download `cookdown-scom-mcp.mcpb` from the
-   [latest release](https://github.com/cookdown/SCOM-MCP/releases/latest).
+1. Get the signed `cookdown-scom-mcp.mcpb` and matching `SHA256SUMS.txt`
+   from your administrator. [Package and download guide](docs/releasing.md)
 2. Open the file. Claude Desktop recognises it and asks you to confirm the install.
 3. Enter the name of your management server, for example `scom-ms01.contoso.com`.
    **Disable SQL warehouse history** and **Enable SCOM write operations** are independent choices.
@@ -67,8 +67,8 @@ launching the host, even if the SDK uses a separate saved account. [Data warehou
 
 ### Claude Code, or another MCP client
 
-1. Download and unzip `cookdown-scom-mcp.zip` from the
-   [latest release](https://github.com/cookdown/SCOM-MCP/releases/latest).
+1. Get the signed `cookdown-scom-mcp.zip` and matching `SHA256SUMS.txt` from
+   your administrator, verify the checksum, and unzip the package. [Package and download guide](docs/releasing.md)
 2. Keep the executable with the other extracted files. Use `Install-CookdownScomMcp.ps1 -Client Code`
    to register it for Claude Code, or register it directly.
 
@@ -119,7 +119,7 @@ Good ones to start with, because you can check the answers against the console:
 - _"Why is <a server you know> unhealthy?"_
 - _"Has anything been flapping on <a server you know> this week?"_
 - _"What is in maintenance mode, and what comes out of it in the next two hours?"_
-- _"Chart available memory on <a server you know> for the past week."_
+- _"How low did free disk space get on SQL01 over the weekend, and were there alerts around that time?"_
 
 Two things worth knowing when you read the answers:
 
@@ -166,7 +166,7 @@ Found a vulnerability? Please report it privately, as described in [SECURITY.md]
 
 ## Feedback and contributions
 
-How did Cookdown SCOM MCP work on your last shift? Tell us which tool helped, where a walkthrough was unclear, or what you still had to do in the console. [Share feedback](https://github.com/cookdown/SCOM-MCP/issues/new?template=feedback.md) · [Report a bug or request a feature](https://github.com/cookdown/SCOM-MCP/issues/new/choose)
+How did Cookdown SCOM MCP work on your last shift? Tell us which tool helped, where a walkthrough was unclear, or what you still had to do in the console. [Raising an issue](docs/wiki/Raising-an-issue.md) explains how to share feedback, report a bug or request a feature.
 
 Documentation and code contributions are welcome. Describe what you changed and how you checked it in the [pull request template](.github/PULL_REQUEST_TEMPLATE.md). You do not need a SCOM estate to contribute. Most of the
 logic lives in `CookdownCommunity.Scom.Mcp.Core`, which builds and tests on any OS.

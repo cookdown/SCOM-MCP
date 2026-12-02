@@ -4,7 +4,7 @@ Claude Desktop can launch Cookdown SCOM MCP on the Windows machine where you use
 
 ## Install the MCPB extension
 
-1. Download `cookdown-scom-mcp.mcpb` and its checksum. Make sure the Windows machine has the SCOM SDK. [Downloads and checksums](https://github.com/cookdown/SCOM-MCP/releases/latest)
+1. Get the signed `cookdown-scom-mcp.mcpb` and its checksum from your administrator. Make sure the Windows machine has the SCOM SDK. [Downloads and checksums](https://github.com/cookdown/SCOM-MCP/blob/main/docs/releasing.md#getting-the-v1-packages)
 2. Open the bundle and set the management server. Set the SDK folder if needed. **Disable SQL warehouse history** and **Enable SCOM write operations** are independent options. [Host options](Getting-Started.md#choose-host-options)
 3. Restart Desktop and verify the intended group and account in a new chat. [Make your first call from Desktop](#make-your-first-call-from-desktop)
 

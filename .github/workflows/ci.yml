@@ -61,6 +61,9 @@ jobs:
         uses: docker://rhysd/actionlint:1.7.12
         with:
           args: -color
+      - name: Verify private build storage
+        shell: pwsh
+        run: ./tests/Test-PrivateBuildStorage.ps1
       - name: PSScriptAnalyzer
         shell: pwsh
         run: |

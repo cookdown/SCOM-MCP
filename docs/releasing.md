@@ -1,6 +1,8 @@
 # Releases
 
-## What a release contains
+## Getting the V1 packages
+
+Ask your administrator for the signed 1.0.0 package and its matching checksum file. Maintainers can retrieve both from the [signed build](#download-a-signed-build).
 
 | File                     | What it is                                               |
 | ------------------------ | -------------------------------------------------------- |
@@ -11,10 +13,6 @@
 Release binaries are Authenticode signed by **Squared Up Ltd**. Cookdown authors and maintains
 this server; Squared Up Ltd holds the copyright and publishes it, so Squared Up Ltd is the
 publisher name Windows shows. See [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md).
-
-Versions follow [semantic versioning](https://semver.org/spec/v2.0.0.html). A version with a
-hyphen, such as `0.1.0-rc1`, is a prerelease and is marked as one, so it never becomes the
-"latest release" that the README points downloads at.
 
 ## Verifying a download
 
@@ -43,7 +41,7 @@ of it.
 On a Windows machine with the SCOM operations console installed:
 
 ```powershell
-./packaging/build-bundle.ps1 -Version 0.1.0
+./packaging/build-bundle.ps1 -Version 1.0.0
 ```
 
 This produces the same three files under `artifacts/`, unsigned.
@@ -54,32 +52,30 @@ runtime from the SCOM installation on the machine. `build-bundle.ps1` fails if a
 assembly ever reaches the output. Do not relax that check. See
 [SCOM SDK assemblies](scom-sdk.md) and [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md).
 
-## The MCP registry
+## Download a signed build
 
-Released versions are listed in the [official MCP registry](https://registry.modelcontextprotocol.io)
-as `com.cookdown/scom-mcp`. The registry hosts no code: the entry points at the GitHub release
-asset above, pinned by its SHA-256 digest, so what the registry serves and what this repository
-released are the same bytes by construction.
+The **Build signed packages** workflow builds, signs and verifies the ZIP and MCPB. After merging the reviewed V1 changes, push the tag `v1.0.0` on the merged commit. The protected `release` environment accepts `v*` tags. For a lab candidate use a tag such as `v1.0.0-candidate.1`. To rerun a build manually, select the reviewed tag as the workflow ref and enter the version without its leading `v`. The workflow produces downloadable files without creating a GitHub Release or publishing to the MCP Registry. [Workflow runs](https://github.com/cookdown/SCOM-MCP/actions/workflows/release.yml)
 
-## For maintainers
+### While the source repository is private
 
-### Private lab candidates
+Open a successful run and download **release-artifacts** from its summary, or use the command below with the run ID. Candidate and manual builds also retain the matching Adapter PDB in **lab-recovery-symbols** for 14 days. The run shows when each artifact expires.
 
-The protected signing environment accepts version tags. Tag the reviewed feature-branch
-commit using the reserved form `v<version>-candidate.<iteration>`, for example
-`v0.2.0-candidate.1`. First confirm that the workflow at that commit has the
-candidate condition on both publication jobs. Use a new tag for each distinct commit.
+```shell
+gh run download RUN_ID --repo cookdown/SCOM-MCP --name release-artifacts --dir build-1.0.0
+```
 
-The candidate build requires signing and uploads the ZIP, MCPB and checksums as
-the Actions artifact `release-artifacts`. Access follows the repository's visibility.
-GitHub Release and registry jobs skip
-candidate versions. The build extracts both packages, checks the publisher and timestamp,
-compares executable hashes and tests the installed tool catalogue in every host mode.
-The separate `lab-recovery-symbols` artifact holds the matching Adapter PDB for the
-disposable-connection test. Download it from the same run when running that check.
-Download the specific run's artifact to the lab with `gh run download <run-id> --repo cookdown/SCOM-MCP --name release-artifacts --dir <local-directory>`. Record the commit,
-run ID and hashes with the acceptance results. Public packages and the wiki have their own
-release decision.
+### When the source repository is public
 
-Publishing a release requires credentials held by the maintainers. The process is documented
-separately and is not needed to build, test, or contribute to this project.
+The workflow stores the signed files only in Azure Blob Storage. The successful run summary gives the blob prefix, `v<version>/<run-id>-<attempt>`. Sign in to Azure and substitute your account, container and prefix in this command. The files are downloaded under that prefix inside the destination directory.
+
+```powershell
+az login
+New-Item -ItemType Directory -Force build-1.0.0 | Out-Null
+az storage blob download-batch --auth-mode login --account-name ACCOUNT --source CONTAINER --pattern "PREFIX/*" --destination build-1.0.0
+```
+
+Before switching the repository to public visibility:
+
+1. Configure `SCOM_BUILD_STORAGE_ACCOUNT` and `SCOM_BUILD_CONTAINER` in the GitHub `release` environment. Use a dedicated private container. Grant the workflow's existing Azure identity **Storage Blob Data Contributor** and grant downloaders **Storage Blob Data Reader** on that container. The upload checks the container's access settings before writing. [Azure Blob access with Microsoft Entra ID](https://learn.microsoft.com/en-us/azure/storage/blobs/authorize-data-operations-cli)
+2. Copy any older GitHub Release assets and unexpired Actions artifacts you need into private storage, verify the copies, then remove the GitHub copies intended to stay private. This applies to candidate symbols as well. Signed-in users with read access can download Actions artifacts, including from public repositories. [GitHub artifact permissions](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts)
+3. Finish any outstanding runs from the previous release workflow. Use tags containing this workflow for future signed builds. Rerunning an older tag can execute its original publication steps.

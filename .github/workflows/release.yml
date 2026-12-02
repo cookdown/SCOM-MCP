@@ -1,4 +1,4 @@
-name: Release
+name: Build signed packages
 
 on:
   push:
@@ -19,10 +19,6 @@ jobs:
     permissions:
       id-token: write   # OIDC federation to Azure
       contents: read
-    outputs:
-      version: ${{ steps.version.outputs.version }}
-      mcpb_sha256: ${{ steps.hashes.outputs.mcpb_sha256 }}
-      candidate: ${{ steps.version.outputs.candidate }}
     steps:
       - uses: actions/checkout@v7
 
@@ -138,23 +134,31 @@ jobs:
         shell: pwsh
         run: ./packaging/Test-SignedBundle.ps1 -Version ${{ steps.version.outputs.version }}
 
-      - name: Capture hashes
-        id: hashes
+      - name: Check current repository visibility before retaining binaries
+        id: destination
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          sha256sum artifacts/cookdown-scom-mcp.mcpb | cut -d' ' -f1 > mcpb.sha256
-          echo "mcpb_sha256=$(cat mcpb.sha256)" >> "$GITHUB_OUTPUT"
+          visibility=$(gh api "repos/$GITHUB_REPOSITORY" --jq '.visibility')
+          case "$visibility" in
+            private|public) echo "visibility=$visibility" >> "$GITHUB_OUTPUT" ;;
+            *) echo "Cannot select a private download location for visibility '$visibility'."; exit 1 ;;
+          esac
 
-      - uses: actions/upload-artifact@v7
+      - name: Retain signed packages in private Actions storage
+        if: steps.destination.outputs.visibility == 'private'
+        uses: actions/upload-artifact@v7
         with:
           name: release-artifacts
+          if-no-files-found: error
           path: |
             artifacts/cookdown-scom-mcp.mcpb
             artifacts/cookdown-scom-mcp.zip
             artifacts/SHA256SUMS.txt
 
-      - name: Retain matching Adapter symbols for candidate recovery tests
-        if: ${{ steps.version.outputs.candidate == 'true' }}
+      - name: Retain matching Adapter symbols for private candidate runs
+        if: steps.destination.outputs.visibility == 'private' && steps.version.outputs.candidate == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: lab-recovery-symbols
@@ -162,75 +166,16 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-  release:
-    name: Publish GitHub release
-    needs: build
-    if: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && needs.build.outputs.candidate == 'false' }}
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v8
-        with:
-          name: release-artifacts
-          path: artifacts
-      # Explicit, because a workflow_dispatch ref carries no tag: it would release against
-      # main and leave the registry pointing at a tag that never existed.
-      - uses: softprops/action-gh-release@v3
-        with:
-          tag_name: v${{ needs.build.outputs.version }}
-          files: artifacts/*
-          generate_release_notes: true
-          draft: false
-          # A hyphen means a semver prerelease (v0.1.0-rc1), which must not become "latest
-          # release" — the README sends people there to download.
-          prerelease: ${{ contains(needs.build.outputs.version, '-') }}
-
-  registry:
-    name: Publish to MCP Registry
-    needs: [build, release]
-    runs-on: ubuntu-latest
-    # Opt-in, like SIGNING_ENABLED. Publishing to the registry is the one step that cannot be
-    # undone — the entry is public and immutable per version — so it stays off until a release
-    # is meant for the outside world. Everything before it can be rehearsed freely.
-    if: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && needs.build.outputs.candidate == 'false' && vars.REGISTRY_PUBLISH_ENABLED == 'true' }}
-    # Same environment as the build, because MCP_REGISTRY_DNS_KEY lives there: it proves
-    # ownership of cookdown.com to the registry, so it is the one credential here that could
-    # be used to publish as Cookdown. Every job that touches a release credential sits behind
-    # this one boundary — nothing privileged is reachable from an ungated workflow.
-    environment: release
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v7
-
-      # server.json is metadata only — the registry does not host the artifact, it points at
-      # the GitHub release we just published, pinned by digest.
-      - name: Stamp version and artifact digest into server.json
+      - name: Store public-source builds in private Azure Blob Storage
+        if: steps.destination.outputs.visibility == 'public'
+        shell: pwsh
         env:
-          VERSION: ${{ needs.build.outputs.version }}
-          SHA256: ${{ needs.build.outputs.mcpb_sha256 }}
+          BUILD_ACCOUNT: ${{ vars.SCOM_BUILD_STORAGE_ACCOUNT }}
+          BUILD_CONTAINER: ${{ vars.SCOM_BUILD_CONTAINER }}
+          BUILD_VERSION: ${{ steps.version.outputs.version }}
+          CANDIDATE: ${{ steps.version.outputs.candidate }}
         run: |
-          jq --arg v "$VERSION" --arg sha "$SHA256" '
-            .version = $v
-            | .packages[0].identifier =
-                "https://github.com/cookdown/SCOM-MCP/releases/download/v\($v)/cookdown-scom-mcp.mcpb"
-            | .packages[0].fileSha256 = $sha
-          ' server.json > server.tmp && mv server.tmp server.json
-          cat server.json
-
-      - name: Install mcp-publisher
-        run: |
-          curl -L "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/').tar.gz" | tar xz mcp-publisher
-
-      # Domain-based auth, because the server is published under the com.cookdown namespace
-      # rather than io.github.cookdown. Proof of domain ownership is a TXT record on the
-      # cookdown.com apex; the matching private key is held in the MCP_REGISTRY_DNS_KEY
-      # secret. Setup is documented internally; see docs/releasing.md.
-      - name: Authenticate
-        run: ./mcp-publisher login dns --domain cookdown.com --private-key "$MCP_REGISTRY_DNS_KEY"
-        env:
-          MCP_REGISTRY_DNS_KEY: ${{ secrets.MCP_REGISTRY_DNS_KEY }}
-
-      - name: Publish
-        run: ./mcp-publisher publish
+          $prefix = "v$env:BUILD_VERSION/$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
+          ./packaging/Save-PrivateBuild.ps1 -Account $env:BUILD_ACCOUNT -Container $env:BUILD_CONTAINER `
+            -Prefix $prefix -IncludeSymbols:($env:CANDIDATE -eq 'true')
+          "Private build stored under $prefix." >> $env:GITHUB_STEP_SUMMARY

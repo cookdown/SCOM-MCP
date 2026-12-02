@@ -1,6 +1,6 @@
 # Can I use Cookdown SCOM MCP with Microsoft Copilot?
 
-Cookdown SCOM MCP 0.1.0 runs as a Windows executable. A local client starts it and exchanges MCP requests over standard input and output. Which Copilot product you use determines whether it can start the executable.
+Cookdown SCOM MCP runs as a Windows executable. A local client starts it and exchanges MCP requests over standard input and output. Which Copilot product you use determines whether it can start the executable.
 
 | Where you use Copilot | How to get started |
 | --- | --- |

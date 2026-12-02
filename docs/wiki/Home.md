@@ -10,5 +10,6 @@ Use an AI assistant to work with Microsoft System Center Operations Manager (SCO
 | Look up a tool by name | [Tool catalogue](Tools.md) |
 | Find other community tools for SCOM | [Community projects](SCOM-MCP-Options.md#other-community-tools) |
 | Diagnose a connection or access problem | [Troubleshooting](Troubleshooting.md) |
-| Share feedback, propose a change or find its specification | [Contributing](Contributing.md) |
+| Report a bug, request a feature or share feedback | [Raising an issue](Raising-an-issue.md) |
+| Contribute a change or find its specification | [Contributing](Contributing.md) |
 | See what's under consideration | [Roadmap](Roadmap.md) |

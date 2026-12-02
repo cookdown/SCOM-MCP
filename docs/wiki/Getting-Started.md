@@ -1,6 +1,6 @@
 # Getting started
 
-Start on a 64-bit Windows computer that can reach your SCOM management server. You need .NET Framework 4.8, the Microsoft Operations Manager SDK (supplied with the console), and an account with access to your management group. Use the Claude Desktop MCPB extension, extract the ZIP to a permanent folder for a local stdio client, or build the host from source. [Downloads and checksums](https://github.com/cookdown/SCOM-MCP/releases/latest) · [Install from ZIP](Install-from-ZIP.md) · [Build from source](#build-from-source)
+Start on a 64-bit Windows computer that can reach your SCOM management server. You need .NET Framework 4.8, the Microsoft Operations Manager SDK (supplied with the console), and an account with access to your management group. Use the Claude Desktop MCPB extension, extract the ZIP to a permanent folder for a local stdio client, or build the host from source. [Downloads and checksums](https://github.com/cookdown/SCOM-MCP/blob/main/docs/releasing.md#getting-the-v1-packages) · [Install from ZIP](Install-from-ZIP.md) · [Build from source](#build-from-source)
 
 ## Choose your client
 
