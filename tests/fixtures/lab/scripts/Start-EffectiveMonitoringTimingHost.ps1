@@ -26,8 +26,8 @@ foreach ($file in $files) {
     }
 }
 $hostHash = (Get-FileHash -LiteralPath $start.FileName).Hash
-$adapterHash = (Get-FileHash -LiteralPath (Join-Path $runtime 'Cookdown.Scom.Mcp.Adapter.dll')).Hash
-$symbolHash = (Get-FileHash -LiteralPath (Join-Path $runtime 'Cookdown.Scom.Mcp.Adapter.pdb')).Hash
+$adapterHash = (Get-FileHash -LiteralPath (Join-Path $runtime 'CookdownCommunity.Scom.Mcp.Adapter.dll')).Hash
+$symbolHash = (Get-FileHash -LiteralPath (Join-Path $runtime 'CookdownCommunity.Scom.Mcp.Adapter.pdb')).Hash
 
 $start.RedirectStandardInput = $true
 $start.RedirectStandardOutput = $true

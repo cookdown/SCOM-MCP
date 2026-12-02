@@ -8,9 +8,9 @@ The repository is split so that most of it builds anywhere, and only a small par
 
 | Project                                   | Needs SCOM to build? | Needs SCOM to test?              |
 | ----------------------------------------- | -------------------- | -------------------------------- |
-| `Cookdown.Scom.Mcp.Core` and `CookdownCommunity.Scom.Mcp.Core` | No | No |
+| `CookdownCommunity.Scom.Mcp.Core` | No | No |
 | `CookdownCommunity.Scom.Mcp.Core.Tests`   | No                   | No                               |
-| `Cookdown.Scom.Mcp.Adapter` and `Cookdown.Scom.Mcp.Host` | SCOM SDK | Windows for stdio checks, plus a management group for live tests |
+| `CookdownCommunity.Scom.Mcp.Adapter` and `CookdownCommunity.Scom.Mcp.Host` | SCOM SDK | Windows for stdio checks, plus a management group for live tests |
 
 The Adapter references Microsoft's `Microsoft.EnterpriseManagement.*` assemblies. They
 are Microsoft's to license, so they are not in this repository and a build cannot fetch them
@@ -24,7 +24,6 @@ where it runs. See [SCOM SDK assemblies](docs/scom-sdk.md).
 If you don't have SCOM, you can still work productively:
 
 ```bash
-dotnet build src/Cookdown.Scom.Mcp.Core/Cookdown.Scom.Mcp.Core.csproj
 dotnet build src/CookdownCommunity.Scom.Mcp.Core/CookdownCommunity.Scom.Mcp.Core.csproj
 dotnet test  tests/CookdownCommunity.Scom.Mcp.Core.Tests/CookdownCommunity.Scom.Mcp.Core.Tests.csproj
 ```
@@ -67,15 +66,15 @@ which is what release builds use. Point the build at it explicitly:
 
 ```bash
 export SCOM_SDK_PATH=/path/to/SDK\ Binaries   # or $env:SCOM_SDK_PATH on Windows
-dotnet build src/Cookdown.Scom.Mcp.Host/Cookdown.Scom.Mcp.Host.csproj -c Release
+dotnet build src/CookdownCommunity.Scom.Mcp.Host/CookdownCommunity.Scom.Mcp.Host.csproj -c Release
 ```
 
 Run the stdio mode and help checks on Windows with PowerShell 7.4 or later. They exercise the
 production executable without contacting a live management group or warehouse.
 
 ```powershell
-./tests/Test-HostModes.ps1 -HostExecutable src/Cookdown.Scom.Mcp.Host/bin/Release/net48/cookdown-scom-mcp.exe
-./tests/Test-OperatorToolHelp.ps1 -HostExecutable src/Cookdown.Scom.Mcp.Host/bin/Release/net48/cookdown-scom-mcp.exe
+./tests/Test-HostModes.ps1 -HostExecutable src/CookdownCommunity.Scom.Mcp.Host/bin/Release/net48/cookdown-scom-mcp.exe
+./tests/Test-OperatorToolHelp.ps1 -HostExecutable src/CookdownCommunity.Scom.Mcp.Host/bin/Release/net48/cookdown-scom-mcp.exe
 ```
 
 For live acceptance, use an authorized lab and the packaged executable.

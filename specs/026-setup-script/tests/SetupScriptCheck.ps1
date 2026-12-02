@@ -48,7 +48,7 @@ namespace Story026
 
 $script:StoryRoot = Split-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) -Parent
 $script:SetupScript = Join-Path $script:StoryRoot 'tools/setup/Install-CookdownScomMcp.ps1'
-$script:Exe = Join-Path $script:StoryRoot 'src/Cookdown.Scom.Mcp.Host/bin/Release/net48/cookdown-scom-mcp.exe'
+$script:Exe = Join-Path $script:StoryRoot 'src/CookdownCommunity.Scom.Mcp.Host/bin/Release/net48/cookdown-scom-mcp.exe'
 $script:StoryName = 'cookdown-scom-mcp-story026'
 $script:CredentialVariables = 'SCOM_USERNAME', 'SCOM_PASSWORD', 'SCOM_CREDENTIAL_TARGET'
 

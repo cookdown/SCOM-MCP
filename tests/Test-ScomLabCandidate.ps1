@@ -252,6 +252,8 @@ function Test-CandidateMode($Mode, [string] $Executable) {
         if ($Mode.writes) { $launch.ArgumentList.Add('--enable-writes') }
         $launch.Environment['SCOM_DISABLE_DATA_WAREHOUSE'] = 'false'
         $launch.Environment['Logging__LogLevel__Default'] = 'Warning'
+        $launch.Environment['Logging__LogLevel__CookdownCommunity.Scom.Mcp.Adapter.Operations.Warehouse'] = 'Debug'
+        # The legacy category keeps diagnostics available for previously signed candidates.
         $launch.Environment['Logging__LogLevel__Cookdown.Scom.Mcp.Adapter.Operations.Warehouse'] = 'Debug'
         $process = [Diagnostics.Process]::Start($launch)
         $stderrRead = $process.StandardError.ReadToEndAsync()

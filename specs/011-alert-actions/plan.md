@@ -22,13 +22,13 @@ A new read-only tool, `scom_get_alert_actions`, on the existing `AlertTools` cla
 
 The change, layer by layer:
 
-- **Host** (`src/Cookdown.Scom.Mcp.Host/Tools/AlertTools.cs`): the tool and `AlertActionsResult { Actions?, Error? }`.
+- **Host** (`src/CookdownCommunity.Scom.Mcp.Host/Tools/AlertTools.cs`): the tool and `AlertActionsResult { Actions?, Error? }`.
   - It checks `alertId`, then `limit`, before reaching SCOM ([R8](research.md#r8-failures-and-unavailable-parts)).
   - Null from the area gives `No alert has ID <id>.`
   - It handles connection failures and a missing SDK as `scom_get_alert` does.
   - The existing `WithToolsFromAssembly()` registers it.
 - **Test harness** (`tests/Invoke-McpConversation.ps1`): add `scom_get_alert_actions` to `$allowedTools`. That list holds every read-only tool and is kept by hand, so without the entry conversation runs pass the new tool as `--disallowedTools`, and a case with `expectedTool: scom_get_alert_actions` throws. `docs/002-mcp-test-harness.md` needs no change. Story 002's `tests/Invoke-McpTest.ps1`, which the proof uses, is unchanged.
-- **Adapter, alerts area** (`src/Cookdown.Scom.Mcp.Adapter/Operations/Alerts/`):
+- **Adapter, alerts area** (`src/CookdownCommunity.Scom.Mcp.Adapter/Operations/Alerts/`):
   - **`IAlertOperations.GetAlertActions(Guid, int)`**: its implementation in `AlertOperations` reads the parts in the [contract's](contracts/scom_get_alert_actions.md#adapter) order and guards each one.
   - **`AlertActionReads.cs`**, new: the three list reads, the hidden-task filter, the order, the cap and the description cut ([R3](research.md#r3-the-object-and-its-tasks), [R6](research.md#r6-diagnostics-and-recoveries), [R7](research.md#r7-caps-order-and-descriptions)).
   - **The monitor cache**, with the new `MonitorFacts.cs` ([R4](research.md#r4-the-monitor-the-monitor-cache-and-the-cache-dirty-flag)):
@@ -40,7 +40,7 @@ The change, layer by layer:
   - **`Operations/ScomValues.cs`** gains `MonitorKind`, moved from story 008's `WorkflowOperations`, which now calls it.
   - **`Operations/Timed.cs`**, moved from story 009's `TimelineOperations`.
   - **`BaseManagementGroupOperation.ConfigurationCacheSeconds`** (1800) replaces the timeline's private `TaskNameCacheSeconds` (R4).
-- **Core** (`src/Cookdown.Scom.Mcp.Core/`): the types in the [tool contract](contracts/scom_get_alert_actions.md#types), including `AlertActionLimits`.
+- **Core** (`src/CookdownCommunity.Scom.Mcp.Core/`): the types in the [tool contract](contracts/scom_get_alert_actions.md#types), including `AlertActionLimits`.
   - `UnavailablePart` gains seven part names.
   - `AlertUpdateRequest` gains `CommentField`, `ClearField` and `ChangeInputs`, the one list behind `update.fields` ([R9](research.md#r9-the-listing-the-description-and-the-console-hints)).
 - **Fixture** ([R10](research.md#r10-fixture)):

@@ -106,7 +106,7 @@ The checks that need no SCOM call run first, in [research R8](../research.md#r8-
 
 ## Types
 
-In `src/Cookdown.Scom.Mcp.Core/Alerts/`. Every nullable member is a constructor parameter with a `null` default.
+In `src/CookdownCommunity.Scom.Mcp.Core/Alerts/`. Every nullable member is a constructor parameter with a `null` default.
 
 | Type | Members |
 |---|---|

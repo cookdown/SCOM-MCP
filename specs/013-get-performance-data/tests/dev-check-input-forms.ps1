@@ -57,7 +57,7 @@ $record = [ordered]@{
     test = 'dev-check-input-forms'
     passedAt = [DateTime]::UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'")
     profile = $Profile
-    buildVersion = (Get-Item -LiteralPath (Join-Path $root 'src/Cookdown.Scom.Mcp.Host/bin/Release/net48/cookdown-scom-mcp.exe')).VersionInfo.ProductVersion
+    buildVersion = (Get-Item -LiteralPath (Join-Path $root 'src/CookdownCommunity.Scom.Mcp.Host/bin/Release/net48/cookdown-scom-mcp.exe')).VersionInfo.ProductVersion
     cases = @($results)
 }
 New-Item -ItemType Directory -Force -Path (Split-Path $ResultPath) | Out-Null

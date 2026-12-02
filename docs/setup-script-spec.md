@@ -54,7 +54,7 @@ The script never converts the password to a managed `string`. It doesn't write i
 
 ### 3. SDK location
 
-1. Detect candidates in the host's own order (`src/Cookdown.Scom.Mcp.Host/Sdk/ScomSdkResolver.cs`):
+1. Detect candidates in the host's own order (`src/CookdownCommunity.Scom.Mcp.Host/Sdk/ScomSdkResolver.cs`):
    - the existing `SCOM_SDK_PATH`;
    - the exe folder;
    - each `…\Operations Manager\Server\SDK Binaries`, then `…\Console\SDK Binaries`, under `Microsoft System Center` and each `*System Center 20*` root, newest first, in Program Files and Program Files (x86).
@@ -141,7 +141,7 @@ This is a small story of its own and must land before the script's check can pas
 - **An explicit target must exist.** When `SCOM_CREDENTIAL_TARGET` is set, no environment credentials are set and the entry is missing, fail with an error that names the target. Fall back to the Windows identity only when no target is set and the default entry is absent; a silent identity switch is worse than an error.
 - **Read without a managed string.** Call `CredRead` (advapi32) with `CRED_TYPE_GENERIC`. Copy the blob into a `SecureString` one UTF-16 code unit at a time from the unmanaged pointer (`Marshal.ReadInt16`), make it read-only, then `CredFree`. Apply the same `DOMAIN\user` check to the stored username.
 - **Say which source was used.** Write one stderr line at connect, e.g. `cookdown-scom-mcp: SCOM credential from Credential Manager entry 'cookdown-scom-mcp'`, `… from environment variables` or `… from this Windows account`, alongside the existing SDK line. Name the target and the source in errors, never a username or password. Report an empty blob as an error.
-- **Action preview binding.** `ExecuteActionTools` binds preview tokens to `Environment.GetEnvironmentVariable("SCOM_USERNAME")` (`src/Cookdown.Scom.Mcp.Host/Tools/ExecuteActionTools.cs:72`). That would become empty for everyone. Bind to the resolved credential's username instead, or to the Windows account when none is saved, so a token from one identity can't confirm an action under another.
+- **Action preview binding.** `ExecuteActionTools` binds preview tokens to `Environment.GetEnvironmentVariable("SCOM_USERNAME")` (`src/CookdownCommunity.Scom.Mcp.Host/Tools/ExecuteActionTools.cs:72`). That would become empty for everyone. Bind to the resolved credential's username instead, or to the Windows account when none is saved, so a token from one identity can't confirm an action under another.
 - Update the doc comments on `ScomConnectionOptions` and `ManagementGroupConnection`, and the README's credential section.
 
 ## Dev and lab machines

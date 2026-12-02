@@ -55,7 +55,7 @@ else {
     if (Test-Path $publishDir) { Remove-Item $publishDir -Recurse -Force }
     New-Item $publishDir -ItemType Directory -Force | Out-Null
 
-    dotnet publish (Join-Path $repoRoot 'src/Cookdown.Scom.Mcp.Host/Cookdown.Scom.Mcp.Host.csproj') `
+    dotnet publish (Join-Path $repoRoot 'src/CookdownCommunity.Scom.Mcp.Host/CookdownCommunity.Scom.Mcp.Host.csproj') `
         --configuration Release `
         --output $publishDir `
         -p:Version=$Version

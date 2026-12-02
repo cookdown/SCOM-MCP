@@ -154,7 +154,7 @@ $lines = @($stderr.Result -split "`r?`n" | Where-Object { $_ -like 'cookdown-sco
 $record = [ordered]@{
     check = 'story 028 development checks over direct stdio'; profile = $Profile; identity = $lab.Identity
     revision = (git -C $root rev-parse HEAD); srcDirty = [bool](git -C $root status --porcelain -- src)
-    adapterSha256 = (Get-FileHash -LiteralPath (Join-Path (Split-Path -Parent $start.FileName) 'Cookdown.Scom.Mcp.Adapter.dll')).Hash
+    adapterSha256 = (Get-FileHash -LiteralPath (Join-Path (Split-Path -Parent $start.FileName) 'CookdownCommunity.Scom.Mcp.Adapter.dll')).Hash
     sweep = [ordered]@{ tools = @($calls | Where-Object phase -eq 'sweep' | ForEach-Object tool | Sort-Object -Unique)
         errors = @($calls | Where-Object { $_.phase -eq 'sweep' -and $_.error } | ForEach-Object { "$($_.tool): $($_.error)" })
         reconnectsAfter = $afterSweep.reconnects

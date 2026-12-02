@@ -1,6 +1,6 @@
 # First-release candidate verification
 
-SCOMLab verified `v0.2.0-candidate.2`, commit `ae4e88075df05a4cb3e775d8079e936700b44cae`, on 2 December 2026. The protected Windows build compiled against the SCOM 2016 SDK, signed the executable, repacked both distributions and exercised both signed payloads. Later feature-branch commits add verification and documentation. The GitHub release and MCP Registry jobs were skipped. The feature branch stages the wiki under `docs/wiki/`. [Private candidate build](https://github.com/cookdown/SCOM-MCP/actions/runs/46919977309) · [Migration PR](https://github.com/cookdown/SCOM-MCP/pull/20) · [Migration plan and test matrix](migration-plan.md)
+SCOMLab verified `v0.2.0-candidate.2`, commit `ae4e88075df05a4cb3e775d8079e936700b44cae`, on 2 December 2026. The protected Windows build compiled against the SCOM 2016 SDK, signed the executable, repacked both distributions and exercised both signed payloads. This evidence covers the packages built before the projects and namespaces were unified under `CookdownCommunity.Scom.Mcp`. The GitHub release and MCP Registry jobs were skipped. The feature branch stages the wiki under `docs/wiki/`. [Private candidate build](https://github.com/cookdown/SCOM-MCP/actions/runs/46919977309) · [Migration PR](https://github.com/cookdown/SCOM-MCP/pull/20) · [Migration plan and test matrix](migration-plan.md)
 
 ## Package identity
 
@@ -12,7 +12,7 @@ SCOMLab verified `v0.2.0-candidate.2`, commit `ae4e88075df05a4cb3e775d8079e93670
 
 On a separate Windows workstation, both downloads matched the checksums. Authenticode identified a valid timestamped signature from Squared Up Ltd on both copies of the executable. Both archives passed the SDK exclusion check.
 
-With access to the private repository, download `release-artifacts` from the candidate run. GitHub reports retention through 2 March 2027 UTC for the archives and 16 December 2026 UTC for the matching `lab-recovery-symbols`. To repeat the signature and stdio checks from the repository root on Windows, use the following commands.
+With access to the private repository, download `release-artifacts` from the candidate run. GitHub reports retention through 2 March 2027 UTC for the archives and 16 December 2026 UTC for the matching `lab-recovery-symbols`. To repeat the signature and stdio checks on Windows, run the following commands from a checkout of the candidate commit above so the scripts match the package layout.
 
 ```powershell
 gh run download 46919977309 --repo cookdown/SCOM-MCP --name release-artifacts --dir artifacts/candidate-2
@@ -63,7 +63,7 @@ Cancellation was verified over MCP against a controlled SQL pre-login, including
 
 ### Rerun
 
-The following runners accept the extracted signed executable and its expected SHA-256. Run the warehouse matrix on the lab host under each designated Windows identity. Use the local fixture and credential settings on the lab machines. Keep secret values, raw alert content and machine-specific profiles out of the repository.
+The following runners accept the extracted signed executable and its expected SHA-256. For candidate 2, use the runners from the candidate checkout and the matching debug symbols for debugger-driven checks. Run the warehouse matrix on the lab host under each designated Windows identity. Use the local fixture and credential settings on the lab machines. Keep secret values, raw alert content and machine-specific profiles out of the repository.
 
 | Evidence | Rerun |
 | --- | --- |

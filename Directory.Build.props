@@ -33,7 +33,7 @@
 
   <!--
     Where to compile against Microsoft's SCOM SDK. Never shipped — see the Reference items in
-    src/Cookdown.Scom.Mcp.Adapter/Cookdown.Scom.Mcp.Adapter.csproj. Order: -p:ScomSdkPath, $(SCOM_SDK_PATH),
+    src/CookdownCommunity.Scom.Mcp.Adapter/CookdownCommunity.Scom.Mcp.Adapter.csproj. Order: -p:ScomSdkPath, $(SCOM_SDK_PATH),
     then the management server and console installs.
 
     Both layouts are listed because SCOM 2019+ install under "Microsoft System Center" and

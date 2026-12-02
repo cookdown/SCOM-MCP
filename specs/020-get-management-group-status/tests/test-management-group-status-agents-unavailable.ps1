@@ -28,8 +28,8 @@ try {
 $launch = Get-Content -LiteralPath "$scratch/launch.json" -Raw | ConvertFrom-Json -AsHashtable -DateKind String
 $disposal = Get-Content -LiteralPath "$scratch/disposed.json" -Raw | ConvertFrom-Json -AsHashtable -DateKind String
 if ($launch.hostPid -ne $disposal.hostPid -or $launch.exeSha256 -cne $hostSha256 -or
-    $launch.adapterSha256 -cne (Get-FileHash -LiteralPath "$runtime/Cookdown.Scom.Mcp.Adapter.dll").Hash -or
-    $launch.symbolSha256 -cne (Get-FileHash -LiteralPath "$runtime/Cookdown.Scom.Mcp.Adapter.pdb").Hash -or
+    $launch.adapterSha256 -cne (Get-FileHash -LiteralPath "$runtime/CookdownCommunity.Scom.Mcp.Adapter.dll").Hash -or
+    $launch.symbolSha256 -cne (Get-FileHash -LiteralPath "$runtime/CookdownCommunity.Scom.Mcp.Adapter.pdb").Hash -or
     $disposal.expressionEvaluated -ne $true -or $disposal.agentClass -cne 'Microsoft.SystemCenter.Agent' -or
     $disposal.boundary -cne 'at Agent class resolution' -or
     (Get-Content -LiteralPath "$scratch/resumed.txt" -Raw).Trim() -cne [string]$launch.hostPid) {

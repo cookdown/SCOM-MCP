@@ -34,7 +34,7 @@ function Resolve-ScomMcpLabHostExecutable([string] $HostExecutable, [string] $Ex
     }
 
     # A copied profile can point at a different checkout. Always run this build.
-    $exe = Join-Path $root 'src/Cookdown.Scom.Mcp.Host/bin/Release/net48/cookdown-scom-mcp.exe'
+    $exe = Join-Path $root 'src/CookdownCommunity.Scom.Mcp.Host/bin/Release/net48/cookdown-scom-mcp.exe'
     if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) {
         throw 'Build the MCP host in Release configuration before running the harness.'
     }

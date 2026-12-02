@@ -10,12 +10,12 @@ A new tool, `scom_update_alert`, on the existing `AlertTools` class, calls one n
 
 The change, layer by layer:
 
-- **Host** (`src/Cookdown.Scom.Mcp.Host/Tools/AlertTools.cs`): the tool and `UpdateAlertResult { Alert?, Changed?, HistoryEntry?, ConfirmationNeeded?, Error? }`.
+- **Host** (`src/CookdownCommunity.Scom.Mcp.Host/Tools/AlertTools.cs`): the tool and `UpdateAlertResult { Alert?, Changed?, HistoryEntry?, ConfirmationNeeded?, Error? }`.
   - It validates every input before reaching SCOM ([R8](research.md#r8-input-validation)).
   - It builds an `AlertUpdateRequest` and turns the outcome into the result and the fixed error texts.
   - It handles connection failures and a missing SDK as `scom_get_alert` does.
   - The existing `WithToolsFromAssembly()` registers it.
-- **Adapter, alerts area** (`src/Cookdown.Scom.Mcp.Adapter/Operations/Alerts/`): `IAlertOperations.UpdateAlert(AlertUpdateRequest)` and its implementation in `AlertOperations` run the spec's FR-004 steps inside the callback:
+- **Adapter, alerts area** (`src/CookdownCommunity.Scom.Mcp.Adapter/Operations/Alerts/`): `IAlertOperations.UpdateAlert(AlertUpdateRequest)` and its implementation in `AlertOperations` run the spec's FR-004 steps inside the callback:
   - the catalogue check, with one fresh read on a miss ([R3](research.md#r3-the-resolution-state-check-the-fresh-read-and-the-cache-dirty-flag));
   - the full-alert load and the comparison ([R2](research.md#r2-loading-the-alert-and-the-comparison));
   - the monitor-close confirmation ([R6](research.md#r6-the-monitor-close-confirmation-and-the-monitors-state));
@@ -26,7 +26,7 @@ The change, layer by layer:
 - **Earlier stories' lookups**: when a code is missing from the cached catalogue, these call `MarkCacheDirty()` on the alerts area (R3). Nothing else in them changes.
   - story 004's recent-alerts mapping and story 005's `GetAlert`, in `AlertOperations`;
   - story 009's `Timeline/TimelineAlerts.cs`, through `Connection.Alerts`.
-- **Core** (`src/Cookdown.Scom.Mcp.Core/Alerts/`): the types in the [tool contract](contracts/scom_update_alert.md#types), including `AlertUpdateLimits`. Story 004's `ResolutionStateRef` is reused.
+- **Core** (`src/CookdownCommunity.Scom.Mcp.Core/Alerts/`): the types in the [tool contract](contracts/scom_update_alert.md#types), including `AlertUpdateLimits`. Story 004's `ResolutionStateRef` is reused.
 - **Fixture**:
   - `specs/010-update-alert/tests/Set-UpdateAlertFixture.ps1`, which makes lab writes ([R11](research.md#r11-fixture)).
   - The [Alert update](../../tests/fixtures/README.md#alert-update) section of `tests/fixtures/README.md`, added in this change.

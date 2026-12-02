@@ -14,7 +14,7 @@ Choose **New Page** in the wiki and copy in the template's raw Markdown. Replace
 
 Use the published wiki URL for page links and preserve heading fragments when linking to a specific step. For source code or specifications, use a GitHub permalink to the revision you checked.
 
-Check tool names, arguments and effects against the [host tools and bundled help](../src/Cookdown.Scom.Mcp.Host/Tools). Use portable examples and keep lab run captures local. For writes, describe what the operator approves and how to verify the outcome. For [troubleshooting](https://github.com/squaredup/cookdown-mcp-for-scom/wiki/Troubleshooting), start with the symptom and give a check and a fix.
+Check tool names, arguments and effects against the [host tools and bundled help](../src/CookdownCommunity.Scom.Mcp.Host/Tools). Use portable examples and keep lab run captures local. For writes, describe what the operator approves and how to verify the outcome. For [troubleshooting](https://github.com/squaredup/cookdown-mcp-for-scom/wiki/Troubleshooting), start with the symptom and give a check and a fix.
 
 ## Edit locally and add screenshots
 

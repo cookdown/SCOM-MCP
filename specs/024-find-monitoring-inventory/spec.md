@@ -10,7 +10,7 @@ Starting with only the name WEB01, an operator can pick its C: disk from a role-
 
 ## Dependencies and assumptions
 
-- The drill-down consumes the existing `scom_get_object_effective_monitoring(objectId, limit?)` contract. It reports effective Enabled by workflow, with counts, a truncation flag and evidence of unresolved settings. The inventory must return an ID that this tool accepts directly. [Story 019 proof](../019-get-object-effective-monitoring/proof.md) · [Shipped tool](../../src/Cookdown.Scom.Mcp.Host/Tools/EffectiveMonitoringTools.cs)
+- The drill-down consumes the existing `scom_get_object_effective_monitoring(objectId, limit?)` contract. It reports effective Enabled by workflow, with counts, a truncation flag and evidence of unresolved settings. The inventory must return an ID that this tool accepts directly. [Story 019 proof](../019-get-object-effective-monitoring/proof.md) · [Shipped tool](../../src/CookdownCommunity.Scom.Mcp.Host/Tools/EffectiveMonitoringTools.cs)
 - The new tool follows the installed offline-help and closed argument-schema conventions. [Tool help](../014-offline-tool-help/spec.md) · [Argument validation](../015-reject-unknown-arguments/spec.md)
 - The SDK supports class-scoped discovery and relationship reads. C11 observed a SQL computer containing an engine that hosted its databases. Its row limit alone could still fetch an entire subtree. Planning must establish the class mappings, inventory-bearing relationship classes and traversal bounds, including how a cut is reported. Coverage across management-pack versions, restricted roles and large estates remains to be verified.
 

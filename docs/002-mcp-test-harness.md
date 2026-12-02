@@ -18,7 +18,7 @@ Run from the repo root with PowerShell 7.4 or later and the SCOM SDK configured 
 [the connection test](001-scom-connection-test.md).
 
 ```powershell
-dotnet build src/Cookdown.Scom.Mcp.Host/Cookdown.Scom.Mcp.Host.csproj -c Release
+dotnet build src/CookdownCommunity.Scom.Mcp.Host/CookdownCommunity.Scom.Mcp.Host.csproj -c Release
 ./tests/Invoke-McpStdio.ps1 -Profile test-lab-fast-mcp -ListTools
 ./tests/Invoke-McpStdio.ps1 -Profile test-lab-fast-mcp -ExpectedManagementGroup ScomLabFast
 ./tests/Invoke-McpStdio.ps1 -Profile test-lab-fast-mcp -Tool scom_list_recent_alerts -Arguments @{ limit = 1 }
@@ -73,7 +73,7 @@ path on that server if the SDK assemblies are outside the GAC.
 ```powershell
 $server = 'SCOM01.scomlab.test'
 $remoteDir = 'C:\McpLab\CookdownSmoke'
-$release = './src/Cookdown.Scom.Mcp.Host/bin/Release/net48'
+$release = './src/CookdownCommunity.Scom.Mcp.Host/bin/Release/net48'
 $credential = Get-Credential -UserName '<lab-user>@scomlab.test' -Message 'SCOM lab WinRM sign-in'
 $session = New-PSSession -ComputerName $server -Authentication Kerberos -Credential $credential
 try {

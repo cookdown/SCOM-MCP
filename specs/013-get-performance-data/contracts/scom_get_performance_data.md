@@ -20,7 +20,7 @@ The text, as written in `PerformanceTools.cs` at the 2026-11-21 integration (qui
 
 > Read one performance series' history for its owning object as a summary, time buckets and gaps. Pass the owner object ID and series ID that scom_list_performance_counters lists. For usage and examples, call scom_get_help with this tool's name.
 
-**Bundled help entry**: `scom_get_performance_data` in `src/Cookdown.Scom.Mcp.Host/Tools/ToolHelp.json`, the one source for the detail ([014 FR-006](../../014-offline-tool-help/spec.md)), with the six fields: `whenToUse`, `limitations`, `result`, `errorsAndRecovery`, `exampleArguments` (an `objectId` and a `seriesId`, valid against the tool's input schema) and `nextStep`. A missing entry is a release defect ([014 FR-008](../../014-offline-tool-help/spec.md)).
+**Bundled help entry**: `scom_get_performance_data` in `src/CookdownCommunity.Scom.Mcp.Host/Tools/ToolHelp.json`, the one source for the detail ([014 FR-006](../../014-offline-tool-help/spec.md)), with the six fields: `whenToUse`, `limitations`, `result`, `errorsAndRecovery`, `exampleArguments` (an `objectId` and a `seriesId`, valid against the tool's input schema) and `nextStep`. A missing entry is a release defect ([014 FR-008](../../014-offline-tool-help/spec.md)).
 
 A short gap in optimized collection can include changes within the tolerance. The help entry describes this limitation.
 
@@ -134,7 +134,7 @@ An unknown key is still story 015's `unknown_argument` result, naming the accept
 
 ## Types
 
-In `src/Cookdown.Scom.Mcp.Core/Performance/`. JSON names are camelCase; null members are left out.
+In `src/CookdownCommunity.Scom.Mcp.Core/Performance/`. JSON names are camelCase; null members are left out.
 
 | Type | Members |
 |---|---|

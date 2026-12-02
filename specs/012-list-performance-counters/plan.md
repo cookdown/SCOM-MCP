@@ -22,18 +22,18 @@ A new read-only tool, `scom_list_performance_counters`, on a new `PerformanceToo
 
 The change, layer by layer:
 
-- **Host** (`src/Cookdown.Scom.Mcp.Host/Tools/PerformanceTools.cs`): the tool and `PerformanceCountersResult { Counters?, Error? }`.
+- **Host** (`src/CookdownCommunity.Scom.Mcp.Host/Tools/PerformanceTools.cs`): the tool and `PerformanceCountersResult { Counters?, Error? }`.
   - It checks `objectId`, `scope`, `nameFilter` and `limit`, in that order, before reaching SCOM ([R10](research.md#r10-failures-and-unavailable-parts)).
   - Null from the area gives `No object has ID <id>.`
   - It handles connection failures and a missing SDK as `scom_get_object` does.
   - The existing `WithToolsFromAssembly()` registers it.
 - **Test harness** (`tests/Invoke-McpConversation.ps1`): add `scom_list_performance_counters` to `$allowedTools`, as story 011 did for its tool. Story 002's `tests/Invoke-McpTest.ps1`, which the proof uses, is unchanged.
-- **Adapter, new area** (`src/Cookdown.Scom.Mcp.Adapter/Operations/Performance/`):
+- **Adapter, new area** (`src/CookdownCommunity.Scom.Mcp.Adapter/Operations/Performance/`):
   - **`IPerformanceOperations.ListPerformanceCounters(Guid, string, string?, int)`**: its implementation in `PerformanceOperations` reads the parts in the [contract's](contracts/scom_list_performance_counters.md#adapter) order. It holds the computer walk, the set, the empty explanation and the fixed texts ([R2](research.md#r2-the-object-and-its-computer), [R3](research.md#r3-the-object-set), [R7](research.md#r7-the-empty-explanation)).
   - **`PerformanceReads.cs`**, new: the series read; the filter, the order and the limit; and the freshness read ([R4 to R6](research.md#r4-the-series-read)).
   - **`ManagementGroupConnection`** gains `Performance`.
 - **Adapter, shared**: **`Operations/Objects/ObjectSubtree.cs`**, new, holds story 009's subtree walk. Story 009's `TimelineObjectSet` now calls it and keeps its own cap and mapping ([R3](research.md#r3-the-object-set)).
-- **Core** (`src/Cookdown.Scom.Mcp.Core/Performance/`): the types in the [tool contract](contracts/scom_list_performance_counters.md#types), including `PerformanceCounterLimits`. `UnavailablePart` gains an optional object ID and five part names.
+- **Core** (`src/CookdownCommunity.Scom.Mcp.Core/Performance/`): the types in the [tool contract](contracts/scom_list_performance_counters.md#types), including `PerformanceCounterLimits`. `UnavailablePart` gains an optional object ID and five part names.
 - **Fixture** ([R12](research.md#r12-fixture-and-its-recorder)):
   - the [Performance counters](../../tests/fixtures/README.md#performance-counters) section of `tests/fixtures/README.md`, added in this change;
   - SQL01's SQL Server role and the SQL Server packs in `tests/fixtures/lab/README.md`, added in this change;

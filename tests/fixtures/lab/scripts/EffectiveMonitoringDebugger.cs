@@ -52,7 +52,7 @@ public static class EffectiveMonitoringDebugger
             if (!target.IsBeingDebugged || debugger.DebuggedProcesses.Count != 1)
                 throw new InvalidOperationException("The debugger did not attach exclusively to the owned host.");
             var breakpoint = debugger.Breakpoints.Add(
-                Function: "Cookdown.Scom.Mcp.Adapter.Operations.Objects.ObjectOperations.ProjectResultantEnabled",
+                Function: "CookdownCommunity.Scom.Mcp.Adapter.Operations.Objects.ObjectOperations.ProjectResultantEnabled",
                 HitCount: hitCount, HitCountType: dbgHitCountType.dbgHitCountTypeEqual);
             if (breakpoint.Count != 1 || breakpoint.Item(1).HitCountTarget != hitCount)
                 throw new InvalidOperationException("The expected resultant-projection breakpoint did not register.");

@@ -15,16 +15,16 @@ A second tool, `scom_get_performance_data`, on story 012's `PerformanceTools` cl
 
 The change, layer by layer:
 
-- **Host** (`src/Cookdown.Scom.Mcp.Host/Tools/PerformanceTools.cs`): the new tool and `PerformanceDataResult { Data?, Error? }`.
+- **Host** (`src/CookdownCommunity.Scom.Mcp.Host/Tools/PerformanceTools.cs`): the new tool and `PerformanceDataResult { Data?, Error? }`.
   - It checks `objectId`, `seriesId`, `from`, `to`, the window and `bucket`, in that order, before SCOM, reads `now` once and fills in the default window ([R2](research.md#r2-inputs-and-the-default-window)).
   - It maps each `PerformanceDataOutcome` to the [contract's](contracts/scom_get_performance_data.md#errors) text, and handles connection failures and a missing SDK as `scom_get_object` does.
   - Story 012’s listing and help direct readers to this tool for history ([R14](research.md#r14-story-012s-description-fr-009)).
 - **Test harness** (`tests/Invoke-McpConversation.ps1`): `scom_get_performance_data` joins `$allowedTools`. `tests/Invoke-McpTest.ps1` is unchanged.
-- **Adapter** (`src/Cookdown.Scom.Mcp.Adapter/Operations/Performance/`):
+- **Adapter** (`src/CookdownCommunity.Scom.Mcp.Adapter/Operations/Performance/`):
   - **`IPerformanceOperations.GetPerformanceData(PerformanceDataRequest)`**, implemented in `PerformanceOperations` in the [contract's](contracts/scom_get_performance_data.md#adapter) order.
   - **`PerformanceDataReads.cs`**, new: the retention, the chunked samples and the collection reads ([R4 to R6](research.md#r4-retention-and-the-settings-cache)).
   - **`PerformanceRollup.cs`**, new, with no SDK type: buckets, `auto`, points, the summary and gaps ([R8 to R11](research.md#r8-buckets)).
-- **Core** (`src/Cookdown.Scom.Mcp.Core/Performance/`): the [contract's types](contracts/scom_get_performance_data.md#types), `PerformanceBucket` and `PerformanceDataLimits`. `UnavailablePart` gains `collection`.
+- **Core** (`src/CookdownCommunity.Scom.Mcp.Core/Performance/`): the [contract's types](contracts/scom_get_performance_data.md#types), `PerformanceBucket` and `PerformanceDataLimits`. `UnavailablePart` gains `collection`.
 - **Fixture** ([R15](research.md#r15-fixture-and-its-recorder)):
   - a "Performance data" section in `tests/fixtures/README.md`, added in this change;
   - the read-only recorder `specs/013-get-performance-data/tests/Get-PerformanceDataFixture.ps1`, written in the build.

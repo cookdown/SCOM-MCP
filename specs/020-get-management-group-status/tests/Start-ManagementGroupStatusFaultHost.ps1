@@ -70,8 +70,8 @@ try {
                 hostPid=$process.Id; hostStartedUtc=$process.StartTime.ToUniversalTime().ToString('o')
                 workerPid=$worker.Id; workerStartedUtc=$worker.StartTime.ToUniversalTime().ToString('o')
                 exeSha256=($manifest | Where-Object path -CEQ 'cookdown-scom-mcp.exe').sha256
-                adapterSha256=($manifest | Where-Object path -CEQ 'Cookdown.Scom.Mcp.Adapter.dll').sha256
-                symbolSha256=($manifest | Where-Object path -CEQ 'Cookdown.Scom.Mcp.Adapter.pdb').sha256
+                adapterSha256=($manifest | Where-Object path -CEQ 'CookdownCommunity.Scom.Mcp.Adapter.dll').sha256
+                symbolSha256=($manifest | Where-Object path -CEQ 'CookdownCommunity.Scom.Mcp.Adapter.pdb').sha256
             } | ConvertTo-Json -Compress | Set-Content -LiteralPath "$Scratch/launch.json"
             $armed = [Diagnostics.Stopwatch]::StartNew()
             while (!(Test-Path -LiteralPath "$Scratch/armed.txt") -and !$worker.HasExited -and $armed.Elapsed.TotalSeconds -lt 25) {

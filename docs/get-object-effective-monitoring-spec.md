@@ -42,13 +42,13 @@ Figures come from SCOMLAB (SCOM 2022) as an Operations Manager Administrator. Th
 - The constitution lets configuration be cached per connection for 1800 seconds and state for at most 600 seconds. Class and pack lookups already go through the SDK's configuration cache, as in stories 012 and 013. [Constitution](../.specify/memory/constitution.md#architecture-constraints) [012 spec](../specs/012-list-performance-counters/spec.md)
 - The applicable-workflow lists and the stored overrides are configuration. A cached override list that predates a new override would skip a needed read and report the default wrongly.
 - Resultant reads follow group membership, which changes without any pack change. Treat them as state.
-- Where code finds a stale cache and does not refresh it, set the area's cache-dirty flag. [BaseManagementGroupOperation](../src/Cookdown.Scom.Mcp.Adapter/Operations/BaseManagementGroupOperation.cs)
+- Where code finds a stale cache and does not refresh it, set the area's cache-dirty flag. [BaseManagementGroupOperation](../src/CookdownCommunity.Scom.Mcp.Adapter/Operations/BaseManagementGroupOperation.cs)
 
 **Failures and time**
 
 - Guard each override read. A failure marks that workflow's setting unknown and the answer incomplete. Totals are known only when every read completed; otherwise they are unknown, not zero.
 - Resolving a winning override's pack can make the SDK retry for about 25 s and then throw `InconsistentDataException`. One such pack can fail a whole `GetOverrides()` read; fall back to reading every workflow then. This comes from decompiled code and has not been provoked.
-- The override loop can stop between workflows. Story 009 gives each source 30 seconds and reports `timedOut`. Stories 012 and 013 set no limit and time the fixture call against the client's tool timeout. [009 spec](../specs/009-object-timeline/spec.md) [TimelineLimits](../src/Cookdown.Scom.Mcp.Core/Timeline/TimelineLimits.cs) [013 research](../specs/013-get-performance-data/research.md)
+- The override loop can stop between workflows. Story 009 gives each source 30 seconds and reports `timedOut`. Stories 012 and 013 set no limit and time the fixture call against the client's tool timeout. [009 spec](../specs/009-object-timeline/spec.md) [TimelineLimits](../src/CookdownCommunity.Scom.Mcp.Core/Timeline/TimelineLimits.cs) [013 research](../specs/013-get-performance-data/research.md)
 - `PartialMonitoringObject` works for all three reads (probe). Story 013 found the same for the override read. Only the administrator role has been run, so a scoped operator's view is unverified.
 - The performance survey's "about 168 s" for Q29 has no recorded source.
 

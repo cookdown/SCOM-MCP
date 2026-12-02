@@ -1,7 +1,7 @@
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../../..')).Path
 $tool = 'scom_get_management_group_status'
 . "$root/tests/ScomMcpLabProfile.ps1"
-$runtime = (Resolve-Path "$root/src/Cookdown.Scom.Mcp.Host/bin/Release/net48").Path
+$runtime = (Resolve-Path "$root/src/CookdownCommunity.Scom.Mcp.Host/bin/Release/net48").Path
 $hostPath = Join-Path $runtime 'cookdown-scom-mcp.exe'
 $hostSha256 = (Get-FileHash -LiteralPath $hostPath).Hash
 $productVersion = (Get-Item -LiteralPath $hostPath).VersionInfo.ProductVersion

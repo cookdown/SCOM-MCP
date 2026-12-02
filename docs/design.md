@@ -28,17 +28,16 @@ the SDK connection lifecycle. [Warehouse discovery](configuration.md#data-wareho
 ## Repository layout
 
 ```
-src/Cookdown.Scom.Mcp.Host/                     net48, x64 — stdio executable and tool contracts
-src/Cookdown.Scom.Mcp.Adapter/                  net48, x64 — SCOM SDK and warehouse access
-src/Cookdown.Scom.Mcp.Core/                     netstandard2.0 — domain models, limits and policy
-src/CookdownCommunity.Scom.Mcp.Core/            netstandard2.0 + net10.0 — criteria, rendering and warehouse query logic
+src/CookdownCommunity.Scom.Mcp.Host/            net48, x64 — stdio executable and tool contracts
+src/CookdownCommunity.Scom.Mcp.Adapter/         net48, x64 — SCOM SDK and warehouse access
+src/CookdownCommunity.Scom.Mcp.Core/            netstandard2.0 + net10.0 — domain models, criteria, limits and warehouse query logic
 tests/CookdownCommunity.Scom.Mcp.Core.Tests/    net10.0 — cross-platform Core tests
 tests/Test-HostModes.ps1                       Windows — offline tests of the built host
 ```
 
-The Adapter owns the SDK connection, reconnection, credentials and warehouse I/O. The Core
-projects keep criteria, SQL construction, data shaping and MAML rendering testable without an SDK
-or live management group. The Host fixes the installed catalogue for the life of the process.
+The Adapter owns the SDK connection, reconnection, credentials and warehouse I/O. Core keeps
+criteria, SQL construction, data shaping and MAML rendering testable without an SDK or live
+management group. The Host fixes the installed catalogue for the life of the process.
 
 ## Why .NET Framework
 

@@ -175,7 +175,7 @@ function Invoke-CredentialManagerCheck {
         $env['SCOM_PASSWORD'] = ''
         $server = [ordered]@{
             type    = 'stdio'
-            command = Join-Path $script:StoryRoot 'src/Cookdown.Scom.Mcp.Host/bin/Release/net48/cookdown-scom-mcp.exe'
+            command = Join-Path $script:StoryRoot 'src/CookdownCommunity.Scom.Mcp.Host/bin/Release/net48/cookdown-scom-mcp.exe'
             args    = @()
             env     = $env
         }

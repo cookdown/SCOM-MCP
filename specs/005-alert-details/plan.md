@@ -6,13 +6,13 @@
 
 A fourth tool, `scom_get_alert`, on the existing `AlertTools`, calling one new method on the existing alert area: `UseManagementGroup(c => c.Alerts.GetAlert(id))`. No new project, folder or connection change.
 
-- **Host** (`src/Cookdown.Scom.Mcp.Host/Tools/AlertTools.cs`): the tool and `AlertDetailResult`. Parses `id` with `Guid.TryParse`; a malformed `id` and not found become `error` results; failures follow `scom_list_recent_alerts` ([R6](research.md#r6-input-and-errors)).
-- **Adapter** (`src/Cookdown.Scom.Mcp.Adapter/Operations/Alerts/`): `IAlertOperations.GetAlert(Guid)` and its implementation in `AlertOperations`.
+- **Host** (`src/CookdownCommunity.Scom.Mcp.Host/Tools/AlertTools.cs`): the tool and `AlertDetailResult`. Parses `id` with `Guid.TryParse`; a malformed `id` and not found become `error` results; failures follow `scom_list_recent_alerts` ([R6](research.md#r6-input-and-errors)).
+- **Adapter** (`src/CookdownCommunity.Scom.Mcp.Adapter/Operations/Alerts/`): `IAlertOperations.GetAlert(Guid)` and its implementation in `AlertOperations`.
   1. One partial-reader read filtered on `Id`, selecting only the [contract's columns](contracts/scom_get_alert.md#sdk-columns), the same reader and helpers story 004 proved ([R1](research.md#r1-the-read-the-partial-alert-reader-filtered-on-id)). The criteria text comes from one new private method taking a typed `Guid`. No row returns null.
   2. The workflow by kind: `GetMonitor` when `IsMonitorAlert`, else `GetRule`, on the ID field the lab check settles ([R2](research.md#r2-which-field-holds-the-raising-workflows-id)); its `GetManagementPack()`; and `EntityTypes.GetClass` on `ClassId` ([R3](research.md#r3-workflow-management-pack-and-class)). A missing workflow or class leaves those fields out.
   3. The state name from story 003's cached catalogue; severity, priority and times through story 004's existing private helpers.
   4. Context cut to `AlertContext.MaximumLength` ([R5](research.md#r5-the-context-cap)).
-- **Core** (`src/Cookdown.Scom.Mcp.Core/Alerts/`): `AlertDetail`, `AlertSource`, `AlertClassRef`, `AlertWorkflow`, `ManagementPackRef`, `AlertContext`, as in the [tool contract](contracts/scom_get_alert.md#types). `ResolutionStateRef` is reused.
+- **Core** (`src/CookdownCommunity.Scom.Mcp.Core/Alerts/`): `AlertDetail`, `AlertSource`, `AlertClassRef`, `AlertWorkflow`, `ManagementPackRef`, `AlertContext`, as in the [tool contract](contracts/scom_get_alert.md#types). `ResolutionStateRef` is reused.
 
 **Default and maximum**: the context cap (8,000 characters, owner's value, product policy) has one definition, `AlertContext.MaximumLength` in Core. The Adapter enforces it; the tool description says context is capped and flagged without repeating the number. There is no argument, so nothing to validate.
 

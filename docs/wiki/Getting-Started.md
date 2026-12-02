@@ -37,14 +37,14 @@ From the repository root, set the path to your SDK folder and build the host.
 
 ```powershell
 $env:SCOM_SDK_PATH = 'C:\Program Files\Microsoft System Center\Operations Manager\Console\SDK Binaries'
-dotnet build .\src\Cookdown.Scom.Mcp.Host\Cookdown.Scom.Mcp.Host.csproj -c Release
+dotnet build .\src\CookdownCommunity.Scom.Mcp.Host\CookdownCommunity.Scom.Mcp.Host.csproj -c Release
 ```
 
-Use the Release build from `src\Cookdown.Scom.Mcp.Host\bin\Release\net48` in your client guide. When the guide runs the installer from the ZIP, use `.\tools\setup\Install-CookdownScomMcp.ps1` from the repository root and keep the same client options. [Setup options](https://github.com/cookdown/SCOM-MCP/blob/main/tools/setup/README.md)
+Use the Release build from `src\CookdownCommunity.Scom.Mcp.Host\bin\Release\net48` in your client guide. When the guide runs the installer from the ZIP, use `.\tools\setup\Install-CookdownScomMcp.ps1` from the repository root and keep the same client options. [Setup options](https://github.com/cookdown/SCOM-MCP/blob/main/tools/setup/README.md)
 
 ## Register the host manually
 
-For a client that supports local stdio servers, use the executable in `src\Cookdown.Scom.Mcp.Host\bin\Release\net48` or the extracted ZIP. Keep it with its companion files. For example, a Claude Desktop entry in `claude_desktop_config.json` looks like this. Substitute your executable path and management server.
+For a client that supports local stdio servers, use the executable in `src\CookdownCommunity.Scom.Mcp.Host\bin\Release\net48` or the extracted ZIP. Keep it with its companion files. For example, a Claude Desktop entry in `claude_desktop_config.json` looks like this. Substitute your executable path and management server.
 
 ```json
 {

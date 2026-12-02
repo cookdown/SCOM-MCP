@@ -86,7 +86,8 @@ deployment's management server authoritative.
 The two story 014 offline-help checks take `-Deployment $runtime -ExpectedSha256 $candidate.ExpectedSha256`.
 The story 028 service-stop and service-restart checks accept the same local candidate parameters as
 the examples above. Use the designated lab window. Debugger-injected disposal checks need the
-matching Adapter PDB and debugger setup. The distribution ZIP omits debug symbols.
+matching `CookdownCommunity.Scom.Mcp.Adapter.pdb` and debugger setup. The distribution ZIP omits
+debug symbols. For the pre-rename candidate 2, use its matching scripts and symbols.
 [SCOMLab acceptance matrix](../../docs/migration-plan.md#scomlab-acceptance-matrix)
 
 ## Custom resolution state

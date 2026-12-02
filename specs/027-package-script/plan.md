@@ -6,7 +6,7 @@
 
 Add one script and its docs. There is no change to `src/` beyond the version move.
 
-- **`Directory.Build.props`:** gets `<Version>0.1.0</Version>`. Remove `<Version>` from `src/Cookdown.Scom.Mcp.Host/Cookdown.Scom.Mcp.Host.csproj`.
+- **`Directory.Build.props`:** gets `<Version>0.1.0</Version>`. Remove `<Version>` from `src/CookdownCommunity.Scom.Mcp.Host/CookdownCommunity.Scom.Mcp.Host.csproj`.
 - **`.gitignore`:** add `/artifacts/`.
 - **`tools/package/New-CookdownScomMcpPackage.ps1`** (new, ASCII, for 5.1 and 7):
   1. **Inputs:** `-SdkPath` (else `SCOM_SDK_PATH`), `-NoBuild`, `-BuildOutput` (default the Host's `bin\Release\net48`), `-OutputPath` (default `<repo>\artifacts`) and `-Force`. `SupportsShouldProcess` covers writing and replacing the zip.
@@ -16,7 +16,7 @@ Add one script and its docs. There is no change to `src/` beyond the version mov
   5. **Trace the DLLs (FR-006):**
      - Read `obj/project.assets.json` beside the Host project, using the `net48/win-x64` target, else `net48`.
      - Map each package's `runtime` file names to the package.
-     - Each `.dll` in the output must be one of Cookdown's own (`Cookdown.Scom.Mcp.*.dll`) or a mapped package file; anything else stops the script, naming the DLL.
+     - Each `.dll` in the output must be one of Cookdown's own (`CookdownCommunity.Scom.Mcp.*.dll`) or a mapped package file; anything else stops the script, naming the DLL.
 
      This also catches stale DLLs left by an earlier build.
   6. **Stage** into a fresh `%TEMP%` folder, under `cookdown-scom-mcp-<version>\`:

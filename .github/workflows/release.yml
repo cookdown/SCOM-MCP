@@ -158,7 +158,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: lab-recovery-symbols
-          path: artifacts/publish/Cookdown.Scom.Mcp.Adapter.pdb
+          path: artifacts/publish/CookdownCommunity.Scom.Mcp.Adapter.pdb
           if-no-files-found: error
           retention-days: 14
 

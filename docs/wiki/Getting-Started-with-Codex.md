@@ -16,7 +16,7 @@ $installerPath = (Resolve-Path '.\Install-CookdownScomMcp.ps1').Path
 **From a source build**, set the paths from the repository root.
 
 ```powershell
-$exePath = (Resolve-Path '.\src\Cookdown.Scom.Mcp.Host\bin\Release\net48\cookdown-scom-mcp.exe').Path
+$exePath = (Resolve-Path '.\src\CookdownCommunity.Scom.Mcp.Host\bin\Release\net48\cookdown-scom-mcp.exe').Path
 $installerPath = (Resolve-Path '.\tools\setup\Install-CookdownScomMcp.ps1').Path
 ```
 

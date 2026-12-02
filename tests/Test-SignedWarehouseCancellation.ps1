@@ -82,6 +82,8 @@ try {
     $start.Environment['SCOM_DW_TIMEOUT'] = '00:00:10'
     $start.Environment['SCOM_RAW_RETENTION'] = '10.00:00:00'
     $start.Environment['SCOM_HOURLY_RETENTION'] = '400.00:00:00'
+    $start.Environment['Logging__LogLevel__CookdownCommunity.Scom.Mcp.Adapter.Operations.Warehouse'] = 'Debug'
+    # The legacy category keeps diagnostics available for previously signed candidates.
     $start.Environment['Logging__LogLevel__Cookdown.Scom.Mcp.Adapter.Operations.Warehouse'] = 'Debug'
     $process = [Diagnostics.Process]::Start($start)
     $stderr = $process.StandardError.ReadToEndAsync()

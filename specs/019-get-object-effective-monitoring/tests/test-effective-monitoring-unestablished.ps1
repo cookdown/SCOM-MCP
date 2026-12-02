@@ -31,8 +31,8 @@ foreach ($entry in $owned) {
 $receipt += @{hostExited=$true; debuggerExited=$true} + $launch
 $receipt | ConvertTo-Json -Compress | Set-Content -LiteralPath $TimingProfileReceipt
 $runtime = Split-Path -Parent $HostPath
-$adapterHash = (Get-FileHash -LiteralPath (Join-Path $runtime 'Cookdown.Scom.Mcp.Adapter.dll')).Hash
-$symbolHash = (Get-FileHash -LiteralPath (Join-Path $runtime 'Cookdown.Scom.Mcp.Adapter.pdb')).Hash
+$adapterHash = (Get-FileHash -LiteralPath (Join-Path $runtime 'CookdownCommunity.Scom.Mcp.Adapter.dll')).Hash
+$symbolHash = (Get-FileHash -LiteralPath (Join-Path $runtime 'CookdownCommunity.Scom.Mcp.Adapter.pdb')).Hash
 if ($receipt.adapterSha256 -cne $adapterHash -or $receipt.symbolSha256 -cne $symbolHash -or
     $receipt.workflow -cne $fixture.boundaryProjection.immediatelyPreceding.id) {
     throw 'The debugger receipt names unexpected Release symbols or workflow.'

@@ -748,7 +748,7 @@ try {
     if (-not $ExePath) {
         foreach ($candidate in @(
                 (Join-Path $PSScriptRoot 'cookdown-scom-mcp.exe'),
-                (Join-Path $PSScriptRoot '..\..\src\Cookdown.Scom.Mcp.Host\bin\Release\net48\cookdown-scom-mcp.exe'))) {
+                (Join-Path $PSScriptRoot '..\..\src\CookdownCommunity.Scom.Mcp.Host\bin\Release\net48\cookdown-scom-mcp.exe'))) {
             if (Test-Path -LiteralPath $candidate -PathType Leaf) { $ExePath = $candidate; break }
         }
         if (-not $ExePath) { Stop-Setup "cookdown-scom-mcp.exe was not found beside this script or in the repository's Release build. Give -ExePath." }

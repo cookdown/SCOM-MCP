@@ -14,7 +14,7 @@
 
 > Discover collected performance series, owners and recent sample counts for an object or its computer. Pass a series ID and its owner object ID to scom_get_performance_data for its history. For usage and examples, call scom_get_help with this tool's name.
 
-The last sentence is `HelpTools.DetailHint`, which the code appends; the detail the description once carried (scopes, the 24-hour freshness, the limits, `unavailable`) is in the tool's bundled help entry in `src/Cookdown.Scom.Mcp.Host/Tools/ToolHelp.json`, the one source for it ([014 FR-006](../../014-offline-tool-help/spec.md)). The help entry's `limitations` and `nextStep` also point to `scom_get_performance_data` for a series' history (story 013, 2026-11-21 integration).
+The last sentence is `HelpTools.DetailHint`, which the code appends; the detail the description once carried (scopes, the 24-hour freshness, the limits, `unavailable`) is in the tool's bundled help entry in `src/CookdownCommunity.Scom.Mcp.Host/Tools/ToolHelp.json`, the one source for it ([014 FR-006](../../014-offline-tool-help/spec.md)). The help entry's `limitations` and `nextStep` also point to `scom_get_performance_data` for a series' history (story 013, 2026-11-21 integration).
 
 It names one other tool, `scom_get_performance_data`, which story 013 added ([story 013 research R14](../../013-get-performance-data/research.md#r14-story-012s-description-fr-009)). Corrected 2026-11-21 (story 013's integration): this contract quoted the pre-014 long description, which no longer matched the shipped code.
 
@@ -187,7 +187,7 @@ Once the object is read, a failed read adds `{ "part", "objectId", "reason" }` a
 
 ## Types
 
-In `src/Cookdown.Scom.Mcp.Core/Performance/`, unless named otherwise. Every nullable member is a constructor parameter with a `null` default, and lists are `IReadOnlyList<T>`.
+In `src/CookdownCommunity.Scom.Mcp.Core/Performance/`, unless named otherwise. Every nullable member is a constructor parameter with a `null` default, and lists are `IReadOnlyList<T>`.
 
 | Type | Members |
 |---|---|

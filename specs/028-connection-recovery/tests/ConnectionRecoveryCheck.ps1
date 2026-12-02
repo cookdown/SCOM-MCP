@@ -9,12 +9,12 @@ $buildRevision = (((Get-Item -LiteralPath $hostPath).VersionInfo.ProductVersion)
 if ($buildRevision -cnotmatch '^[0-9a-f]{40}$') { throw 'The Release host must identify its source commit.' }
 # The recovery code is in the Adapter, so its bytes are identified too, with the Core library they share.
 $runtimeSha256 = [ordered]@{}
-foreach ($file in 'cookdown-scom-mcp.exe', 'Cookdown.Scom.Mcp.Adapter.dll', 'Cookdown.Scom.Mcp.Core.dll') {
+foreach ($file in 'cookdown-scom-mcp.exe', 'CookdownCommunity.Scom.Mcp.Adapter.dll', 'CookdownCommunity.Scom.Mcp.Core.dll') {
     $runtimeSha256[$file] = (Get-FileHash -LiteralPath (Join-Path $runtime $file)).Hash
 }
-$adapterSymbols = Join-Path $runtime 'Cookdown.Scom.Mcp.Adapter.pdb'
+$adapterSymbols = Join-Path $runtime 'CookdownCommunity.Scom.Mcp.Adapter.pdb'
 if (Test-Path -LiteralPath $adapterSymbols -PathType Leaf) {
-    $runtimeSha256['Cookdown.Scom.Mcp.Adapter.pdb'] = (Get-FileHash -LiteralPath $adapterSymbols).Hash
+    $runtimeSha256['CookdownCommunity.Scom.Mcp.Adapter.pdb'] = (Get-FileHash -LiteralPath $adapterSymbols).Hash
 }
 
 function Invoke-RecoveryCheck([string] $Profile, [string] $Fault, [int] $FaultBefore, [string[]] $Calls, [string] $Tool = 'scom_find_management_packs') {

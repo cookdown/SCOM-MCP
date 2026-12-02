@@ -13,15 +13,15 @@ $points = @{
     # In the Release build a breakpoint inside the Adapter's Find binds after its read, so a disposal
     # there fails nothing; the tool's entry is before any SDK read of the call.
     PackTool = @{
-        function = 'Cookdown.Scom.Mcp.Host.Tools.ManagementPackTools.FindManagementPacks'
-        expression = '((System.IDisposable)((Cookdown.Scom.Mcp.Adapter.Connection.AuthorisedScomConnection)this._connection)._connection.Group).Dispose()'
+        function = 'CookdownCommunity.Scom.Mcp.Host.Tools.ManagementPackTools.FindManagementPacks'
+        expression = '((System.IDisposable)((CookdownCommunity.Scom.Mcp.Adapter.Connection.AuthorisedScomConnection)this._connection)._connection.Group).Dispose()'
     }
     UpdateEntry = @{
-        function = 'Cookdown.Scom.Mcp.Adapter.Operations.Alerts.AlertOperations.UpdateAlert'
+        function = 'CookdownCommunity.Scom.Mcp.Adapter.Operations.Alerts.AlertOperations.UpdateAlert'
         expression = '((System.IDisposable)this.Connection.Group).Dispose()'
     }
     UpdateReadBack = @{
-        function = 'Cookdown.Scom.Mcp.Adapter.Operations.Alerts.AlertOperations.ReadBack'
+        function = 'CookdownCommunity.Scom.Mcp.Adapter.Operations.Alerts.AlertOperations.ReadBack'
         expression = '((System.IDisposable)this.Connection.Group).Dispose()'
     }
 }

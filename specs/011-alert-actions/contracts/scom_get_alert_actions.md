@@ -131,7 +131,7 @@ Once the alert is read, a failed read adds `{ "part", "reason" }` and leaves out
 
 ## Types
 
-In `src/Cookdown.Scom.Mcp.Core/Alerts/`, unless named otherwise. Every nullable member is a constructor parameter with a `null` default, and lists are `IReadOnlyList<T>`.
+In `src/CookdownCommunity.Scom.Mcp.Core/Alerts/`, unless named otherwise. Every nullable member is a constructor parameter with a `null` default, and lists are `IReadOnlyList<T>`.
 
 | Type | Members |
 |---|---|

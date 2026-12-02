@@ -6,11 +6,11 @@
 
 A new tool, `scom_list_maintenance`, on a new `MaintenanceTools`, calling one method on a new maintenance area: `UseManagementGroup(c => c.Maintenance.GetObjectsInMaintenance(limit))`. The alert area and its tools are not changed.
 
-- **Host** (`src/Cookdown.Scom.Mcp.Host/Tools/MaintenanceTools.cs`): the tool and `MaintenanceListResult`.
+- **Host** (`src/CookdownCommunity.Scom.Mcp.Host/Tools/MaintenanceTools.cs`): the tool and `MaintenanceListResult`.
   - It validates `limit` against `MaintenanceObjectList.DefaultLimit` and `MaximumLimit` before reaching SCOM.
   - Failures follow `scom_list_recent_alerts`, including the missing-SDK message.
 - **Adapter**:
-  - `src/Cookdown.Scom.Mcp.Adapter/Operations/Maintenance/`: `IMaintenanceOperations` and `MaintenanceOperations : BaseManagementGroupOperation`.
+  - `src/CookdownCommunity.Scom.Mcp.Adapter/Operations/Maintenance/`: `IMaintenanceOperations` and `MaintenanceOperations : BaseManagementGroupOperation`.
   - `ManagementGroupConnection` gains a lazy `Maintenance` property, the same way it exposes `Alerts` ([research R6](research.md#r6-a-new-maintenance-area-not-a-change-to-the-alert-area)).
   - `GetObjectsInMaintenance(limit)` does the following, all inside the callback:
     1. Scans every flagged object with `GetObjectReader<PartialMonitoringObject>(new MonitoringObjectGenericCriteria("InMaintenanceMode = 'True'"), new ObjectQueryOptions())` ([R1](research.md#r1-the-scan-every-flagged-object-default-query-options)).
@@ -18,7 +18,7 @@ A new tool, `scom_list_maintenance`, on a new `MaintenanceTools`, calling one me
     3. Calls `GetMaintenanceWindow()` on each returned row, where not found means `windowFound: false` ([R3](research.md#r3-the-window-read)).
     4. Looks up each distinct class once per call ([R4](research.md#r4-the-class-name)).
     5. Labels `Unspecified` times as UTC ([R5](research.md#r5-times)).
-- **Core** (`src/Cookdown.Scom.Mcp.Core/Maintenance/`): `MaintenanceObjectList`, `MaintenanceObject`, `MaintenanceClassRef` and `MaintenanceWindowInfo`, as in the [tool contract](contracts/scom_list_maintenance.md#types).
+- **Core** (`src/CookdownCommunity.Scom.Mcp.Core/Maintenance/`): `MaintenanceObjectList`, `MaintenanceObject`, `MaintenanceClassRef` and `MaintenanceWindowInfo`, as in the [tool contract](contracts/scom_list_maintenance.md#types).
 - **Fixture script**: `specs/006-maintenance-overview/tests/Set-MaintenanceFixture.ps1`, run on demand inside the SCOM PowerShell launcher.
   - It starts SQL01 Recursive and AGENT02 OneLevel through the SDK method, because `Start-SCOMMaintenanceMode` is always Recursive ([R8](research.md#r8-the-fixture-script-uses-the-sdk-method-not-start-scommaintenancemode)).
   - It applies the guards in [R9](research.md#r9-guards-in-the-fixture-script), validates, and writes `tests/fixtures/local/expected-maintenance.json` ([contract](contracts/test-scripts.md#fixture-script-set-maintenancefixtureps1)).

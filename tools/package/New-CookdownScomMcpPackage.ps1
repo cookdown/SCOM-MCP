@@ -56,8 +56,8 @@ Set-StrictMode -Version 2
 $ErrorActionPreference = 'Stop'
 
 $repo = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..')).ProviderPath
-$hostFolder = Join-Path $repo 'src\Cookdown.Scom.Mcp.Host'
-$hostProject = Join-Path $hostFolder 'Cookdown.Scom.Mcp.Host.csproj'
+$hostFolder = Join-Path $repo 'src\CookdownCommunity.Scom.Mcp.Host'
+$hostProject = Join-Path $hostFolder 'CookdownCommunity.Scom.Mcp.Host.csproj'
 $assetsPath = Join-Path $hostFolder 'obj\project.assets.json'
 $setupFolder = Join-Path $repo 'tools\setup'
 $licenseFolder = Join-Path $PSScriptRoot 'licenses'

@@ -21,15 +21,15 @@ $remote = New-Object pscredential ($local.winRmUserPrincipal, (ConvertTo-SecureS
 [Environment]::SetEnvironmentVariable('SCOM_USERNAME', [string]$server.SCOM_USERNAME)
 [Environment]::SetEnvironmentVariable('SCOM_PASSWORD', $password)
 
-$bin = "$root/src/Cookdown.Scom.Mcp.Host/bin/Release/net48"
-$refs = @("$bin/Cookdown.Scom.Mcp.Adapter.dll", "$bin/Cookdown.Scom.Mcp.Core.dll",
+$bin = "$root/src/CookdownCommunity.Scom.Mcp.Host/bin/Release/net48"
+$refs = @("$bin/CookdownCommunity.Scom.Mcp.Adapter.dll", "$bin/CookdownCommunity.Scom.Mcp.Core.dll",
     (Join-Path $SdkPath 'Microsoft.EnterpriseManagement.Core.dll'), (Join-Path $SdkPath 'Microsoft.EnterpriseManagement.OperationsManager.dll'),
     'System.Core', (Join-Path ([Runtime.InteropServices.RuntimeEnvironment]::GetRuntimeDirectory()) 'netstandard.dll'))
 foreach ($r in $refs[0..3]) { [void][Reflection.Assembly]::LoadFrom($r) }
 Add-Type -ReferencedAssemblies $refs -TypeDefinition @'
 using System; using System.Collections.Concurrent; using System.Diagnostics; using System.IO; using System.Linq;
 using System.Reflection; using System.Threading; using System.Threading.Tasks;
-using Cookdown.Scom.Mcp.Adapter.Connection; using Cookdown.Scom.Mcp.Core.Configuration;
+using CookdownCommunity.Scom.Mcp.Adapter.Connection; using CookdownCommunity.Scom.Mcp.Core.Configuration;
 public static class Dev {
     const BindingFlags Any = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
     static readonly StringWriter Err = new StringWriter();
@@ -146,7 +146,7 @@ finally {
 }
 
 $record = [ordered]@{ check = 'story 028 development checks over the Adapter'; profile = $Profile; identity = $identity
-    adapterSha256 = (Get-FileHash -Algorithm SHA256 "$bin/Cookdown.Scom.Mcp.Adapter.dll").Hash
+    adapterSha256 = (Get-FileHash -Algorithm SHA256 "$bin/CookdownCommunity.Scom.Mcp.Adapter.dll").Hash
     revision = (git -C $root rev-parse HEAD); dirty = [bool](git -C $root status --porcelain -- src); steps = $steps }
 $json = $record | ConvertTo-Json -Depth 6
 if ($json.Contains($password)) { throw 'The record contains the profile password; not saved.' }

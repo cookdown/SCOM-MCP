@@ -16,9 +16,9 @@ A maintainer runs one script that builds the server and writes a versioned zip. 
 
 - **Setup script.** The package uses the [setup script](../../tools/setup/README.md):
   - `Install-CookdownScomMcp.ps1` looks for `cookdown-scom-mcp.exe` in its own folder before the repository's Release build. Placed beside the exe, it needs no `-ExePath`.
-  - The host's SDK search includes the exe folder, after `SCOM_SDK_PATH` and before the install folders. [ScomSdkResolver.cs](../../src/Cookdown.Scom.Mcp.Host/Sdk/ScomSdkResolver.cs)
+  - The host's SDK search includes the exe folder, after `SCOM_SDK_PATH` and before the install folders. [ScomSdkResolver.cs](../../src/CookdownCommunity.Scom.Mcp.Host/Sdk/ScomSdkResolver.cs)
   - The setup script refuses a `Zone.Identifier` stream on the SDK assemblies when run unattended. It also refuses the stream on itself and on the exe only when it is run blocked; the README tells recipients to `Unblock-File` the download first.
-- **The SDK must not ship.** The Adapter references the SDK with `Private=false`. The Host's `AssertNoScomSdkInOutput` target fails a build whose output holds `Microsoft.EnterpriseManagement*.dll`. The package script adds its own check of the staged files, because it can be pointed at output that didn't come from that build. [Host project](../../src/Cookdown.Scom.Mcp.Host/Cookdown.Scom.Mcp.Host.csproj)
+- **The SDK must not ship.** The Adapter references the SDK with `Private=false`. The Host's `AssertNoScomSdkInOutput` target fails a build whose output holds `Microsoft.EnterpriseManagement*.dll`. The package script adds its own check of the staged files, because it can be pointed at output that didn't come from that build. [Host project](../../src/CookdownCommunity.Scom.Mcp.Host/CookdownCommunity.Scom.Mcp.Host.csproj)
 - **Versioning.** `Directory.Build.props` sets the shared product version for the Host, Adapter and Core. The package uses that version for the archive name.
 
 ## Domain handoff
@@ -79,7 +79,7 @@ Retain two short checks, run unattended on the build machine. Each check:
   - stops before writing anything when an input check fails.
 - **FR-002 Build.**
   - It builds the Host in Release, unless `-NoBuild` is given. The SDK reference path comes from `SCOM_SDK_PATH` or `-SdkPath`, and a missing path stops with the build's own message.
-  - `-NoBuild` packages an existing output folder, named by `-BuildOutput`, which defaults to `src/Cookdown.Scom.Mcp.Host/bin/Release/net48`.
+  - `-NoBuild` packages an existing output folder, named by `-BuildOutput`, which defaults to `src/CookdownCommunity.Scom.Mcp.Host/bin/Release/net48`.
 - **FR-003 Version.**
   - `Directory.Build.props` sets one `<Version>`, starting at `0.1.0`, so the exe, the DLLs and the zip carry it.
   - The script reads the version back from the staged exe's product version, not from the props file, taking the part before any `+<commit>` suffix. The zip is named `cookdown-scom-mcp-<version>.zip`.

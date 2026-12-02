@@ -3,7 +3,7 @@ $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.ServiceModel
 foreach ($f in 'Microsoft.EnterpriseManagement.Core.dll', 'Microsoft.EnterpriseManagement.OperationsManager.dll') { [void][Reflection.Assembly]::LoadFrom((Join-Path $env:SCOM_SDK_PATH $f)) }
 $a = [Reflection.Assembly]::LoadFrom($Adapter)
-$t = $a.GetType('Cookdown.Scom.Mcp.Adapter.Connection.ConnectionFailure')
+$t = $a.GetType('CookdownCommunity.Scom.Mcp.Adapter.Connection.ConnectionFailure')
 $isLost = $t.GetMethod('IsLost', [Reflection.BindingFlags]'Static,NonPublic')
 $isDisposal = $t.GetMethod('IsDisposal', [Reflection.BindingFlags]'Static,NonPublic')
 # A probe assembly whose name starts with the SDK prefix, standing in for an SDK frame.

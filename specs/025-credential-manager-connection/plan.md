@@ -6,12 +6,12 @@
 
 All product changes are in the connect path and in one call site. No tool contract changes.
 
-1. **Read the vault in the Adapter.** Add `src/Cookdown.Scom.Mcp.Adapter/Connection/WindowsCredentialStore.cs`, an internal static class.
+1. **Read the vault in the Adapter.** Add `src/CookdownCommunity.Scom.Mcp.Adapter/Connection/WindowsCredentialStore.cs`, an internal static class.
    - It P/Invokes `CredReadW(target, CRED_TYPE_GENERIC = 1, 0, out IntPtr)` and `CredFree` from advapi32, and marshals `CREDENTIAL`.
    - `ERROR_NOT_FOUND` (1168) returns null. Any other error throws `InvalidOperationException`, naming the target and the Win32 code.
    - The blob must be non-empty with an even length. It is copied with `Marshal.ReadInt16` one UTF-16 unit at a time into a `SecureString`, which is then made read-only. `CredFree` runs in `finally`.
    - Its one caller is `AuthorisedScomConnection`.
-2. **Resolve the source in `AuthorisedScomConnection`.** [AuthorisedScomConnection.cs](../../src/Cookdown.Scom.Mcp.Adapter/Connection/AuthorisedScomConnection.cs)
+2. **Resolve the source in `AuthorisedScomConnection`.** [AuthorisedScomConnection.cs](../../src/CookdownCommunity.Scom.Mcp.Adapter/Connection/AuthorisedScomConnection.cs)
    - Add `CredentialTargetVariable = "SCOM_CREDENTIAL_TARGET"`, and `DefaultCredentialTarget = "cookdown-scom-mcp"`, which is FR-002's one named definition.
    - `Validate` returns the server and a private credential value: source, target, `DOMAIN\user` and a read-only `SecureString`, or none for the Windows identity. It follows FR-001's order. The environment branch keeps today's checks and messages. Its string-to-`SecureString` loop moves here from `Connect`, so `Connect` takes a `SecureString`.
    - An explicitly set target with no entry throws FR-003's error, which names the target and gives the `cmdkey /generic:<target> /user:DOMAIN\user /pass` command.
@@ -19,11 +19,11 @@ All product changes are in the connect path and in one call site. No tool contra
    - A stored username that isn't `DOMAIN\user` throws, naming the target.
    - `GetOrConnect` is unchanged: only a successful connect is published, so each later call re-resolves the source the same way and never falls back after a failure.
 3. **Report the source.**
-   - Before each connect attempt, write one stderr line in the SDK line's style: `cookdown-scom-mcp: SCOM credential from Credential Manager entry '<target>'`, `… from SCOM_USERNAME and SCOM_PASSWORD` or `… from this Windows account`. stdout is the protocol channel. [ScomSdkResolver precedent](../../src/Cookdown.Scom.Mcp.Host/Sdk/ScomSdkResolver.cs)
+   - Before each connect attempt, write one stderr line in the SDK line's style: `cookdown-scom-mcp: SCOM credential from Credential Manager entry '<target>'`, `… from SCOM_USERNAME and SCOM_PASSWORD` or `… from this Windows account`. stdout is the protocol channel. [ScomSdkResolver precedent](../../src/CookdownCommunity.Scom.Mcp.Host/Sdk/ScomSdkResolver.cs)
    - The environment-pairing messages change "or neither to connect as the server's Windows account" to "or neither to use Credential Manager or this Windows account".
 4. **Bind previews to SCOM's identity.**
-   - In [ExecuteActionTools.cs:72](../../src/Cookdown.Scom.Mcp.Host/Tools/ExecuteActionTools.cs), replace `Environment.GetEnvironmentVariable("SCOM_USERNAME")` with `connection.UseManagementGroup(c => c.Identity)`, called inside the existing `try`.
-   - `Identity` is read once at connect ([ManagementGroupConnection.cs](../../src/Cookdown.Scom.Mcp.Adapter/Connection/ManagementGroupConnection.cs)), so this adds no SCOM call. A connect failure still reaches the same failure message.
+   - In [ExecuteActionTools.cs:72](../../src/CookdownCommunity.Scom.Mcp.Host/Tools/ExecuteActionTools.cs), replace `Environment.GetEnvironmentVariable("SCOM_USERNAME")` with `connection.UseManagementGroup(c => c.Identity)`, called inside the existing `try`.
+   - `Identity` is read once at connect ([ManagementGroupConnection.cs](../../src/CookdownCommunity.Scom.Mcp.Adapter/Connection/ManagementGroupConnection.cs)), so this adds no SCOM call. A connect failure still reaches the same failure message.
    - `ActionPreviewProtection` is unchanged.
 5. **Comments.** Update the remarks on `ScomConnectionOptions` and the identity comment in `ManagementGroupConnection`. Neither reads the variables.
 

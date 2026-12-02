@@ -91,16 +91,16 @@ specs/004-recent-alerts/
 ```text
 .gitignore                                   ~ + .claude/expected-recent-alerts.json
 src/
-├── Cookdown.Scom.Mcp.Core/
+├── CookdownCommunity.Scom.Mcp.Core/
 │   └── Alerts/
 │       ├── RecentAlert.cs                   + immutable alert row
 │       ├── ResolutionStateRef.cs            + { Code, Name? }
 │       └── RecentAlertList.cs               + { Since, Limit, Truncated, Alerts }
-├── Cookdown.Scom.Mcp.Adapter/
+├── CookdownCommunity.Scom.Mcp.Adapter/
 │   └── Operations/Alerts/
 │       ├── IAlertOperations.cs              ~ + GetManagementGroupAlerts(DateTime sinceUtc, int limit)
 │       └── AlertOperations.cs               ~ + count, narrow, partial read, sort, name states; private criteria and UTC helpers
-└── Cookdown.Scom.Mcp.Host/
+└── CookdownCommunity.Scom.Mcp.Host/
     └── Tools/
         └── AlertTools.cs                    ~ + scom_list_recent_alerts and RecentAlertsResult
 docs/

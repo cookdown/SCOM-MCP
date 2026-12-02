@@ -35,7 +35,7 @@ public static class ManagementGroupStatusDebugger
                 throw new InvalidOperationException("The debugger did not attach exclusively to the fixture host.");
             }
             var breakpoint = debugger.Breakpoints.Add(
-                Function: "Cookdown.Scom.Mcp.Adapter.Operations.ManagementGroupStatus.ManagementGroupStatusOperations.FindClass",
+                Function: "CookdownCommunity.Scom.Mcp.Adapter.Operations.ManagementGroupStatus.ManagementGroupStatusOperations.FindClass",
                 HitCount: 2, HitCountType: dbgHitCountType.dbgHitCountTypeEqual);
             if (breakpoint.Count != 1)
             {
