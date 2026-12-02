@@ -4,7 +4,7 @@ Build the combined server in `cookdown/SCOM-MCP` on `feat/implement-additional-f
 
 ## Decisions and baseline
 
-Nathan selected a first-release contract on 2 December 2026. Tool names, arguments and results can change. Support both the launching Windows identity and a configured SCOM credential. Expose operations that change SCOM only when a host command-line parameter enables them. Keep SQL warehouse history optional. The proposed flag names below are implementation choices.
+Nathan selected a first-release contract on 2 December 2026. Tool names, arguments and results can change. Support both the launching Windows identity and a configured SCOM credential. With no host flags, SDK reads and recent performance are available, SQL warehouse history is available on request, and alert updates and action execution are hidden. Nathan approved `--disable-data-warehouse` to hide SQL warehouse history and `--enable-writes` to expose alert updates and action execution under the SCOM identity's permissions. The switches can be used independently or together.
 
 | Inspected checkout | Evidence | What it contributes |
 | --- | --- | --- |
@@ -31,7 +31,7 @@ Carry over source-only capabilities with their contracts and fixtures, including
 
 ## Host configuration and optional capabilities
 
-| Proposed launch arguments | SDK reads and recent performance | SQL warehouse history | Alert update and action execution |
+| Approved launch arguments | SDK reads and recent performance | SQL warehouse history | Alert update and action execution |
 | --- | --- | --- | --- |
 | No flags | Available | Available on request | Hidden |
 | `--disable-data-warehouse` | Available | Hidden | Hidden |
@@ -68,7 +68,9 @@ The initial import contains 50 Markdown pages, including the sidebar, and 36 ima
 
 ## SCOMLab acceptance matrix
 
-Use SCOMLab and LabAdmin for positive access. The lab handoff identifies a SQL endpoint accessible from the lab host and describes LabAdmin as SQL sysadmin. Live SQL access was not exercised during planning. Confirm the management group, warehouse database and effective SQL principal from the machine that will run the packaged host. The source fixture guide records the roles and objects its stories need. Its ignored profile and fixture directory are absent from this checkout. Map stories to objects in SCOMLab by selection criteria and keep credentials, connection details and unredacted results local.
+On 2 December 2026 the SCOMLab operator provisioned a dedicated SCOM Read-Only Operator for the warehouse-denied case. From the lab management server, the account read five monitored Windows computers through the SDK. An admin-only SDK operation was denied. Integrated SQL identified the same account and denied its warehouse view read with error 916. LabAdmin ran the identical query and received one row. The lab handoff holds the credential retrieval instructions. Use these observations as controls when repeating the checks through the packaged host.
+
+The source fixture guide records the roles and objects its stories need. Its ignored profile and fixture directory are absent from this checkout. Map stories to objects in SCOMLab by selection criteria and keep credentials, connection details and unredacted results local.
 
 | Run | How to test | Pass condition |
 | --- | --- | --- |
@@ -80,7 +82,7 @@ Use SCOMLab and LabAdmin for positive access. The lab handoff identifies a SQL e
 | Writes and recovery | In both write-enabled combinations, use a disposable alert and the benign lab action fixture. Verify SCOM role denial with a restricted operator. Exercise confirmation, expired or changed preview, duplicate requests and read-back after connection loss. Use service-stop/restart scenarios only within a designated lab window. | Audit history and action status show exactly the intended change. Reads recover according to the source spec, and uncertain writes are never replayed. Restore the service and temporary fixture state, verify health and record permanent fixture audit entries. |
 | Upgrade, launch and rollback | Restart the client between modes, check that the visible catalogue changes, and test setup from a clean directory. Rehearse returning to the tagged Cookdown package and restoring the previous configuration on the test machine. | Hashes and tool listing identify the selected version. Record the install and rollback steps and any configuration that needs restoration. |
 
-**Remaining lab inputs.** LabAdmin covers the positive SQL path. Verify or provision dedicated reader and warehouse-denied profiles for the permission cases, and agree the lab window before disruptive recovery tests. Prior story proofs and a successful admin query cannot establish those results.
+**Remaining lab inputs.** The lab identified an existing warehouse reader assigned the `OpsMgrReader` role. Verify its effective SQL permissions and SCOM read access before using it for the least-privilege positive case. Run the candidate once under the dedicated warehouse-denied Windows identity so integrated SQL uses that identity. Agree the lab window before disruptive recovery tests.
 
 ## Evidence to use during implementation
 
