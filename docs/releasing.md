@@ -71,11 +71,11 @@ commit using the reserved form `v<version>-candidate.<iteration>`, for example
 candidate condition on both publication jobs. Use a new tag for each distinct commit.
 
 The candidate build requires signing and uploads the ZIP, MCPB and checksums as
-the private Actions artifact `release-artifacts`. GitHub Release and registry jobs skip
+the Actions artifact `release-artifacts`. Access follows the repository's visibility.
+GitHub Release and registry jobs skip
 candidate versions. The build extracts both packages, checks the publisher and timestamp,
 compares executable hashes and tests the installed tool catalogue in every host mode.
-Download the specific run's artifact to the lab with `gh run download <run-id> --repo
-cookdown/SCOM-MCP --name release-artifacts --dir <local-directory>`. Record the commit,
+Download the specific run's artifact to the lab with `gh run download <run-id> --repo cookdown/SCOM-MCP --name release-artifacts --dir <local-directory>`. Record the commit,
 run ID and hashes with the acceptance results. Public packages and the wiki have their own
 release decision.
 

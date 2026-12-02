@@ -280,7 +280,7 @@ try {
             [void][IO.Directory]::CreateDirectory($PayloadDirectory)
             foreach ($file in $staged) { Copy-Item -LiteralPath $file.FullName -Destination $PayloadDirectory }
         }
-        return
+        exit 0
     }
 
     if (-not $PSCmdlet.ShouldProcess($zipPath, "Write $($staged.Count) files under $root\")) {

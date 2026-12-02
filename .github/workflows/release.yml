@@ -90,10 +90,10 @@ jobs:
         run: |
           version="${INPUT_VERSION:-${GITHUB_REF#refs/tags/v}}"
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9]+([.-][a-zA-Z0-9]+)*)?$ ]] || exit 1
+          [[ "$SIGNING" == "true" ]] || { echo "Release artifacts require signing."; exit 1; }
           candidate=false
           if [[ "$version" == *-candidate* || "$GITHUB_REF_NAME" == *-candidate* || "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
             candidate=true
-            [[ "$SIGNING" == "true" ]] || { echo "Private lab candidates require signing."; exit 1; }
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "candidate=$candidate" >> "$GITHUB_OUTPUT"
