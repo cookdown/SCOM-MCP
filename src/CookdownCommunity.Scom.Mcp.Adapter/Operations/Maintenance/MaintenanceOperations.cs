@@ -7,7 +7,6 @@ using CookdownCommunity.Scom.Mcp.Adapter.Connection;
 using CookdownCommunity.Scom.Mcp.Core.Maintenance;
 using CookdownCommunity.Scom.Mcp.Core.Entities;
 using Microsoft.EnterpriseManagement.Common;
-using Microsoft.EnterpriseManagement.Configuration;
 using Microsoft.EnterpriseManagement.Monitoring;
 using static CookdownCommunity.Scom.Mcp.Adapter.Operations.ScomValues;
 
@@ -82,19 +81,25 @@ internal sealed class MaintenanceOperations : BaseManagementGroupOperation, IMai
             .Take(limit)
             .ToList();
 
-        // Class names (R4): each distinct class once per call, nothing kept on the connection.
+        // Only look up class metadata for objects on the returned page.
+        cancellationToken.ThrowIfCancellationRequested();
         var classNames = new Dictionary<Guid, string?>();
+        if (rows.Count != 0)
+        {
+            var ids = rows.Select(row => row.Item.LeastDerivedNonAbstractManagementPackClassId).Distinct().ToArray();
+            foreach (var itemClass in Connection.Group.EntityTypes.GetClasses(ids))
+            {
+                classNames[itemClass.Id] = NullIfEmpty(itemClass.DisplayName);
+            }
+        }
+
         var objects = new List<MaintenanceObject>(rows.Count);
 
         foreach (var (row, matchedWindow) in rows)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var classId = row.LeastDerivedNonAbstractManagementPackClassId;
-            if (!classNames.TryGetValue(classId, out var className))
-            {
-                className = ReadClassName(classId);
-                classNames[classId] = className;
-            }
+            classNames.TryGetValue(classId, out var className);
 
             // Window (R3): one read per returned row. None means maintenance ended since the scan.
             var window = endsBefore.HasValue ? matchedWindow : ReadWindow(row);
@@ -129,20 +134,5 @@ internal sealed class MaintenanceOperations : BaseManagementGroupOperation, IMai
         }
 
         return ToWindowInfo(window);
-    }
-
-    private string? ReadClassName(Guid id)
-    {
-        ManagementPackClass? @class;
-        try
-        {
-            @class = Connection.Group.EntityTypes.GetClass(id);
-        }
-        catch (ObjectNotFoundException)
-        {
-            @class = null;
-        }
-
-        return @class is null ? null : NullIfEmpty(@class.DisplayName);
     }
 }

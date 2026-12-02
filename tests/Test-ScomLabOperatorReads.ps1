@@ -131,6 +131,21 @@ try {
         Assert-That (($recent.alerts.id -join ',') -ceq (($fixture.recent | Select-Object -First 200).id -join ',')) 'Check recent IDs differ from native raised-time order.'
     }
 
+    Record-Check 'truncated recent alert IDs in native raised-time order' {
+        $since = ([datetimeoffset]$fixture.since).AddDays(-14).AddMilliseconds(3)
+        $rows = @($fixture.sampledAlerts | Where-Object { [datetimeoffset]$_.raised -ge $since } |
+            Sort-Object @{ Expression = { [datetimeoffset]$_.raised }; Descending = $true }, @{ Expression = { [guid]$_.id } })
+        if ($rows.Count -lt 2) { return 'gap' }
+        $limits = @(1, 25)
+        if ($rows.Count -le 201) { $limits += $rows.Count - 1 }
+        foreach ($limit in ($limits | Sort-Object -Unique)) {
+            $page = Invoke-LabTool 'scom_list_recent_alerts' @{ since = $since.ToString('o'); limit = $limit }
+            $expected = @($rows | Select-Object -First $limit)
+            Assert-That (($page.alerts.id -join ',') -ceq ($expected.id -join ',') -and
+                $page.truncated -eq ($rows.Count -gt $limit)) 'Check bounded recent page differs from independent native raised time and ID order.'
+        }
+    }
+
     Record-Check 'old recently edited alert excluded from recent' {
         $proof = $fixture.editedAlert
         if (-not $proof.Count) { return 'gap' }
@@ -346,6 +361,7 @@ try {
         if (-not $expected.Count) { return 'gap' }
         foreach ($record in ($expected | Select-Object -First 200)) {
             $actual = $ending.objects | Where-Object id -CEQ $record.id
+            Assert-That ($actual.class.id -ceq $record.classId -and $actual.class.displayName -ceq $record.className) 'Check maintenance class label differs from individual native lookup.'
             Assert-That ($actual.windowFound -and $actual.window.monitoringObjectId -ceq $record.windowObject -and $actual.window.reason -ceq $record.reason -and
                 $actual.window.user -ceq $record.user -and [datetimeoffset]$actual.window.scheduledEndTime -eq [datetimeoffset]$record.end) 'Check current maintenance window differs from native SDK.'
         }

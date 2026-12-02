@@ -301,7 +301,10 @@ try {
         try {
             $window = $_.GetMaintenanceWindow()
             if ($window) {
+                $classId = $_.LeastDerivedNonAbstractManagementPackClassId
+                $className = try { $group.EntityTypes.GetClass($classId).DisplayName } catch [Microsoft.EnterpriseManagement.Common.ObjectNotFoundException] { $null }
                 @{ id = $_.Id.ToString('D'); name = $_.DisplayName; windowObject = $window.MonitoringObjectId.ToString('D')
+                    classId = $classId.ToString('D'); className = $className
                     end = Utc $window.ScheduledEndTime; reason = $window.Reason.ToString(); user = $window.User }
             }
         } catch [Microsoft.EnterpriseManagement.Common.ObjectNotFoundException] { }

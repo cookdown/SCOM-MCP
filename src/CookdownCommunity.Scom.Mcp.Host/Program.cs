@@ -18,6 +18,8 @@ namespace CookdownCommunity.Scom.Mcp.Host;
 /// <summary>Entry point for the Cookdown SCOM MCP server.</summary>
 internal static class Program
 {
+    private static readonly TimeSpan ToolListTimeToLive = TimeSpan.FromMinutes(30);
+
     private static async Task<int> Main(string[] args)
     {
         // Must precede Run, which mentions the Adapter types that reference the SCOM SDK: the CLR
@@ -75,7 +77,7 @@ internal static class Program
                 {
                     Name = "cookdown-scom-mcp",
                     Title = "Cookdown SCOM",
-                    Version = ThisAssembly.Version,
+                    Version = launch.Capabilities.ServerVersion,
                 };
                 options.ServerInstructions = launch.Capabilities.ServerInstructions;
             })
@@ -137,14 +139,14 @@ internal static class Program
     }
 
     /// <summary>
-    /// A client must rediscover the tools after relaunching with different capabilities.
+    /// Launch capabilities are immutable within a stdio process. Only its tool schemas are cacheable.
     /// </summary>
     private static McpRequestHandler<ListToolsRequestParams, ListToolsResult> AddToolListCacheHints(
         McpRequestHandler<ListToolsRequestParams, ListToolsResult> next) =>
         async (request, cancellationToken) =>
         {
             var result = await next(request, cancellationToken).ConfigureAwait(false);
-            result.TimeToLive = TimeSpan.Zero;
+            result.TimeToLive = ToolListTimeToLive;
             result.CacheScope = CacheScope.Private;
             return result;
         };

@@ -8,6 +8,14 @@
 - **Evidence**: *verified* that it compiles. On 2026-11-17 a throwaway probe built clean (0 warnings) with a structured-content tool, `AddListToolsFilter`, `ListToolsResult.TimeToLive` and `CacheScope.Private`. The netstandard2.0 build of `ModelContextProtocol.Core` 2.2.0 documents `McpServerToolAttribute.UseStructuredContent`. *Unverified* that it runs: see R2. Cookdown's README says it runs in Claude Desktop, but there is no proof record behind that.
 - **Alternatives rejected**: 2.4.0 is also cached. It was not chosen because 2.2.0 is the version cookdown compiled against.
 
+## Catalogue cache and launch modes
+
+The source host at `a6a2ffc` chose a 30-minute private lifetime for the tool schemas. The catalogue is fixed for the lifetime of its stdio process. PR 20 set the lifetime to zero when it introduced four startup catalogues. This made repeated discovery fetch the same schemas. Only the catalogue receives this hint. Operational-state reads and per-connection configuration caches follow their existing [freshness and recovery rules](../../.specify/memory/constitution.md).
+
+Restore `ttlMs = 1800000` and `cacheScope = private`. Keep the default MCP name and version. Append SemVer build metadata to the advertised version in the other three modes: `+sdk-only`, `+writes` or `+writes.sdk-only`. Offline help reports the same version. A version-aware cache can distinguish two launches of the same executable with different arguments. Dispatch still uses the current process's registered tools. The TypeScript SDK can persist list responses across clients and namespaces them using the connected server identity and the private cache partition. [Client cache options](https://ts.sdk.modelcontextprotocol.io/v2/api/%40modelcontextprotocol/client/client/client.html)
+
+Verified on 2026-12-02 with `@modelcontextprotocol/client` 2.4.0 over stdio. Four clients sequentially shared one response store and the same user partition. In each mode, three calls to `listTools()` sent three wire requests to merged main and one to the patched host. The new clients saw 24, 23, 26 and 25 tools respectively, with the expected write and warehouse tools in every case. The [host-mode regression test](../../tests/Test-HostModes.ps1) pins the cache hints, version metadata, offline help and rejection of direct calls to disabled tools.
+
 ## R2. Defender blocks newly built executables on the development workstation
 
 - **Finding**: *verified*. Starting the probe exe failed with "Access is denied", both from `%TEMP%` and from a folder under the repo. The Defender log shows event 1121 for attack surface reduction rule `01443614-CD74-433A-B99E-2ECDC07BFC25`. That rule blocks executables that do not meet a prevalence, age or trusted-list test, and it is set by IT.

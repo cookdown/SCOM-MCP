@@ -8,7 +8,7 @@
 
 A third tool, `scom_list_recent_alerts`, returns the alerts raised since a UTC time, newest raised first, at most `limit` of them, each with its resolution state named from story 003's cached catalogue, and a `truncated` flag. The tool parses and checks its inputs in the Host, then calls `UseManagementGroup(c => c.Alerts.GetManagementGroupAlerts(since, limit))`.
 
-The design turns on one finding ([R1](research.md#r1-both-alert-readers-return-rows-by-last-modified-time-not-time-raised)): SCOM's alert readers return rows newest **last-modified** first, and there is no way to ask for another order. Reading the first `limit + 1` rows, as the handoff suggests, would return the most recently touched alerts, which is the story's trap in a new place. So `AlertOperations` counts the window first. When it holds more than `limit` alerts, it narrows the window with further counts to the latest whole second that still holds at least `limit`, reads only that sub-window through the partial reader, and sorts in memory ([R2](research.md#r2-getting-the-newest-limit-alerts-with-a-bounded-read-narrow-the-window-by-counting)). Two test scripts, built on story 002's harness, prove the tool against a lab fixture whose raised and modified orders differ.
+SCOM returns alert rows newest last-modified first. To find the newest raised alerts, `AlertOperations` counts the UTC window, narrows it as needed, reads the complete qualifying sub-window and sorts by raised time and ID. It can stop narrowing as soon as the count is the limit or one greater. Dense ties use the one-second fallback. The story tests use a lab fixture whose raised and modified orders differ. [Reader order and cutoff research](research.md#r1-both-alert-readers-return-rows-by-last-modified-time-not-time-raised)
 
 ## Technical Context
 
@@ -24,7 +24,7 @@ The design turns on one finding ([R1](research.md#r1-both-alert-readers-return-r
 
 **Project Type**: stdio MCP server (three projects), plus test scripts.
 
-**Performance Goals**: none set. One SDK count and one bounded read when the window is not truncated; about 18 extra counts for a truncated 24-hour window ([R2](research.md#r2-getting-the-newest-limit-alerts-with-a-bounded-read-narrow-the-window-by-counting)).
+**Performance goals.** Keep one count and one bounded reader for a nonempty, untruncated window. For truncated windows, stop narrowing when the count reaches the requested limit or one extra row. Continue to one-second resolution for dense ties. [Updated algorithm and SCOMLab results](research.md#scomlab-timing)
 
 **Constraints**:
 - No SDK type outside the Adapter. Result types live in Core.

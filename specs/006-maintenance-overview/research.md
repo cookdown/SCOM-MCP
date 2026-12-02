@@ -58,6 +58,10 @@ Then take the first `limit`. `truncated` is `total > rows`.
 
 ## R4 The class name
 
+**PR 21 amendment, 2026-12-02.** Fetch the distinct class IDs on the returned page through a single `EntityTypes.GetClasses(ICollection<Guid>)` call. An empty page skips the lookup. On SCOMLab, a batch of 24 class IDs returned the same display names as 24 individual `GetClass` calls. A batch containing a valid and an unknown ID returned only the valid class, so dictionary misses preserve the ID-only output. This saves SDK calls and keeps labels scoped to the current request. The native probe used already loaded class metadata, and the end-to-end timing run had zero active maintenance objects. It provides no populated-page latency estimate.
+
+The ending-soon filter still needs the current window for each flagged object matching the name criterion to determine the total and earliest end time. R3 records why that read is per object. The ordinary list continues to read windows only for the returned page.
+
 **Decision**: the class ID is `LeastDerivedNonAbstractMonitoringClassId`. Each distinct class ID is looked up once per call with `Group.EntityTypes.GetClass(Guid)`, kept in a dictionary local to the call. `ObjectNotFoundException` leaves `displayName` out. Nothing is cached on the connection.
 
 **Evidence**: story 005 reads classes the same way and caches nothing ([005 research R3, R4](../005-alert-details/research.md)). A Recursive start flags many objects of a few classes, so looking each class up once per call saves repeated calls without adding a cache (Principle V).

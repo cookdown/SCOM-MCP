@@ -16,6 +16,15 @@ internal sealed class HostCapabilities
 
     public bool DataWarehouse { get; }
 
+    // Some clients persist tools/list by server name and version across stdio launches.
+    public string ServerVersion => ThisAssembly.Version + ((Writes, DataWarehouse) switch
+    {
+        (false, true) => string.Empty,
+        (false, false) => "+sdk-only",
+        (true, true) => "+writes",
+        (true, false) => "+writes.sdk-only",
+    });
+
     public bool Includes(McpServerToolAttribute tool) =>
         (tool.ReadOnly || Writes) && (tool.Name != WarehousePerformanceTools.ToolName || DataWarehouse);
 

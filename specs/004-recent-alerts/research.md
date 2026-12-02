@@ -12,6 +12,27 @@ Evidence sources: the prototype (`src/Cookdown.Scom.Adapter/Alerts/`, and its la
 
 ## R2. Getting the newest `limit` alerts with a bounded read: narrow the window by counting
 
+**PR 21 amendment, 2026-12-02.** The original search below finds the latest qualifying second. The output needs only the newest rows. A lower bound whose count is already `limit` or `limit + 1` contains the entire answer. Stop there, read all qualifying rows and apply the same raised-time/ID sort. Otherwise continue narrowing to a one-second interval so a dense tie is read in full. Carry the observed lower-bound count into the reader sizing and retain the 10,000-row guard during enumeration to cover concurrent arrivals. Computing the midpoint backwards from the whole-second upper bound ensures progress even when the caller supplied a fractional lower bound. The future-date guard still runs for every over-limit window. No alert results are cached.
+
+### SCOMLab timing
+
+On 2026-12-02 we timed Release builds of the merged code (`997b563`) and the patch, from the same workstation against the same SCOMLab management server. Each process used the same SDK, identity and warehouse-disabled mode. We used the UTC cutoff `2026-11-18T00:00:00Z` throughout. The window held 55 alerts. Two passes per build ran in baseline–patch–patch–baseline order, with eight warm samples per process. Timings cover the raw stdio request through receipt of the response line, excluding client-side JSON parsing and model time.
+
+| Warm median, 16 samples per build | Merged main | PR 21 |
+| --- | ---: | ---: |
+| Newest alert | 137.92 ms | 70.67 ms |
+| Newest 25 alerts | 145.31 ms | 100.03 ms |
+| All 55 alerts, limit 200 | 31.05 ms | 31.02 ms |
+| Default alert detail | 18.05 ms | 17.65 ms |
+| Connection check | 7.27 ms | 7.39 ms |
+| Tool listing sent explicitly over stdio | 1.52 ms | 1.52 ms |
+
+The ordered alert ID digests matched in every run. A separate source-host pass at the same cutoff gave warm medians of 148.18, 141.29 and 31.99 ms for limits 1, 25 and 200 respectively (eight samples). The native-SDK operator suite also compared the bounded results with its independently sorted rows and checked the older alert edited inside the recent window. To repeat, run [Measure-ScomLabLatency.ps1](../../tests/Measure-ScomLabLatency.ps1) with `-HostExecutable`, the same `-Since` and `-WarmSamples 8` for each build. Pass `-SourceHost` for the donor. Iteration zero is the first call to each operation and is excluded from the warm median.
+
+The timing run's first default alert-detail call followed three recent-alert queries. It took 35–37 ms on main and 96–100 ms on the patch. To isolate that observation, we opened the same fixed alert immediately after the connection check in four fresh processes per build. This time main took 373–407 ms and the patch took 377–391 ms. First-use latency depends on the preceding workload here. These runs do not establish a change to the alert-detail path. Use `-FirstAlertId` on the timing script to repeat this control.
+
+### Original search and rationale
+
 - **Decision**: count first, and narrow the window with counts only when it holds more than `limit` alerts.
   1. `N = GetMonitoringAlertsCount(TimeRaised >= since)`.
   2. If `N <= limit`, the cut-off is `since`.
