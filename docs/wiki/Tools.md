@@ -1,0 +1,30 @@
+# Tools
+
+Ask “What SCOM tools are installed?” The assistant can call `scom_get_help` with `{}` even when SCOM is unreachable. For one tool's help, pass its exact name, for example `{"toolName":"scom_list_recent_alerts"}`.
+
+Each reference shows the parameters for an MCP `tools/call` request. Replace example GUIDs with IDs from your management group. For prompts and console checks, see the [operator walkthroughs](Operations.md).
+
+| Tool | What it does | SCOM impact |
+| --- | --- | --- |
+| [`scom_get_help`](Get-Help.md) | Lists installed tools or explains how to use one. | Offline |
+| [`scom_test_connection`](Test-Connection.md) | Identifies the connected management group and effective account. | Read-only |
+| [`scom_get_overview`](Get-Overview.md) | Counts open alerts visible across the management group. | Read-only |
+| [`scom_list_recent_alerts`](List-Recent-Alerts.md) | Lists alerts by the time they were raised, including Closed alerts. | Read-only |
+| [`scom_find_alerts`](Find-Alerts.md) | Finds active alerts of any age or alerts in one resolution state. | Read-only |
+| [`scom_get_alert`](Get-Alert.md) | Reads one alert, the workflow that raised it and its trigger context. | Read-only |
+| [`scom_list_resolution_states`](List-Resolution-States.md) | Looks up the management group's resolution codes and names. | Read-only |
+| [`scom_get_alert_actions`](Get-Alert-Actions.md) | Lists the actions available for an alert. | Read-only |
+| [`scom_update_alert`](Update-Alert.md) | Updates fields or adds a history comment to one alert. | Changes an alert |
+| [`scom_execute_action`](Execute-Action.md) | Previews a task, diagnostic or recovery and can run the approved preview. | Can run an action |
+| [`scom_find_monitoring_inventory`](Find-Monitoring-Inventory.md) | Finds monitored computers by name and lists discovered objects beneath a selected server. | Read-only |
+| [`scom_get_object`](Get-Object.md) | Reads a monitored object's health, class and maintenance state. | Read-only |
+| [`scom_get_object_health_tree`](Get-Object-Health-Tree.md) | Traces an object's stored Warning and Error monitor states. | Read-only |
+| [`scom_get_group_health`](Get-Group-Health.md) | Reads health for the visible direct members of a known group. | Read-only |
+| [`scom_list_maintenance`](List-Maintenance.md) | Lists objects currently in maintenance mode. | Read-only |
+| [`scom_get_timeline`](Get-Timeline.md) | Shows retained events and changes around an alert or object. | Read-only |
+| [`scom_get_object_effective_monitoring`](Get-Object-Effective-Monitoring.md) | Shows applicable rules and monitors, their effective Enabled settings and winning Enabled overrides. | Read-only |
+| [`scom_get_workflow`](Get-Workflow.md) | Reads the definition and available knowledge for a rule or monitor. | Read-only |
+| [`scom_find_management_packs`](Find-Management-Packs.md) | Finds installed management packs by name or ID. | Read-only |
+| [`scom_list_performance_counters`](List-Performance-Counters.md) | Finds collected counters and identifies the object that owns each series. | Read-only |
+| [`scom_get_performance_data`](Get-Performance-Data.md) | Reads the values collected for one performance series over a time window. | Read-only |
+| [`scom_get_management_group_status`](Get-Management-Group-Status.md) | Shows management server health, open alert counts and group-wide agent counts. | Read-only |
