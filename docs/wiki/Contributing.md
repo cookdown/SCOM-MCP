@@ -1,8 +1,8 @@
 # Contributing
 
-For a feature, describe the operator's task, the result they need and any SCOM role or scope constraints. For a defect, include the version, tool, arguments and expected and observed results. Remove credentials and sensitive identifiers before posting. Use the repository’s Issues tab.
+We welcome feedback from SCOM operators. To share an experience, report a bug or request a feature, see [Raising an issue](Raising-an-issue.md). For documentation fixes and code changes, use the [pull request template](https://github.com/cookdown/SCOM-MCP/blob/main/.github/PULL_REQUEST_TEMPLATE.md).
 
-Stage documentation changes under `docs/wiki/` in the Cookdown repository. Preserve page filenames and image paths. The launch plan records how to review and promote the wiki as a separate publication step. [Contribution guide](https://github.com/cookdown/SCOM-MCP/blob/main/CONTRIBUTING.md) · [Wiki publication plan](https://github.com/cookdown/SCOM-MCP/blob/main/docs/migration-plan.md#github-wiki-staging-and-public-launch)
+Stage documentation changes under `docs/wiki/` in the Cookdown SCOM MCP repository. Preserve page filenames and image paths. The launch plan records how to review and promote the wiki as a separate publication step. [Contribution guide](https://github.com/cookdown/SCOM-MCP/blob/main/CONTRIBUTING.md) · [Wiki publication plan](https://github.com/cookdown/SCOM-MCP/blob/main/docs/migration-plan.md#github-wiki-staging-and-public-launch)
 
 ## How we use GitHub Spec Kit
 

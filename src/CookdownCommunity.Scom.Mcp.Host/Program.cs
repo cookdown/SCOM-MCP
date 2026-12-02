@@ -76,7 +76,7 @@ internal static class Program
                 options.ServerInfo = new Implementation
                 {
                     Name = "cookdown-scom-mcp",
-                    Title = "Cookdown SCOM",
+                    Title = "Cookdown SCOM MCP",
                     Version = launch.Capabilities.ServerVersion,
                 };
                 options.ServerInstructions = launch.Capabilities.ServerInstructions;

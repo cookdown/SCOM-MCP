@@ -1,6 +1,6 @@
 # Getting started
 
-Start on a 64-bit Windows computer that can reach your SCOM management server. You need .NET Framework 4.8, the Microsoft Operations Manager SDK (supplied with the console), and an account with access to your management group. Use the Claude Desktop MCPB extension, extract the ZIP to a permanent folder for a local stdio client, or build the host from source. [Downloads and checksums](https://github.com/cookdown/SCOM-MCP/releases/latest) · [Install from ZIP](Install-from-ZIP.md) · [Build from source](#build-from-source)
+Start on a 64-bit Windows computer that can reach your SCOM management server. You need .NET Framework 4.8, the Microsoft Operations Manager SDK (supplied with the console), and an account with access to your management group. Use the Claude Desktop MCPB extension, extract the ZIP to a permanent folder for a local stdio client, or build the host from source. [Downloads and checksums](https://github.com/cookdown/SCOM-MCP/blob/main/docs/releasing.md#getting-the-v1-packages) · [Install from ZIP](Install-from-ZIP.md) · [Build from source](#build-from-source)
 
 ## Choose your client
 
@@ -10,7 +10,7 @@ Start on a 64-bit Windows computer that can reach your SCOM management server. Y
 | [Claude Desktop](Getting-Started-with-Claude-Desktop.md) | Open the MCPB or run the ZIP installer, then quit and reopen Desktop. | The saved configuration returned the expected connection and five recent alerts. A Claude usage limit stopped the in-app attempt before a tool ran. |
 | [Codex](Getting-Started-with-Codex.md) | Register the executable with the native Windows CLI. | A fresh Codex chat verified the connection and returned five recent alerts. |
 | [ChatGPT](Getting-Started-with-ChatGPT.md) | Use a local desktop host or a private Secure MCP Tunnel for web. | OpenAI’s local tunnel test returned the expected connection and five alerts. Desktop and web chat checks remain open. |
-| [Microsoft Copilot](Getting-Started-with-Microsoft-Copilot.md) | Check your product. Microsoft 365 Copilot and Copilot Studio need a remote endpoint. | Compatibility guidance. A hosted Cookdown integration is under consideration. |
+| [Microsoft Copilot](Getting-Started-with-Microsoft-Copilot.md) | Check your product. Microsoft 365 Copilot and Copilot Studio need a remote endpoint. | Compatibility guidance. A hosted Cookdown SCOM MCP integration is under consideration. |
 | [GitHub Copilot](Getting-Started-with-GitHub-Copilot.md) | Register the local Windows command in VS Code or Copilot CLI. | Copilot CLI chat verified the connection. VS Code’s MCP client verified the connection and read recent alerts through its local tool API. |
 
 Verify the group and account from inside your chosen client before using it on shift.

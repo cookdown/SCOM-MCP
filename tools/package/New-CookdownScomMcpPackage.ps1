@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-Builds Cookdown MCP for SCOM and writes a shareable, versioned zip.
+Builds Cookdown SCOM MCP and writes a shareable, versioned zip.
 
 .DESCRIPTION
 Builds the server in Release into a fresh folder, then writes
@@ -148,7 +148,7 @@ function New-NoticesText([string] $Version, $Notices) {
     $nl = "`r`n"
     $rule = '=' * 78
     $text = New-Object Text.StringBuilder
-    [void] $text.Append("Cookdown MCP for SCOM $Version - third-party notices$nl$nl")
+    [void] $text.Append("Cookdown SCOM MCP $Version - third-party notices$nl$nl")
     [void] $text.Append("This package includes the following NuGet packages. Each is used under the license named$nl")
     [void] $text.Append("for it. The license texts and the notices the packages ship follow the list.$nl")
     [void] $text.Append("The package does not include Microsoft's SCOM SDK, which each machine supplies.$nl$nl")

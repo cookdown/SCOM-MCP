@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-Sets up this Windows user to run Cookdown MCP for SCOM.
+Sets up this Windows user to run Cookdown SCOM MCP.
 
 .DESCRIPTION
 Configures integrated sign-in or a saved SCOM account, locates the SCOM SDK, registers
@@ -725,7 +725,7 @@ try {
         exit $LASTEXITCODE
     }
 
-    Write-Step "Cookdown MCP for SCOM setup"
+    Write-Step "Cookdown SCOM MCP setup"
     Write-Step "  Windows account: $account. Run this as the account that runs your MCP client."
     if (-not $unattended) {
         if (-not $Credential -and -not $UseWindowsIdentity) {

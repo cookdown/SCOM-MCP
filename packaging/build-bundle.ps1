@@ -21,7 +21,7 @@
     seal an unsigned executable into the bundle.
 
 .EXAMPLE
-    ./packaging/build-bundle.ps1 -Version 0.1.0
+    ./packaging/build-bundle.ps1 -Version 1.0.0
 #>
 [CmdletBinding()]
 param(

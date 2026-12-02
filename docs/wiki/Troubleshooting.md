@@ -1,6 +1,6 @@
 # Troubleshooting
 
-## The assistant cannot find Cookdown
+## The assistant cannot find Cookdown SCOM MCP
 
 Check the executable path in the client's MCP settings and keep its companion DLLs beside it. Restart the client and ask for the installed SCOM tools. `scom_get_help` can list them even when SCOM is unreachable. [Client setup](Getting-Started.md)
 

@@ -1,6 +1,6 @@
 # SCOM MCP first-release migration plan
 
-Build the combined server in `cookdown/SCOM-MCP` on `feat/implement-additional-functionality`. Use the Host, Adapter, Core, public tool contracts and story tests from `squaredup/cookdown-mcp-for-scom` as the starting point. Keep Cookdown's delivery pipeline and bring forward the operator capabilities it adds. Merge to `main` after testing the packaged candidate in SCOMLab.
+Build the combined server in `cookdown/SCOM-MCP` on `feat/implement-additional-functionality`. Use the Host, Adapter, Core, public tool contracts and story tests from `squaredup/cookdown-mcp-for-scom` as the starting point. Keep the Cookdown SCOM MCP delivery pipeline and bring forward the operator capabilities it adds. Merge to `main` after testing the packaged candidate in SCOMLab.
 
 ## Decisions and baseline
 
@@ -51,7 +51,7 @@ Carry over source-only capabilities with their contracts and fixtures, including
 
 ## Implementation order
 
-All work lands first on `feat/implement-additional-functionality`. If using smaller PRs, target that branch. Keep the tagged Cookdown version available as the rollback baseline.
+All work lands first on `feat/implement-additional-functionality`. If using smaller PRs, target that branch. Keep the tagged Cookdown SCOM MCP version available as the rollback baseline.
 
 | Step | Work | Exit evidence |
 | --- | --- | --- |
@@ -84,7 +84,7 @@ The source fixture guide records the roles and objects its stories need. Its ign
 | Warehouse permission boundaries | Use a SCOM reader with independently verified DW read access, then a SCOM reader denied DW access. Run the denied case both enabled and disabled. Pair a saved SCOM credential with a distinct launching identity to test integrated SQL identity. | Read permission suffices. Enabled/denied returns one actionable error and bounded repeated attempts. Disabled/denied causes zero attempts. No principal acquires SQL visibility from its SCOM role or saved credential. |
 | Source reads and contracts | Run applicable retained story scripts for alerts, object relationships, monitor history, maintenance, group/estate status, management packs, effective monitoring, inventory, timeline and performance. Compare against console/SDK observations under the same principal. Run selected operator conversations after deterministic checks, with approved lab data. | Capture actual groups, counts, IDs, cursor failures, bounds and timestamps where relevant. Every first-release capability has a passing assertion against the candidate. |
 | Writes and recovery | In both write-enabled combinations, use a disposable alert and the benign lab action fixture. Verify SCOM role denial with a restricted operator. Exercise confirmation, expired or changed preview, duplicate requests and read-back after connection loss. Use service-stop/restart scenarios only within a designated lab window. | Audit history and action status show exactly the intended change. Reads recover according to the source spec, and uncertain writes are never replayed. Restore the service and temporary fixture state, verify health and record permanent fixture audit entries. |
-| Upgrade, launch and rollback | Restart the client between modes, check that the visible catalogue changes, and test setup from a clean directory. Rehearse returning to the tagged Cookdown package and restoring the previous configuration on the test machine. | Hashes and tool listing identify the selected version. Record the install and rollback steps and any configuration that needs restoration. |
+| Upgrade, launch and rollback | Restart the client between modes, check that the visible catalogue changes, and test setup from a clean directory. Rehearse returning to the tagged Cookdown SCOM MCP package and restoring the previous configuration on the test machine. | Hashes and tool listing identify the selected version. Record the install and rollback steps and any configuration that needs restoration. |
 
 **Lab profiles and restart window.** The lab verified that its existing warehouse reader can query a warehouse view under the `OpsMgrReader` role, lacks SQL sysadmin rights, and cannot independently sign into the SDK. Launch the positive least-privilege case under that Windows account and supply the dedicated SCOM read-only identity to the SDK. The dedicated identity can read the SDK and receives SQL error 916 on the same warehouse. Launch the denied case under that identity. LabAdmin supplies the privileged reference and disposable write fixtures. Nathan approved a dedicated recovery window during the candidate run. Coordinate its start and service handback through the lab chat. The [candidate acceptance record](migration-acceptance.md) distinguishes access preflight from packaged host results.
 

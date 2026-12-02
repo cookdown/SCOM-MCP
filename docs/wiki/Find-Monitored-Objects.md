@@ -18,7 +18,7 @@ Use the returned object ID with `scom_get_object` or the local and dependency he
 
 ## Find the server and its drives
 
-*ScomLabFast · 29 November 2026, 12:05 UTC · Sol 6 with Cookdown MCP*
+*ScomLabFast · 29 November 2026, 12:05 UTC · Sol 6 with Cookdown SCOM MCP*
 
 **Operator**
 

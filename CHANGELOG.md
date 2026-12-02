@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Preparing 1.0.0
+
+- The signed build produces a ZIP, a Claude Desktop bundle and matching checksums. Maintainers can download them from Actions while the repository is private. [Download a signed build](docs/releasing.md#download-a-signed-build)
+- Operators can report bugs, request features and share community feedback through the [Raising an issue guide](docs/wiki/Raising-an-issue.md).
+
+## 0.1.x
+
 First release. An MCP server that reads a SCOM management group: what is alerting now, why it
 is alerting, and how a counter has behaved over time.
 

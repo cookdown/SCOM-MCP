@@ -2,7 +2,7 @@
 
 Each walkthrough pairs an operator’s conversation with the SCOM Operations console. Start with a name you already have from a ticket, an alert, or a shift handover. Keep the follow-up in the same chat so the assistant can use the object, alert or counter it just found. [Connect your MCP client](Getting-Started.md)
 
-The worked examples were captured on 29 November 2026 in **ScomLabFast**, using **GPT-6 Sol** (`gpt-6-sol`) at medium reasoning effort with the Cookdown MCP. Each walkthrough pairs excerpts and SCOM screenshots with the complete conversations. The **Full chat** links below open all 39 operator prompts and Sol 6 replies across 17 live chats, including the blocked previews. Each turn lists its Cookdown MCP calls. Open **Inspect the MCP response** in a walkthrough to compare the returned fields.
+The worked examples were captured on 29 November 2026 in **ScomLabFast**, using **GPT-6 Sol** (`gpt-6-sol`) at medium reasoning effort with Cookdown SCOM MCP. Each walkthrough pairs excerpts and SCOM screenshots with the complete conversations. The **Full chat** links below open all 39 operator prompts and Sol 6 replies across 17 live chats, including the blocked previews. Each turn lists its Cookdown SCOM MCP calls. Open **Inspect the MCP response** in a walkthrough to compare the returned fields.
 
 For your own management group, substitute a server, alert or shift window that you recognise. Use the name and source from your first answer when you ask the next question.
 

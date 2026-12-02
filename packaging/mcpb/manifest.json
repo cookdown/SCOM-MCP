@@ -2,7 +2,7 @@
   "manifest_version": "0.2",
   "name": "cookdown-scom-mcp",
   "display_name": "Cookdown SCOM MCP",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Investigate SCOM alerts, health, monitoring configuration and performance, with optional warehouse history and operator-approved actions.",
   "long_description": "Connect to a SCOM management group using the local Operations Manager SDK. Use the launching Windows identity or a configured Windows Credential Manager account for SDK operations. Direct warehouse reads use the configured SQL identity. Host options control warehouse history and operations that change SCOM. Published by Squared Up Ltd.",
   "author": {

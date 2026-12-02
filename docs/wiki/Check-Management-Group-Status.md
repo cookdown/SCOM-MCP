@@ -8,7 +8,7 @@ A heartbeat alert can remain open after its watcher recovers. At handover, check
 
 ## Check who is reporting
 
-*ScomLabFast · 29 November 2026, 12:04 UTC · Sol 6 with Cookdown MCP*
+*ScomLabFast · 29 November 2026, 12:04 UTC · Sol 6 with Cookdown SCOM MCP*
 
 **Operator**
 

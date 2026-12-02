@@ -18,6 +18,6 @@
 
 [Use valid arguments in the example above. Explain which result fields answer the question and how to recognize partial results. For a write, describe approval, effects and how to verify the change.]
 
-[Back to tools](https://github.com/squaredup/cookdown-mcp-for-scom/wiki/Tools)
+[Back to tools](https://github.com/cookdown/SCOM-MCP/blob/main/docs/wiki/Tools.md)
 
 <!-- Link to the feature specification at the reviewed GitHub revision alongside the tools link. -->

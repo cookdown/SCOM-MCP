@@ -23,5 +23,6 @@
 - [Tools](Tools.md)
 - [SCOM MCP options](SCOM-MCP-Options.md)
 - [Troubleshooting](Troubleshooting.md)
+- [Raising an issue](Raising-an-issue.md)
 - [Contributing](Contributing.md)
 - [Roadmap](Roadmap.md)

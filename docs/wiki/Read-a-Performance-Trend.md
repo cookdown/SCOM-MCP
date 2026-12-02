@@ -8,7 +8,7 @@ A SQL01 ticket mentions memory pressure. Identify the Windows memory series, the
 
 ## Identify the series
 
-*ScomLabFast · 29 November 2026, 12:05 UTC · Sol 6 with Cookdown MCP*
+*ScomLabFast · 29 November 2026, 12:05 UTC · Sol 6 with Cookdown SCOM MCP*
 
 **Operator**
 
