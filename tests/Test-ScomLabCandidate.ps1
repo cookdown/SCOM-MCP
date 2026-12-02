@@ -14,6 +14,9 @@ param(
     [ValidateRange(1, 87600)][int] $WarehouseRawLookbackHours = 24,
     [ValidateRange(1, 87600)][int] $WarehouseHourlyLookbackHours = 168,
     [ValidateRange(1, 87600)][int] $WarehouseDailyLookbackHours = 720,
+    [switch] $CompareNativeWarehouse,
+    [string] $NativeWarehouseServer,
+    [string] $NativeWarehouseDatabase,
     [guid] $SdkPerformanceObjectId = [guid]::Empty,
     [string] $SdkCounterFilter,
     [ValidateSet('object', 'computer')][string] $SdkPerformanceScope = 'object',
@@ -28,6 +31,7 @@ $protocol = @{
 }
 $writeTools = @('scom_update_alert', 'scom_execute_action')
 $warehouseTool = 'scom_get_performance_series'
+$nativeWarehouseConnection = $null
 $script:requestId = 0
 
 function Confirm-Check([bool] $Condition, [string] $Check) {
@@ -186,6 +190,14 @@ function Test-WarehouseAllowed($Session) {
             $samples += $series.samples.Count
         }
         Confirm-Check ($samples -eq $history.sampleCount) 'warehouse_sample_count'
+        if ($CompareNativeWarehouse) {
+            try {
+                $nativeMatch = Test-ScomLabNativeWarehouse $nativeWarehouseConnection $history $arguments
+            } catch {
+                Confirm-Check $false "warehouse_$($level.name)_native_read"
+            }
+            Confirm-Check $nativeMatch "warehouse_$($level.name)_native_samples"
+        }
         $level.name
     }
 }
@@ -260,6 +272,7 @@ function Test-CandidateMode($Mode, [string] $Executable) {
         if ($Mode.warehouse) {
             if ($WarehouseAccess -eq 'Allowed') {
                 $test.warehouseResolutions = @(Test-WarehouseAllowed $process)
+                if ($CompareNativeWarehouse) { $test.nativeWarehouseResolutions = $test.warehouseResolutions }
                 Test-WarehouseEmpty $process
                 $test.warehouseEmptyResult = $true
             } else {
@@ -323,6 +336,7 @@ $report = [ordered]@{
     candidateSha256 = $ExpectedSha256.ToUpperInvariant()
     candidateHashVerified = $false
     warehouseAccess = $WarehouseAccess.ToLowerInvariant()
+    nativeWarehouseComparison = [bool] $CompareNativeWarehouse
     modes = @()
 }
 try {
@@ -332,6 +346,16 @@ try {
     $report.candidateHashVerified = $true
     Confirm-Check ($WarehouseAccess -eq 'Denied' -or -not [string]::IsNullOrWhiteSpace($WarehouseCounterName)) 'warehouse_counter_required'
     Confirm-Check (-not $SdkCounterFilter -or $SdkPerformanceObjectId -ne [guid]::Empty) 'sdk_counter_object_required'
+    Confirm-Check ($CompareNativeWarehouse -or -not ($NativeWarehouseServer -or $NativeWarehouseDatabase)) 'native_warehouse_opt_in_required'
+    if ($CompareNativeWarehouse) {
+        Confirm-Check ($WarehouseAccess -eq 'Allowed') 'native_warehouse_requires_allowed'
+        . "$PSScriptRoot/ScomLabNativeWarehouse.ps1"
+        try {
+            $nativeWarehouseConnection = New-ScomLabNativeWarehouseConnectionString $NativeWarehouseServer $NativeWarehouseDatabase $env:SCOM_DW_CONNECTION_STRING
+        } catch {
+            Confirm-Check $false 'native_warehouse_integrated_target_required'
+        }
+    }
 
     $modes = @(
         @{ name = 'default'; warehouse = $true; writes = $false }
