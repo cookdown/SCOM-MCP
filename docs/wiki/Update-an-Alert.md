@@ -8,7 +8,7 @@ Enable writes when launching the host to use the alert update tool. The account 
 
 [Read the full chats](Update-an-Alert.md#full-conversations)
 
-## A handover in ScomLabFast
+## A handover in our SCOM lab
 
 29 November 2026, 12:06–12:07 UTC. The operator wanted to leave an instruction for the next shift on a specific alert.
 

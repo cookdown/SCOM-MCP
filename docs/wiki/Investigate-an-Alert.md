@@ -6,7 +6,7 @@ Identify the workflow and object that raised an alert, then compare its trigger 
 
 [Read the full chat](Investigate-an-Alert.md#full-conversations)
 
-## A missed heartbeat in ScomLabFast
+## A missed heartbeat in our SCOM lab
 
 29 November 2026, 12:06 UTC. The operator took the alert title and server name from the console. Sol 6 found the matching alert in the queue and followed it to its watcher and raising monitor.
 

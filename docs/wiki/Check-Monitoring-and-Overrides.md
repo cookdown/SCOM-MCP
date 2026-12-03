@@ -8,7 +8,7 @@ An engineer wants to know why a process-monitoring rule is enabled on SCOM01 whe
 
 ## Choose the Health Service on SCOM01
 
-*ScomLabFast · 29 November 2026, 12:05 UTC · Sol 6 with Cookdown SCOM MCP*
+*Our SCOM lab · 29 November 2026, 12:05 UTC · Sol 6 with Cookdown SCOM MCP*
 
 **Operator**
 
@@ -46,7 +46,7 @@ In the third row, the MCP returned `unknownReason: monitoringLevel`. Across all 
 
 In a second chat the operator named the rule from the first investigation and asked for the installed pack version.
 
-*ScomLabFast · 29 November 2026, 12:07 UTC · Sol 6 with Cookdown SCOM MCP*
+*Our SCOM lab · 29 November 2026, 12:07 UTC · Sol 6 with Cookdown SCOM MCP*
 
 **Operator**
 

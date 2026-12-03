@@ -8,7 +8,7 @@ DC01 has a yellow icon in Windows Computers. Find out which monitor turned yello
 
 ## Start with the yellow computer
 
-*ScomLabFast · 29 November 2026, 12:05 UTC · Sol 6 with Cookdown SCOM MCP*
+*Our SCOM lab · 29 November 2026, 12:05 UTC · Sol 6 with Cookdown SCOM MCP*
 
 **Operator**
 
@@ -72,7 +72,7 @@ Select the Warning transition at **16 November, 22:55**. Its recorded context na
 
 ## Check the rest of the Windows computer group
 
-For this extra comparison we copied the group row from an **Operations Manager Shell** connected to ScomLabFast. The group-health tool takes the group’s ID. Looking up its display name supplies the value without having to remember it. Paste the returned row into the existing chat along with your follow-up.
+For this extra comparison we copied the group row from an **Operations Manager Shell** connected to our SCOM lab. The group-health tool takes the group’s ID. Looking up its display name supplies the value without having to remember it. Paste the returned row into the existing chat along with your follow-up.
 
 ```powershell
 Get-SCOMGroup -DisplayName 'All Windows Computers' | Select-Object DisplayName, Id

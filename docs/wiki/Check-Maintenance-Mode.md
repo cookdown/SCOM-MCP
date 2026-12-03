@@ -1,6 +1,6 @@
 # Check maintenance mode
 
-Before handing over a change, check the exact object covered by maintenance, which hosted components are still monitored, and when coverage actually ends. This example follows one planned rehearsal on a simulated computer in **ScomLabFast** on **29 November 2026**.
+Before handing over a change, check the exact object covered by maintenance, which hosted components are still monitored, and when coverage actually ends. This example follows one planned rehearsal on a simulated computer in **our SCOM lab** on **29 November 2026**.
 
 **Read-only MCP tools** · [`scom_list_maintenance`](List-Maintenance.md) · [`scom_get_object`](Get-Object.md) · [`scom_find_monitoring_inventory`](Find-Monitoring-Inventory.md) · [`scom_get_timeline`](Get-Timeline.md)
 

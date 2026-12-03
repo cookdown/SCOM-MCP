@@ -10,7 +10,7 @@ Find a task, diagnostic or recovery for an alert’s source. Discovery and previ
 
 ## Check a missing heartbeat on SCOM01
 
-29 November 2026, 12:20 UTC, **ScomLabFast**. The heartbeat alert for SCOM01 was still open. Its watcher had returned to Healthy, and the operator wanted to check what SCOM could establish about connectivity before handing over. If you are testing whether your task pipeline works, the [lab marker example](#check-task-execution-with-the-lab-marker) shows a known output to compare.
+29 November 2026, 12:20 UTC, **our SCOM lab**. The heartbeat alert for SCOM01 was still open. Its watcher had returned to Healthy, and the operator wanted to check what SCOM could establish about connectivity before handing over. If you are testing whether your task pipeline works, the [lab marker example](#check-task-execution-with-the-lab-marker) shows a known output to compare.
 
 **Operator**
 
@@ -87,7 +87,7 @@ In **Monitoring → Task Status**, press **F5** and find **Show Gray Agent Conne
 
 ## Can I ping the source of a heartbeat alert?
 
-In another ScomLabFast chat at 12:08 UTC on 29 November, the operator selected the same open heartbeat alert on **SCOM01**. Its monitor offered two enabled diagnostics, **Check If Health Service Is Running** and **Ping Computer on Heartbeat Failure**. The standalone **Show Gray Agent Connectivity Data** appeared under tasks.
+In another chat in our SCOM lab at 12:08 UTC on 29 November, the operator selected the same open heartbeat alert on **SCOM01**. Its monitor offered two enabled diagnostics, **Check If Health Service Is Running** and **Ping Computer on Heartbeat Failure**. The standalone **Show Gray Agent Connectivity Data** appeared under tasks.
 
 **Operator**
 

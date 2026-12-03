@@ -6,7 +6,7 @@ At handover, find out what arrived during the shift, including alerts a teammate
 
 [Read the full chat](Review-Recent-Alerts.md#full-conversations)
 
-## Morning handover in ScomLabFast
+## Morning handover in our SCOM lab
 
 29 November 2026, 12:06 UTC. Several alerts raised in the last day were already closed. The operator wanted both the shift history and the work still outstanding.
 
@@ -16,7 +16,7 @@ At handover, find out what arrived during the shift, including alerts a teammate
 
 **Sol 6 · excerpt**
 
-> In **ScomLabFast**, 14 alerts were raised in the 24 hours beginning **28 November 2026 at 12:06:36 UTC**. **Two are still open** (both in “New” state):
+> In **our SCOM lab**, 14 alerts were raised in the 24 hours beginning **28 November 2026 at 12:06:36 UTC**. **Two are still open** (both in “New” state):
 
 | Open alert from that 24-hour window | Raised (UTC) | Source |
 | --- | --- | --- |
@@ -93,7 +93,7 @@ Expand a conversation to read the original operator prompts and Sol 6 replies. T
 
 **Sol 6 · 12:06:45 UTC**
 
-In **ScomLabFast**, 14 alerts were raised in the 24 hours beginning **28 November 2026 at 12:06:36 UTC**. **Two are still open** (both in “New” state):
+In **our SCOM lab**, 14 alerts were raised in the 24 hours beginning **28 November 2026 at 12:06:36 UTC**. **Two are still open** (both in “New” state):
 
 - **Health Service Heartbeat Failure** — SCOM01.scomlab.test; Error, High priority; raised **28 November at 12:21:40 UTC**.
 - **APM Data Transfer Health** — Operations Manager APM Data Transfer Service; Warning; raised **29 November at 11:29:12 UTC**. Its alert context reports that the data warehouse synchronization interval reached **22 hours**.

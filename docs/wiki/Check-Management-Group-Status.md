@@ -8,7 +8,7 @@ A heartbeat alert can remain open after its watcher recovers. At handover, check
 
 ## Check who is reporting
 
-*ScomLabFast · 29 November 2026, 12:04 UTC · Sol 6 with Cookdown SCOM MCP*
+*Our SCOM lab · 29 November 2026, 12:04 UTC · Sol 6 with Cookdown SCOM MCP*
 
 **Operator**
 
@@ -16,7 +16,7 @@ A heartbeat alert can remain open after its watcher recovers. At handover, check
 
 **Sol 6 · excerpt**
 
-> You’re connected to the **ScomLabFast** management group. Its reporting status looks normal: both management servers’ health services are available and show **Success**, and all **8 of 8 agents** are available with **Success** health. No agents are unavailable or in maintenance.
+> You’re connected to **our SCOM lab**. Its reporting status looks normal: both management servers’ health services are available and show **Success**, and all **8 of 8 agents** are available with **Success** health. No agents are unavailable or in maintenance.
 
 The `scom_get_management_group_status` response put the alerts against their server scope. Each row includes the computer, its hosted roles and its watcher. The group-wide agent total is reported separately.
 
@@ -94,7 +94,7 @@ Expand a conversation to read the original operator prompts and Sol 6 replies. T
 
 **Sol 6 · 12:04:54 UTC**
 
-You’re connected to the **ScomLabFast** management group. Its reporting status looks normal: both management servers’ health services are available and show **Success**, and all **8 of 8 agents** are available with **Success** health. No agents are unavailable or in maintenance.
+You’re connected to **our SCOM lab**. Its reporting status looks normal: both management servers’ health services are available and show **Success**, and all **8 of 8 agents** are available with **Success** health. No agents are unavailable or in maintenance.
 
 There are open alerts to review despite that healthy status. **SCOM01.scomlab.test** has 2 Error and 2 Warning alerts; **SCOM02.scomlab.test** has 1 Warning alert. Those counts cover each server’s computer, hosted roles, and health service watcher, so they do not by themselves mean a management server has stopped reporting.
 
@@ -108,7 +108,7 @@ There are open alerts to review despite that healthy status. **SCOM01.scomlab.te
 
 **Sol 6 · 12:05:04 UTC**
 
-For the **ScomLabFast** shift handover: **reporting is currently healthy, but there are platform alerts that need investigation.** SCOM01.scomlab.test and SCOM02.scomlab.test both have available health services in **Success** state. All **8 agents** are available and in **Success**; none are unavailable or in maintenance.
+For our **SCOM lab** shift handover: **reporting is currently healthy, but there are platform alerts that need investigation.** SCOM01.scomlab.test and SCOM02.scomlab.test both have available health services in **Success** state. All **8 agents** are available and in **Success**; none are unavailable or in maintenance.
 
 There are **12 open alerts: 4 Error and 8 Warning**. **Two** were raised since **2026-11-28 12:04:58 UTC**. Platform related items include a SCOM01 heartbeat failure (raised **2026-11-28 12:21:40 UTC**), a partitioning and grooming Error, an APM data transfer Warning, two PowerShell script failure Warnings, and a SCOM02 alert about temporarily suspended alert generation. Other open alerts include two SSH daemon Errors and a DC01 DNS monitor Warning.
 

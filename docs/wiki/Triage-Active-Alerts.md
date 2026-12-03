@@ -6,7 +6,7 @@ At handover, find alerts that are still open, including those carried over from 
 
 [Read the full chat](Triage-Active-Alerts.md#full-conversations)
 
-## Choosing the next alert in ScomLabFast
+## Choosing the next alert in our SCOM lab
 
 29 November 2026, 12:06 UTC. The operator started with the whole open queue, including work raised before the shift.
 
@@ -16,7 +16,7 @@ At handover, find alerts that are still open, including those carried over from 
 
 **Sol 6 · excerpt**
 
-> As of **29 November 2026, 12:06 UTC**, ScomLabFast has **12 open alerts: four Critical and eight Warning**. All are marked **New**. Ten were raised more than 24 hours ago, so they are carryovers by age; SCOM does not identify shift handovers.
+> As of **29 November 2026, 12:06 UTC**, our SCOM lab has **12 open alerts: four Critical and eight Warning**. All are marked **New**. Ten were raised more than 24 hours ago, so they are carryovers by age; SCOM does not identify shift handovers.
 
 **Operator**
 
@@ -64,7 +64,7 @@ For a complete handover, ask the assistant to read every page of open alerts. `c
 
 Open **Monitoring → Active Alerts**. Compare the Critical and Warning group counts with the chat, then use **Created** and **Age** to find the carryovers. Check the **Source** column when two rows have the same alert name.
 
-![Active Alerts in ScomLabFast, grouped into four Critical and eight Warning alerts, with the Created and Age columns visible](images/operations/active-alerts.jpeg)
+![Active Alerts in our SCOM lab, grouped into four Critical and eight Warning alerts, with the Created and Age columns visible](images/operations/active-alerts.jpeg)
 
 The two Critical **SSH daemon is not running** rows were raised five seconds apart on 22 November. The Warning on DC01 at the bottom of the list dates from 16 November.
 
@@ -85,7 +85,7 @@ Expand a conversation to read the original operator prompts and Sol 6 replies. T
 
 **Sol 6 · 12:06:35 UTC**
 
-As of **29 November 2026, 12:06 UTC**, ScomLabFast has **12 open alerts: four Critical and eight Warning**. All are marked **New**. Ten were raised more than 24 hours ago, so they are carryovers by age; SCOM does not identify shift handovers.
+As of **29 November 2026, 12:06 UTC**, our SCOM lab has **12 open alerts: four Critical and eight Warning**. All are marked **New**. Ten were raised more than 24 hours ago, so they are carryovers by age; SCOM does not identify shift handovers.
 
 **Critical:** SSH is reported down on **linux01** and **linux02** (both raised 22 November, 18:29 UTC). Their monitored operating-system health is still Critical. The operational database grooming alert, raised **27 November, 12:25 UTC**, remains open; its latest context reports **0 of 9 jobs succeeded**. The **SCOM01 heartbeat** alert was raised **28 November, 12:21 UTC**, but its watcher is now Healthy, so that alert needs review against the recovered state.
 
