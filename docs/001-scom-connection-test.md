@@ -4,7 +4,7 @@
 
 ## Run it
 
-[Set up the host](wiki/Getting-Started.md) with your management server and sign-in method. Restart the client and call `scom_test_connection` with `{}`. Check `isConnected`, `managementGroup` and `identity` before asking for live data. [Connection tool](wiki/Test-Connection.md)
+[Set up the host](https://github.com/cookdown/SCOM-MCP/wiki/Getting-Started) with your management server and sign-in method. Restart the client and call `scom_test_connection` with `{}`. Check `isConnected`, `managementGroup` and `identity` before asking for live data. [Connection tool](https://github.com/cookdown/SCOM-MCP/wiki/Test-Connection)
 
 Since [story 028](028-connection-recovery.md), a lost connection is repaired on the next call, and the result also reports `reconnects` and `lastReconnect`.
 

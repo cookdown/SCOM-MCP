@@ -6,7 +6,7 @@ From the repository root, build a versioned ZIP for distribution.
 .\tools\package\New-CookdownScomMcpPackage.ps1 -SdkPath 'C:\SCOM\SDK Binaries'
 ```
 
-The script prints the archive path, version and SHA-256. Share the ZIP and hash together. The ZIP contains the host, its dependencies, setup script, README and third-party notices. Each recipient supplies the Microsoft SCOM SDK. [Packaging options and checks](../tools/package/README.md) · [Install the ZIP](wiki/Install-from-ZIP.md)
+The script prints the archive path, version and SHA-256. Share the ZIP and hash together. The ZIP contains the host, its dependencies, setup script, README and third-party notices. Each recipient supplies the Microsoft SCOM SDK. [Packaging options and checks](../tools/package/README.md) · [Install the ZIP](https://github.com/cookdown/SCOM-MCP/wiki/Install-from-ZIP)
 
 [Rerun instructions](../specs/027-package-script/proof.md)
 

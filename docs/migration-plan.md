@@ -64,7 +64,7 @@ All work lands first on `feat/implement-additional-functionality`. If using smal
 
 ## GitHub Wiki staging and public launch
 
-The initial import contains 50 Markdown pages, including the sidebar, and 36 images from revision `9ffc33bc350a680f8bfd0321d9e87e8a721febaf` of `squaredup/cookdown-mcp-for-scom.wiki.git`. The [staged home page](wiki/Home.md) and [sidebar](wiki/_Sidebar.md) are the entry points. Edit this copy under `docs/wiki/` on the feature branch until promotion. Preserve page filenames and the asset layout.
+The initial import contains 50 Markdown pages, including the sidebar, and 36 images from revision `9ffc33bc350a680f8bfd0321d9e87e8a721febaf` of `squaredup/cookdown-mcp-for-scom.wiki.git`. The [staged home page](https://github.com/cookdown/SCOM-MCP/wiki/Home) and [sidebar](https://github.com/cookdown/SCOM-MCP/wiki/_Sidebar) are the entry points. Edit this copy under `docs/wiki/` on the feature branch until promotion. Preserve page filenames and the asset layout.
 
 1. Review the staged pages against the tested release. Update setup, identity, host flags, tool names and examples where the integration changes them. Review text and assets for public release, including screenshots and examples that could contain credentials or private lab details.
 2. Check the home page, sidebar, page links, heading anchors, asset references and external links. Replace links to the donor's downloads and current project documentation with verified destination links as those items land. Review historical source-code permalinks for accessibility. Record the approved repository commit.
