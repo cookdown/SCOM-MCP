@@ -33,7 +33,7 @@ The switches can be used together. [Configuration reference](docs/configuration.
 | What can I do about this alert? | `scom_get_alert_actions` discovers applicable actions and console routes. With writes enabled, `scom_update_alert` can update one alert, and `scom_execute_action` can preview and run a supported action after approval. |
 
 Ask for the installed tools or call `scom_get_help` with `{}`. It works offline and reflects
-the current launch options. [Full tool catalogue](docs/wiki/Tools.md), [Design notes](docs/design.md#sdk-or-data-warehouse)
+the current launch options. [Full tool catalogue](https://github.com/cookdown/SCOM-MCP/wiki/Tools), [Design notes](docs/design.md#sdk-or-data-warehouse)
 
 ## Before you start
 
@@ -166,7 +166,7 @@ Found a vulnerability? Please report it privately, as described in [SECURITY.md]
 
 ## Feedback and contributions
 
-How did Cookdown SCOM MCP work on your last shift? Tell us which tool helped, where a walkthrough was unclear, or what you still had to do in the console. [Raising an issue](docs/wiki/Raising-an-issue.md) explains how to share feedback, report a bug or request a feature.
+How did Cookdown SCOM MCP work on your last shift? Tell us which tool helped, where a walkthrough was unclear, or what you still had to do in the console. [Raising an issue](https://github.com/cookdown/SCOM-MCP/wiki/Raising-an-issue) explains how to share feedback, report a bug or request a feature.
 
 Documentation and code contributions are welcome. Describe what you changed and how you checked it in the [pull request template](.github/PULL_REQUEST_TEMPLATE.md). You do not need a SCOM estate to contribute. Most of the
 logic lives in `CookdownCommunity.Scom.Mcp.Core`, which builds and tests on any OS.

@@ -22,4 +22,4 @@ show their names and let me choose.
 
 [Give the console path and explain what to compare. Include a teaching screenshot if it helps the reader find the right control.]
 
-[Back to operations](https://github.com/cookdown/SCOM-MCP/blob/main/docs/wiki/Operations.md)
+[Back to operations](https://github.com/cookdown/SCOM-MCP/wiki/Operations)

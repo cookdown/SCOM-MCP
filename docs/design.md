@@ -99,7 +99,7 @@ article at all.
 
 ## Roadmap
 
-The [tool catalogue](wiki/Tools.md) covers triage, group and estate health, monitoring configuration,
+The [tool catalogue](https://github.com/cookdown/SCOM-MCP/wiki/Tools) covers triage, group and estate health, monitoring configuration,
 SDK and optional SQL performance, and opt-in alert updates and actions. Proposals for maintenance
 management, management pack authoring and network-hosted deployments are tracked in the
-[roadmap](wiki/Roadmap.md).
+[roadmap](https://github.com/cookdown/SCOM-MCP/wiki/Roadmap).

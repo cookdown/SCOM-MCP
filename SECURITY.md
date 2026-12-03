@@ -50,7 +50,7 @@ the target, task code and intended effects within your approved SCOM operating p
 Use the console for reset or recalculation of health, diagnostics with linked recoveries,
 and resetting or chained recoveries. The host excludes hidden tasks. Diagnostic execution
 requires visibility into all management group recovery definitions. For an uncertain submission,
-check the recorded result or the console before retrying. [Action reference](docs/wiki/Execute-Action.md)
+check the recorded result or the console before retrying. [Action reference](https://github.com/cookdown/SCOM-MCP/wiki/Execute-Action)
 
 ## Supported versions
 

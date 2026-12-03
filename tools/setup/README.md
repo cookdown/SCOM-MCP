@@ -44,7 +44,7 @@ Rerun setup with the chosen switches and restart the client to update the tool c
 
 For `-Client None`, configure the executable in your client and pass the corresponding
 `--disable-data-warehouse` or `--enable-writes` launch arguments there.
-[Manual registration](../../docs/wiki/Getting-Started.md#register-the-host-manually)
+[Manual registration](https://github.com/cookdown/SCOM-MCP/wiki/Getting-Started#register-the-host-manually)
 
 ## Remove or move the host
 

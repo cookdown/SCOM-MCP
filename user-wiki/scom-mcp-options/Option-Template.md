@@ -6,4 +6,4 @@
 
 [Link to the community project's SCOM implementation at the revision you checked. Note any important unknowns and where operators can give the maintainers feedback.]
 
-[Back to SCOM MCP options](https://github.com/cookdown/SCOM-MCP/blob/main/docs/wiki/SCOM-MCP-Options.md)
+[Back to SCOM MCP options](https://github.com/cookdown/SCOM-MCP/wiki/SCOM-MCP-Options)
