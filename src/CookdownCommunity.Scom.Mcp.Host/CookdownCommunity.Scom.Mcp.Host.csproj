@@ -17,7 +17,7 @@
     <!-- v2.x implements the 2026-07-28 MCP revision and ships a netstandard2.0 target. -->
     <PackageReference Include="ModelContextProtocol" Version="2.4.0" />
     <!-- ModelContextProtocol only brings Hosting.Abstractions; the Host builder lives here. -->
-    <PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.1" />
   </ItemGroup>
 
   <ItemGroup>
